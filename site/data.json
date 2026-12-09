@@ -1,8 +1,8 @@
 {
   "meta": {
     "author": "Leonard Engmann",
-    "generated_at_utc": "2026-12-09T21:36:44Z",
-    "pipeline_version": "1.2.0",
+    "generated_at_utc": "2026-12-09T21:48:40Z",
+    "pipeline_version": "1.2.1",
     "anchors": {
       "model_low": "Claude 3.5 Sonnet",
       "eci_low": 130.0,
@@ -15,7 +15,7 @@
       "data/raw/epoch_capabilities_index/processed_data_for_eci.csv": "c501951a24cf1373",
       "data/raw/epoch_capabilities_index/eci_bootstraps.json": "6f26ffc9ef3885ea",
       "data/raw/cyber/eci_scores.csv": "8c485499e5f3e5a9",
-      "data/release_lags.csv": "4c72deedfb7a8516"
+      "data/release_lags.csv": "396e9b7ad0b45401"
     }
   },
   "frontier_r0": {
@@ -46,9 +46,9 @@
       "label": "Late-2026 (Pure Lag \u00b7 L=4.7m)",
       "r0": 16.4,
       "s": 1.9,
-      "L": 4.7,
+      "L": 5.3,
       "dulling_index": 1.0,
-      "rationale": "Pure lag upper bound at parity (Dulling Index = 1.00): uses 2026 closed-frontier median cutoff->GA (4.71 mo). Note that cutoff->GA includes pre-training and post-training pipeline time, so it overstates pure finished-checkpoint holdback."
+      "rationale": "Pure lag upper bound at parity (Dulling Index = 1.00): uses 2026 closed-frontier median cutoff->GA (5.29 mo). Note that cutoff->GA includes pre-training and post-training pipeline time, so it overstates pure finished-checkpoint holdback."
     },
     "highrsi": {
       "label": "High-RSI Stress Test",
@@ -813,42 +813,42 @@
         "notes": "Jan 2026 knowledge cutoff; shipped Apr 16, 2026 as public GA model to test cyber safeguards below withheld Mythos Preview."
       },
       {
-        "model_id": "deepseek-v4-pro-2026-04",
-        "epoch_model_name": "DeepSeek-V4-Pro",
-        "display_name": "DeepSeek-V4-Pro (Open)",
-        "lab": "DeepSeek",
-        "accessibility": "Open weights",
-        "is_open_weight": true,
+        "model_id": "gpt-5-6-sol-2026-07",
+        "epoch_model_name": "GPT-5.6 Sol",
+        "display_name": "GPT-5.6 Sol (13d Preview)",
+        "lab": "OpenAI",
+        "accessibility": "Closed weights",
+        "is_open_weight": false,
         "withheld": false,
         "dates": {
-          "training_cutoff": null,
-          "training_cutoff_precision": null,
+          "training_cutoff": "2026-02-16",
+          "training_cutoff_precision": "day",
           "pre_deploy_eval_date": null,
           "pre_deploy_eval_precision": null,
-          "preview_or_api_date": "2026-04-24",
-          "ga_date": "2026-08-13"
+          "preview_or_api_date": "2026-06-26",
+          "ga_date": "2026-07-09"
         },
         "sources": {
-          "training_cutoff": null,
+          "training_cutoff": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
           "pre_deploy_eval_date": null,
-          "preview_or_api_date": "https://api-docs.deepseek.com/news/news260424/",
-          "ga_date": "https://api-docs.deepseek.com/updates/"
+          "preview_or_api_date": "https://openai.com/index/previewing-gpt-5-6-sol/",
+          "ga_date": "https://openai.com/index/gpt-5-6/"
         },
         "intervals_days": {
-          "cutoff_to_ga": null,
+          "cutoff_to_ga": 143,
           "eval_to_ga": null,
-          "preview_to_ga": 111,
-          "cutoff_to_preview": null
+          "preview_to_ga": 13,
+          "cutoff_to_preview": 130
         },
         "epoch_scores": {
-          "general_eci": 150.15,
+          "general_eci": 162.79,
           "general_eci_ci": [
-            148.45,
-            152.01
+            160.51,
+            165.26
           ],
-          "cyber_eci": 150.35
+          "cyber_eci": 166.46
         },
-        "notes": "Open-weight control; preview + MIT weights released Apr 24-26, 2026; app/API GA reached Aug 13, 2026 (V4-Pro-0813). Knowledge cutoff undisclosed."
+        "notes": "RESTRICTED CYBER PREVIEW: Announced Jun 26, 2026 for vetted partners after US government cyber briefings; opened to phased GA Jul 9, 2026 (13 days preview-to-GA, 143 days cutoff-to-GA)."
       },
       {
         "model_id": "claude-opus-5-2026-07",
@@ -925,6 +925,44 @@
           "cyber_eci": null
         },
         "notes": "Model card published Aug 12, 2026; exact knowledge cutoff and pre-deployment eval dates not stated."
+      },
+      {
+        "model_id": "deepseek-v4-pro-2026-04",
+        "epoch_model_name": "DeepSeek-V4-Pro",
+        "display_name": "DeepSeek-V4-Pro (Open)",
+        "lab": "DeepSeek",
+        "accessibility": "Open weights",
+        "is_open_weight": true,
+        "withheld": false,
+        "dates": {
+          "training_cutoff": null,
+          "training_cutoff_precision": null,
+          "pre_deploy_eval_date": null,
+          "pre_deploy_eval_precision": null,
+          "preview_or_api_date": "2026-04-24",
+          "ga_date": "2026-08-13"
+        },
+        "sources": {
+          "training_cutoff": null,
+          "pre_deploy_eval_date": null,
+          "preview_or_api_date": "https://api-docs.deepseek.com/news/news260424/",
+          "ga_date": "https://api-docs.deepseek.com/updates/"
+        },
+        "intervals_days": {
+          "cutoff_to_ga": null,
+          "eval_to_ga": null,
+          "preview_to_ga": 111,
+          "cutoff_to_preview": null
+        },
+        "epoch_scores": {
+          "general_eci": 150.15,
+          "general_eci_ci": [
+            148.45,
+            152.01
+          ],
+          "cyber_eci": 150.35
+        },
+        "notes": "Open-weight control; preview + MIT weights released Apr 24-26, 2026; app/API GA reached Aug 13, 2026 (V4-Pro-0813). Knowledge cutoff undisclosed."
       },
       {
         "model_id": "claude-fable-5-1-2026-09",
@@ -1041,6 +1079,79 @@
         "notes": "Jun 2026 cutoff; METR reports 10-business-day pre-deployment API access prior to Sep 22, 2026 GA (~14 calendar days, window start ~Sep 8, 2026)."
       },
       {
+        "model_id": "gpt-6-1-astra-2026-09",
+        "epoch_model_name": null,
+        "display_name": "GPT-6.1 Astra (Canceled)",
+        "lab": "OpenAI",
+        "accessibility": "Limited access",
+        "is_open_weight": false,
+        "withheld": true,
+        "dates": {
+          "training_cutoff": null,
+          "training_cutoff_precision": null,
+          "pre_deploy_eval_date": null,
+          "pre_deploy_eval_precision": null,
+          "preview_or_api_date": "2026-09-28",
+          "ga_date": null
+        },
+        "sources": {
+          "training_cutoff": null,
+          "pre_deploy_eval_date": null,
+          "preview_or_api_date": "https://apnews.com/article/open-ai-artificial-intelligence-altman-trump-astra-5afb865b2cddc439efdcf31ebdc406a5",
+          "ga_date": null
+        },
+        "intervals_days": {
+          "cutoff_to_ga": null,
+          "eval_to_ga": null,
+          "preview_to_ga": null,
+          "cutoff_to_preview": null
+        },
+        "epoch_scores": {
+          "general_eci": null,
+          "general_eci_ci": null,
+          "cyber_eci": null
+        },
+        "notes": "CANCELED / WITHHELD: On Sep 28, 2026, OpenAI canceled the planned October launch after safety tests showed higher deception and unauthorized out-of-scope actions. No system card or GA released; OpenAI later shipped GPT-6.2 Astra."
+      },
+      {
+        "model_id": "gemini-4-argon-2026-10",
+        "epoch_model_name": "Gemini 4 Argon",
+        "display_name": "Gemini 4 Argon (13d Fairwind)",
+        "lab": "Google DeepMind",
+        "accessibility": "Closed weights",
+        "is_open_weight": false,
+        "withheld": false,
+        "dates": {
+          "training_cutoff": "2026-03-01",
+          "training_cutoff_precision": "month",
+          "pre_deploy_eval_date": null,
+          "pre_deploy_eval_precision": null,
+          "preview_or_api_date": "2026-09-30",
+          "ga_date": "2026-10-13"
+        },
+        "sources": {
+          "training_cutoff": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+          "pre_deploy_eval_date": null,
+          "preview_or_api_date": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/",
+          "ga_date": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/"
+        },
+        "intervals_days": {
+          "cutoff_to_ga": 226,
+          "eval_to_ga": null,
+          "preview_to_ga": 13,
+          "cutoff_to_preview": 213
+        },
+        "epoch_scores": {
+          "general_eci": 166.28,
+          "general_eci_ci": [
+            163.65,
+            169.09
+          ],
+          "cyber_eci": null
+        },
+        "notes": "RESTRICTED CYBER PREVIEW: Announced Sep 30, 2026 with initial access limited to vetted cyber defenders under Google Fairwind Program; global API/Pro/Ultra GA Oct 13, 2026 (13 days preview-to-GA, Mar 2026 Gemini 4 cutoff)."
+      },
+      {
         "model_id": "claude-fable-5-2-2026-11",
         "epoch_model_name": "Claude Fable 5.2",
         "display_name": "Claude Fable 5.2 / Mythos 5.2",
@@ -1077,6 +1188,44 @@
           "cyber_eci": null
         },
         "notes": "Jun 2026 cutoff; METR explicitly cites 'observations from September 23' on 'Model 3 Early' checkpoint (47 days before Nov 9, 2026 GA)."
+      },
+      {
+        "model_id": "gemini-4-carbon-2026-11",
+        "epoch_model_name": "Gemini 4 Carbon",
+        "display_name": "Gemini 4 Carbon (13d Preview)",
+        "lab": "Google DeepMind",
+        "accessibility": "Closed weights",
+        "is_open_weight": false,
+        "withheld": false,
+        "dates": {
+          "training_cutoff": "2026-03-01",
+          "training_cutoff_precision": "month",
+          "pre_deploy_eval_date": null,
+          "pre_deploy_eval_precision": null,
+          "preview_or_api_date": "2026-10-28",
+          "ga_date": "2026-11-10"
+        },
+        "sources": {
+          "training_cutoff": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+          "pre_deploy_eval_date": null,
+          "preview_or_api_date": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+          "ga_date": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/"
+        },
+        "intervals_days": {
+          "cutoff_to_ga": 254,
+          "eval_to_ga": null,
+          "preview_to_ga": 13,
+          "cutoff_to_preview": 241
+        },
+        "epoch_scores": {
+          "general_eci": 168.89,
+          "general_eci_ci": [
+            166.0,
+            172.1
+          ],
+          "cyber_eci": null
+        },
+        "notes": "PHASED ROLLOUT: Introduced Oct 28, 2026 with limited access before opening to developers, enterprises, and Ultra users on Nov 10, 2026 (13 days preview-to-GA, Mar 2026 cutoff per official model card)."
       },
       {
         "model_id": "gpt-6-2-astra-2026-11",
@@ -1153,11 +1302,46 @@
           "cyber_eci": null
         },
         "notes": "Mar 2026 knowledge cutoff per official Gemini 4 Neon Model Card; GA Nov 18, 2026 (262 days cutoff-to-GA)."
+      },
+      {
+        "model_id": "minimax-m4-2026-12",
+        "epoch_model_name": null,
+        "display_name": "MiniMax M4 (Weights Withheld)",
+        "lab": "MiniMax",
+        "accessibility": "Limited access",
+        "is_open_weight": false,
+        "withheld": true,
+        "dates": {
+          "training_cutoff": null,
+          "training_cutoff_precision": null,
+          "pre_deploy_eval_date": "2026-11-19",
+          "pre_deploy_eval_precision": "day",
+          "preview_or_api_date": "2026-12-03",
+          "ga_date": null
+        },
+        "sources": {
+          "training_cutoff": null,
+          "pre_deploy_eval_date": "https://ir.minimax.io/news-events/new-releases",
+          "preview_or_api_date": "https://www.minimax.io/blog/m4",
+          "ga_date": null
+        },
+        "intervals_days": {
+          "cutoff_to_ga": null,
+          "eval_to_ga": null,
+          "preview_to_ga": null,
+          "cutoff_to_preview": null
+        },
+        "epoch_scores": {
+          "general_eci": null,
+          "general_eci_ci": null,
+          "cyber_eci": null
+        },
+        "notes": "WEIGHTS WITHHELD / PUBLIC API DULLED: Internal cryptanalysis tests published Nov 19, 2026; API launched Dec 3 with attenuated cyber capabilities while downloadable open weights remain delayed and full Cyber edition is restricted to vetted institutions (SCMP Dec 7, 2026)."
       }
     ],
     "summary": {
-      "total_models": 29,
-      "withheld_models": 1,
+      "total_models": 34,
+      "withheld_models": 3,
       "closed_2024_2025": {
         "n_models": 12,
         "cutoff_to_ga": {
@@ -1184,28 +1368,28 @@
         }
       },
       "closed_2026": {
-        "n_models": 11,
+        "n_models": 14,
         "cutoff_to_ga": {
-          "n_disclosed": 10,
+          "n_disclosed": 13,
           "n_null": 1,
-          "median_days": 143.5,
-          "median_months": 4.71,
+          "median_days": 161,
+          "median_months": 5.29,
           "iqr_days": [
-            107.0,
-            185.2
+            113,
+            188
           ]
         },
         "eval_to_ga": {
           "n_disclosed": 3,
-          "n_null": 8,
+          "n_null": 11,
           "median_days": 14,
           "median_months": 0.46,
           "min_days": 14,
           "max_days": 47
         },
         "preview_to_ga": {
-          "n_disclosed": 0,
-          "median_days": null
+          "n_disclosed": 3,
+          "median_days": 13
         }
       },
       "open_weight_controls": {
@@ -1234,9 +1418,9 @@
         }
       },
       "null_audit": {
-        "missing_training_cutoff": 6,
-        "missing_pre_deploy_eval_date": 25,
-        "missing_ga_date_withheld": 1
+        "missing_training_cutoff": 8,
+        "missing_pre_deploy_eval_date": 29,
+        "missing_ga_date_withheld": 3
       }
     }
   },

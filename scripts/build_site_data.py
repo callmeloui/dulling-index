@@ -102,7 +102,7 @@ PURE_RD_BENCHMARKS = {"PostTrainBench", "WeirdML v3", "WeirdML", "METR Time Hori
 PURE_SWE_BENCHMARKS = {"FrontierSWE", "FrontierCode", "MirrorCode", "GSO-Bench", "Terminal Bench", "Aider polyglot"}
 GAMES_CONTROL_BENCHMARKS = {"Chess Puzzles", "Mystery Game Puzzles", "EBR-bench", "Furniture Assembly", "SpireClimb"}
 
-ALLOWED_LABS = {"OpenAI", "Anthropic", "Google DeepMind", "xAI", "DeepSeek", "Alibaba"}
+ALLOWED_LABS = {"OpenAI", "Anthropic", "Google DeepMind", "xAI", "DeepSeek", "Alibaba", "MiniMax"}
 ALLOWED_ACCESS = {"Closed weights", "Limited access", "Open weights"}
 
 
@@ -1151,7 +1151,7 @@ def main() -> int:
         "meta": {
             "author": "Leonard Engmann",
             "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "pipeline_version": "1.2.0",
+            "pipeline_version": "1.2.1",
             "anchors": bootstraps_json.get("anchors"),
             "input_hashes_sha256_16": {
                 p.relative_to(root).as_posix(): sha256_file(p) for p in required_files

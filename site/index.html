@@ -278,7 +278,7 @@
                 Late-2026 (Headline · DI=0.60)
               </button>
               <button data-preset="late2026_upper" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-tealDeep hover:text-tealDeep transition-colors">
-                Late-2026 (Pure Lag · L=4.7m)
+                Late-2026 (Pure Lag · L=5.3m)
               </button>
               <button data-preset="highrsi" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-amberRust hover:text-amberRust transition-colors">
                 High-RSI Stress Test
@@ -394,7 +394,7 @@
               </div>
 
               <p class="text-[11px] text-slateMuted leading-relaxed mt-3 pt-2.5 border-t border-borderSubtle">
-                <strong class="font-mono text-ink uppercase">Model Note:</strong> Keeping <span class="font-mono">s</span> constant is a simple linear approximation. Real progress could bend down under compute limits or curve up if speedup compounds. The <span class="font-mono">L = 2.0 mo</span> anchor reflects METR's early-2026 internal frontier lead and dated <span class="font-mono">eval→GA</span> lags (14d to 47d), while <span class="font-mono">L = 4.7 mo</span> uses <span class="font-mono">cutoff→GA</span> as a pure-lag upper bound (which also includes training pipeline time).
+                <strong class="font-mono text-ink uppercase">Model Note:</strong> Keeping <span class="font-mono">s</span> constant is a simple linear approximation. Real progress could bend down under compute limits or curve up if speedup compounds. The <span class="font-mono">L = 2.0 mo</span> anchor reflects METR's early-2026 internal frontier lead and dated <span class="font-mono">eval→GA</span> lags (14d to 47d), while <span class="font-mono">L = 5.3 mo</span> uses <span class="font-mono">cutoff→GA</span> as a pure-lag upper bound (which also includes training pipeline time).
               </p>
             </div>
           </div>
@@ -416,7 +416,7 @@
             Our first signal measures how long models sit inside labs before launch using public primary records: official knowledge cutoffs, dated pre-deployment safety evaluations (METR and AISI), restricted preview announcements, and general availability (GA) dates. Every date links straight to its source, and missing dates stay explicit <code class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">null</code> values instead of guesses.
           </p>
           <p>
-            Across 29 frontier and open-weight releases, two patterns stand out. First, there is a wide <strong>disclosure gap</strong>: <span id="prose-missing-eval" class="font-mono font-semibold text-ink">25/29</span> releases do not state an exact pre-deployment eval date, even though METR's dated Claude 5.x audits show pre-deployment lags stretching from <span class="font-mono text-ink">14d</span> to <span class="font-mono text-ink">47d</span> by late 2026. Second, we see outright holdbacks, such as Anthropic keeping <em>Claude Mythos Preview</em> (<span class="font-mono text-amberRust">GA = null</span>) inside Project Glasswing in April 2026 while shipping <em>Opus 4.7</em> to the public.
+            Across 34 frontier and open-weight releases, two patterns stand out. First, there is a wide <strong>disclosure gap</strong>: <span id="prose-missing-eval" class="font-mono font-semibold text-ink">29/34</span> releases do not state an exact pre-deployment eval date, even though METR's dated Claude 5.x audits show pre-deployment lags stretching from <span class="font-mono text-ink">14d</span> to <span class="font-mono text-ink">47d</span> by late 2026. Second, release holdbacks and gated previews spread across the whole industry in 2026: Anthropic kept <em>Claude Mythos Preview</em> (<span class="font-mono text-amberRust">GA = null</span>) inside Project Glasswing and on Nov 30 paused broad frontier launches while delaying its next pretraining run by 6+ weeks; OpenAI canceled <em>GPT-6.1 Astra</em> (<span class="font-mono text-amberRust">GA = null</span>) over safety regressions; Google DeepMind and OpenAI both ran 13-day restricted cyber previews (<em>GPT-5.6 Sol</em>, <em>Gemini 4 Argon</em>, <em>Gemini 4 Carbon</em>); and on Dec 3 to Dec 7, Chinese lab MiniMax delayed open weights for <em>MiniMax M4</em> (<span class="font-mono text-amberRust">GA = null</span>) while shipping a cyber-attenuated public API.
           </p>
         </div>
       </div>
@@ -443,18 +443,19 @@
           <!-- Filter Pills & Legend -->
           <div class="px-5 sm:px-6 py-3.5 border-b border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
             <div class="flex flex-wrap gap-1.5" id="lab-filters">
-              <button data-lab="All" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-ink text-white transition-colors">All (29)</button>
+              <button data-lab="All" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-ink text-white transition-colors">All (34)</button>
+              <button data-lab="Withheld" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-amber-50 text-amberRust border border-amber-200 hover:bg-amber-100 transition-colors">Withheld / Gated</button>
               <button data-lab="Anthropic" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-slateMuted hover:bg-gray-200 transition-colors">Anthropic</button>
               <button data-lab="OpenAI" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-slateMuted hover:bg-gray-200 transition-colors">OpenAI</button>
               <button data-lab="Google DeepMind" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-slateMuted hover:bg-gray-200 transition-colors">Google DeepMind</button>
               <button data-lab="xAI" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-slateMuted hover:bg-gray-200 transition-colors">xAI</button>
-              <button data-lab="Open-Weight" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-slateMuted hover:bg-gray-200 transition-colors">Open-Weight Controls</button>
+              <button data-lab="Open-Weight" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-slateMuted hover:bg-gray-200 transition-colors">Open-Weight</button>
             </div>
 
             <div class="flex flex-wrap items-center gap-3.5 text-xs font-mono text-slateMuted">
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-slateMuted bg-white inline-block"></span>Cutoff</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-tealDeep inline-block"></span>METR Eval</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-amberRust inline-block"></span>Preview</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-tealDeep inline-block"></span>Pre-Deploy Eval</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-amberRust inline-block"></span>Preview / Hold</span>
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-steelBlue inline-block"></span>Public GA</span>
             </div>
           </div>
@@ -1084,6 +1085,8 @@
 
       function renderLagSummaryStrip() {
         const s = DATA.release_lags.summary;
+        const withheldList = DATA.release_lags.models.filter((m) => m.withheld);
+        const withheldNames = withheldList.map((m) => m.display_name.replace(/\s*\(.*?\)/g, '')).join(', ');
         const el = document.getElementById('lag-summary-strip');
         el.innerHTML = `
           <div class="p-3.5 sm:px-5">
@@ -1097,14 +1100,14 @@
             <div class="text-slateMuted mt-0.5">${s.null_audit.missing_pre_deploy_eval_date}/${s.total_models} models omit exact date</div>
           </div>
           <div class="p-3.5 sm:px-5">
-            <div class="font-mono uppercase tracking-wider text-slateMuted">Open-Weight Controls</div>
-            <div class="text-lg font-mono font-semibold text-steelBlue tabular-nums mt-0.5">${s.open_weight_controls.cutoff_to_ga.median_days}d <span class="text-xs font-normal text-slateMuted">(${s.open_weight_controls.cutoff_to_ga.median_months} mo)</span></div>
-            <div class="text-slateMuted mt-0.5">Qwen3-235B: 28d cutoff→weights</div>
+            <div class="font-mono uppercase tracking-wider text-slateMuted">Restricted Previews</div>
+            <div class="text-lg font-mono font-semibold text-steelBlue tabular-nums mt-0.5">13d <span class="text-xs font-normal text-slateMuted">(2026 median)</span></div>
+            <div class="text-slateMuted mt-0.5">GPT-5.6 Sol, Gemini 4 Argon &amp; Carbon</div>
           </div>
           <div class="p-3.5 sm:px-5">
-            <div class="font-mono uppercase tracking-wider text-slateMuted">Explicit GA Holdbacks</div>
+            <div class="font-mono uppercase tracking-wider text-slateMuted">Withheld / Canceled</div>
             <div class="text-lg font-mono font-semibold text-amberRust tabular-nums mt-0.5">${s.withheld_models} <span class="text-xs font-normal text-amberRust">(GA = null)</span></div>
-            <div class="text-slateMuted mt-0.5">Claude Mythos Preview (Apr 2026)</div>
+            <div class="text-slateMuted mt-0.5">${esc(withheldNames || 'Claude Mythos, GPT-6.1 Astra, MiniMax M4')}</div>
           </div>
         `;
       }
@@ -1145,8 +1148,8 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             ${linkBtn('Cutoff', m.dates.training_cutoff, m.dates.training_cutoff_precision, m.sources.training_cutoff)}
-            ${linkBtn('METR Eval', m.dates.pre_deploy_eval_date, m.dates.pre_deploy_eval_precision, m.sources.pre_deploy_eval_date)}
-            ${linkBtn('Preview', m.dates.preview_or_api_date, null, m.sources.preview_or_api_date)}
+            ${linkBtn('Pre-Deploy Eval', m.dates.pre_deploy_eval_date, m.dates.pre_deploy_eval_precision, m.sources.pre_deploy_eval_date)}
+            ${linkBtn('Preview / Hold', m.dates.preview_or_api_date, null, m.sources.preview_or_api_date)}
             ${linkBtn('Public GA', m.dates.ga_date, null, m.sources.ga_date)}
           </div>
         `;
@@ -1157,10 +1160,15 @@
         });
       }
 
+      function isWithheldOrGated(m) {
+        return Boolean(m.withheld || (m.intervals_days.preview_to_ga !== null && m.intervals_days.preview_to_ga > 0));
+      }
+
       function getFilteredLagModels() {
         const all = DATA.release_lags.models;
         if (activeLabFilter === 'All') return all;
-        if (activeLabFilter === 'Open-Weight') return all.filter((m) => m.is_open_weight);
+        if (activeLabFilter === 'Withheld') return all.filter(isWithheldOrGated);
+        if (activeLabFilter === 'Open-Weight') return all.filter((m) => m.is_open_weight || m.lab === 'MiniMax');
         return all.filter((m) => m.lab === activeLabFilter);
       }
 
@@ -2406,14 +2414,22 @@
           .map(([k, v]) => `${v}  ${k}`).join('\n');
         document.getElementById('footer-hashes').innerHTML = `<pre class="m-0 leading-relaxed">${esc(hashLines)}</pre>`;
 
+        // Sync dynamic preset labels from data.json
+        const upperPresetBtn = document.querySelector('.preset-btn[data-preset="late2026_upper"]');
+        if (upperPresetBtn && DATA.overhang_presets?.late2026_upper) {
+          upperPresetBtn.textContent = `Late-2026 (Pure Lag · L=${DATA.overhang_presets.late2026_upper.L.toFixed(1)}m)`;
+        }
+
         // Update filter button counts
         const allLags = DATA.release_lags.models;
         document.querySelectorAll('.lab-filter-btn').forEach((btn) => {
           const lab = btn.dataset.lab;
           const cnt = lab === 'All' ? allLags.length
-            : lab === 'Open-Weight' ? allLags.filter((m) => m.is_open_weight).length
+            : lab === 'Withheld' ? allLags.filter(isWithheldOrGated).length
+            : lab === 'Open-Weight' ? allLags.filter((m) => m.is_open_weight || m.lab === 'MiniMax').length
             : allLags.filter((m) => m.lab === lab).length;
           if (lab === 'All') btn.textContent = `All (${cnt})`;
+          else if (lab === 'Withheld') btn.textContent = `Withheld / Gated (${cnt})`;
           else if (lab === 'Open-Weight') btn.textContent = `Open-Weight (${cnt})`;
           else btn.textContent = `${lab} (${cnt})`;
         });
@@ -2445,11 +2461,15 @@
           btn.addEventListener('click', () => {
             activeLabFilter = btn.dataset.lab;
             document.querySelectorAll('.lab-filter-btn').forEach((b) => {
-              b.classList.remove('bg-ink', 'text-white');
-              b.classList.add('bg-gray-100', 'text-slateMuted');
+              b.classList.remove('bg-ink', 'text-white', 'bg-amberRust');
+              if (b.dataset.lab === 'Withheld') {
+                b.classList.add('bg-amber-50', 'text-amberRust');
+              } else {
+                b.classList.add('bg-gray-100', 'text-slateMuted');
+              }
             });
-            btn.classList.remove('bg-gray-100', 'text-slateMuted');
-            btn.classList.add('bg-ink', 'text-white');
+            btn.classList.remove('bg-gray-100', 'text-slateMuted', 'bg-amber-50', 'text-amberRust');
+            btn.classList.add(btn.dataset.lab === 'Withheld' ? 'bg-amberRust' : 'bg-ink', 'text-white');
             renderLagChart();
           });
         });
