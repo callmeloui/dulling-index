@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at_utc": "2026-12-09T20:51:57Z",
-    "pipeline_version": "1.0.0",
+    "generated_at_utc": "2026-12-09T21:22:42Z",
+    "pipeline_version": "1.1.0",
     "anchors": {
       "model_low": "Claude 3.5 Sonnet",
       "eci_low": 130.0,
@@ -29,25 +29,33 @@
       "label": "Pre-RSI Baseline",
       "r0": 12.0,
       "s": 1.0,
-      "L": 2.0,
+      "L": 1.5,
       "alpha": 0,
-      "rationale": "Exogenous pre-RSI progress (12 ECI pts/yr, s=1.0x, 2-month standard release buffer)."
+      "rationale": "Exogenous pre-RSI progress (12.0 ECI pts/yr, s=1.0x, 1.5-month pre-deployment release buffer)."
     },
     "late2026": {
-      "label": "Late-2026 Anchor",
+      "label": "Late-2026 (Conservative)",
+      "r0": 16.4,
+      "s": 1.9,
+      "L": 2.0,
+      "alpha": 0,
+      "rationale": "Default empirical anchor: reasoning-era frontier slope (16.4 pts/yr), METR Nov 2026 speedup (1.9x), and L=2.0 mo internal-checkpoint lead (aligned with METR Feb\u2013Mar 2026 Frontier Risk Report '~2 mo' and dated Claude Fable 5.2 METR eval->GA = 47d / 1.54 mo; avoids conflating pre-training pipeline time)."
+    },
+    "late2026_upper": {
+      "label": "Late-2026 (Cutoff Upper)",
       "r0": 16.4,
       "s": 1.9,
       "L": 4.7,
       "alpha": 0,
-      "rationale": "Anchored to empirical reasoning-era ECI frontier slope (16.4 pts/yr), METR Nov 2026 Anthropic speedup (1.9x), and 2026 closed-frontier median cutoff-to-GA lag (4.71 mo; disclosed METR eval-to-GA median = 0.46 mo)."
+      "rationale": "Upper-bound freshness lag: uses 2026 closed-frontier median training-cutoff->GA (4.71 mo). NOTE: includes pre-training & post-training pipeline time, so this overstates pure finished-checkpoint holdback."
     },
     "highrsi": {
-      "label": "High-RSI Regime",
+      "label": "High-RSI Stress Test",
       "r0": 16.4,
       "s": 3.0,
-      "L": 4.0,
+      "L": 3.0,
       "alpha": 15,
-      "rationale": "Stress test: 3.0x internal RSI acceleration, 4-month release lag, and 15% selective R&D dulling."
+      "rationale": "Stress test: 3.0x internal RSI acceleration, 3-month checkpoint lag, and 15% selective R&D dulling."
     }
   },
   "release_lags": {
@@ -1995,6 +2003,1644 @@
         "bootstrap_valid_draws": 300
       }
     ],
+    "sub_baskets": {
+      "combined": {
+        "label": "Combined AI R&D + SWE",
+        "description": "All 10 AI R&D & SWE benchmarks vs. 19 General / Math / Reasoning / Planning benchmarks.",
+        "treatment_ids": [
+          "posttrainbench",
+          "weirdml_v3",
+          "weirdml",
+          "frontierswe",
+          "frontiercode",
+          "mirrorcode",
+          "gso_bench",
+          "terminal_bench",
+          "aider_polyglot",
+          "metr_time_horizons"
+        ],
+        "control_ids": [
+          "frontiermath_tier_4_v2_private",
+          "frontiermath_tier_4_2025_07_01_private",
+          "frontiermath_tiers_1_3_v2_private",
+          "frontiermath_2025_02_28_private",
+          "proofbench",
+          "otis_mock_aime_2024_2025",
+          "math_level_5",
+          "arc_agi_2",
+          "arc_agi",
+          "simpleqa_verified",
+          "simplebench",
+          "lmca",
+          "dtbench",
+          "gpqa_diamond",
+          "chess_puzzles",
+          "mystery_game_puzzles",
+          "ebr_bench",
+          "furniture_assembly",
+          "spireclimb"
+        ],
+        "trajectory": [
+          {
+            "period": "2024 H1",
+            "n_eligible_models": 4,
+            "frontier_models": [
+              "Claude 3.5 Sonnet",
+              "GPT-4 Turbo (Apr 2024)",
+              "Claude 3 Opus"
+            ],
+            "treatment_eci": 127.6,
+            "treatment_ci_90": [
+              125.0,
+              129.94
+            ],
+            "control_eci": 126.17,
+            "control_ci_90": [
+              124.0,
+              129.78
+            ],
+            "gap": 1.43,
+            "gap_ci_90": [
+              -2.04,
+              2.85
+            ],
+            "delta_treatment": null,
+            "delta_control": null,
+            "dulling_index": null,
+            "dulling_index_ci_90": null,
+            "bootstrap_valid_draws": 127
+          },
+          {
+            "period": "2024 H2",
+            "n_eligible_models": 8,
+            "frontier_models": [
+              "o1",
+              "o1-mini",
+              "o1-preview"
+            ],
+            "treatment_eci": 138.55,
+            "treatment_ci_90": [
+              136.24,
+              140.99
+            ],
+            "control_eci": 137.19,
+            "control_ci_90": [
+              133.03,
+              138.38
+            ],
+            "gap": 1.36,
+            "gap_ci_90": [
+              -0.25,
+              6.25
+            ],
+            "delta_treatment": 10.95,
+            "delta_control": 11.02,
+            "dulling_index": 0.993,
+            "dulling_index_ci_90": [
+              0.864,
+              1.868
+            ],
+            "bootstrap_valid_draws": 127
+          },
+          {
+            "period": "2025 H1",
+            "n_eligible_models": 21,
+            "frontier_models": [
+              "o3-pro",
+              "o3",
+              "o4-mini"
+            ],
+            "treatment_eci": 147.19,
+            "treatment_ci_90": [
+              144.59,
+              147.84
+            ],
+            "control_eci": 147.07,
+            "control_ci_90": [
+              144.8,
+              148.41
+            ],
+            "gap": 0.11,
+            "gap_ci_90": [
+              -2.16,
+              1.37
+            ],
+            "delta_treatment": 8.64,
+            "delta_control": 9.88,
+            "dulling_index": 0.874,
+            "dulling_index_ci_90": [
+              0.478,
+              1.028
+            ],
+            "bootstrap_valid_draws": 214
+          },
+          {
+            "period": "2025 H2",
+            "n_eligible_models": 17,
+            "frontier_models": [
+              "GPT-5.2",
+              "Gemini 3 Pro",
+              "Gemini 3 Flash"
+            ],
+            "treatment_eci": 153.11,
+            "treatment_ci_90": [
+              151.26,
+              155.08
+            ],
+            "control_eci": 153.1,
+            "control_ci_90": [
+              151.39,
+              154.71
+            ],
+            "gap": 0.01,
+            "gap_ci_90": [
+              -1.7,
+              1.79
+            ],
+            "delta_treatment": 5.93,
+            "delta_control": 6.03,
+            "dulling_index": 0.983,
+            "dulling_index_ci_90": [
+              0.762,
+              1.5
+            ],
+            "bootstrap_valid_draws": 291
+          },
+          {
+            "period": "2026 H1",
+            "n_eligible_models": 19,
+            "frontier_models": [
+              "Claude Fable 5",
+              "GPT-5.5",
+              "Claude Opus 4.8"
+            ],
+            "treatment_eci": 161.24,
+            "treatment_ci_90": [
+              159.27,
+              163.93
+            ],
+            "control_eci": 160.97,
+            "control_ci_90": [
+              158.9,
+              163.33
+            ],
+            "gap": 0.26,
+            "gap_ci_90": [
+              -0.93,
+              2.34
+            ],
+            "delta_treatment": 8.12,
+            "delta_control": 7.87,
+            "dulling_index": 1.032,
+            "dulling_index_ci_90": [
+              0.848,
+              1.339
+            ],
+            "bootstrap_valid_draws": 299
+          },
+          {
+            "period": "2026 H2",
+            "n_eligible_models": 39,
+            "frontier_models": [
+              "Claude Fable 5.2",
+              "Gemini 4 Neon",
+              "GPT-6.2 Astra"
+            ],
+            "treatment_eci": 168.34,
+            "treatment_ci_90": [
+              164.16,
+              172.18
+            ],
+            "control_eci": 172.79,
+            "control_ci_90": [
+              166.86,
+              176.55
+            ],
+            "gap": -4.45,
+            "gap_ci_90": [
+              -7.2,
+              0.66
+            ],
+            "delta_treatment": 7.1,
+            "delta_control": 11.82,
+            "dulling_index": 0.601,
+            "dulling_index_ci_90": [
+              0.323,
+              1.015
+            ],
+            "bootstrap_valid_draws": 300
+          }
+        ]
+      },
+      "pure_rd": {
+        "label": "Pure AI R&D Only (4)",
+        "description": "ML research & autonomy benchmarks only (PostTrainBench, WeirdML, WeirdML v3, METR Time Horizons) vs. 19 General Controls.",
+        "treatment_ids": [
+          "posttrainbench",
+          "weirdml_v3",
+          "weirdml",
+          "metr_time_horizons"
+        ],
+        "control_ids": [
+          "frontiermath_tier_4_v2_private",
+          "frontiermath_tier_4_2025_07_01_private",
+          "frontiermath_tiers_1_3_v2_private",
+          "frontiermath_2025_02_28_private",
+          "proofbench",
+          "otis_mock_aime_2024_2025",
+          "math_level_5",
+          "arc_agi_2",
+          "arc_agi",
+          "simpleqa_verified",
+          "simplebench",
+          "lmca",
+          "dtbench",
+          "gpqa_diamond",
+          "chess_puzzles",
+          "mystery_game_puzzles",
+          "ebr_bench",
+          "furniture_assembly",
+          "spireclimb"
+        ],
+        "trajectory": [
+          {
+            "period": "2024 H1",
+            "n_eligible_models": 4,
+            "frontier_models": [
+              "Claude 3.5 Sonnet",
+              "GPT-4 Turbo (Apr 2024)",
+              "Claude 3 Opus"
+            ],
+            "treatment_eci": 127.6,
+            "treatment_ci_90": [
+              124.9,
+              129.74
+            ],
+            "control_eci": 126.17,
+            "control_ci_90": [
+              123.92,
+              130.59
+            ],
+            "gap": 1.43,
+            "gap_ci_90": [
+              -2.68,
+              3.15
+            ],
+            "delta_treatment": null,
+            "delta_control": null,
+            "dulling_index": null,
+            "dulling_index_ci_90": null,
+            "bootstrap_valid_draws": 124
+          },
+          {
+            "period": "2024 H2",
+            "n_eligible_models": 4,
+            "frontier_models": [
+              "o1",
+              "o1-preview",
+              "Claude 3.5 Sonnet (October 2024)"
+            ],
+            "treatment_eci": 139.5,
+            "treatment_ci_90": [
+              135.4,
+              141.65
+            ],
+            "control_eci": 134.85,
+            "control_ci_90": [
+              133.0,
+              137.27
+            ],
+            "gap": 4.65,
+            "gap_ci_90": [
+              0.81,
+              6.44
+            ],
+            "delta_treatment": 11.9,
+            "delta_control": 8.67,
+            "dulling_index": 1.371,
+            "dulling_index_ci_90": [
+              1.039,
+              1.968
+            ],
+            "bootstrap_valid_draws": 123
+          },
+          {
+            "period": "2025 H1",
+            "n_eligible_models": 8,
+            "frontier_models": [
+              "o3",
+              "o4-mini",
+              "Gemini 2.5 Pro (Jun 2025)"
+            ],
+            "treatment_eci": 146.05,
+            "treatment_ci_90": [
+              144.62,
+              147.3
+            ],
+            "control_eci": 146.36,
+            "control_ci_90": [
+              145.32,
+              148.09
+            ],
+            "gap": -0.32,
+            "gap_ci_90": [
+              -2.17,
+              0.63
+            ],
+            "delta_treatment": 6.55,
+            "delta_control": 11.51,
+            "dulling_index": 0.569,
+            "dulling_index_ci_90": [
+              0.451,
+              0.865
+            ],
+            "bootstrap_valid_draws": 124
+          },
+          {
+            "period": "2025 H2",
+            "n_eligible_models": 9,
+            "frontier_models": [
+              "GPT-5.2",
+              "Gemini 3 Pro",
+              "Claude Opus 4.5"
+            ],
+            "treatment_eci": 154.53,
+            "treatment_ci_90": [
+              152.71,
+              156.24
+            ],
+            "control_eci": 152.89,
+            "control_ci_90": [
+              151.44,
+              154.5
+            ],
+            "gap": 1.64,
+            "gap_ci_90": [
+              0.15,
+              2.68
+            ],
+            "delta_treatment": 8.48,
+            "delta_control": 6.52,
+            "dulling_index": 1.3,
+            "dulling_index_ci_90": [
+              1.142,
+              1.71
+            ],
+            "bootstrap_valid_draws": 124
+          },
+          {
+            "period": "2026 H1",
+            "n_eligible_models": 8,
+            "frontier_models": [
+              "Claude Fable 5",
+              "GPT-5.5",
+              "Claude Opus 4.8"
+            ],
+            "treatment_eci": 162.82,
+            "treatment_ci_90": [
+              154.54,
+              165.97
+            ],
+            "control_eci": 160.97,
+            "control_ci_90": [
+              156.82,
+              163.68
+            ],
+            "gap": 1.85,
+            "gap_ci_90": [
+              -4.14,
+              4.14
+            ],
+            "delta_treatment": 8.29,
+            "delta_control": 8.09,
+            "dulling_index": 1.025,
+            "dulling_index_ci_90": [
+              0.19,
+              1.322
+            ],
+            "bootstrap_valid_draws": 231
+          },
+          {
+            "period": "2026 H2",
+            "n_eligible_models": 14,
+            "frontier_models": [
+              "Claude Fable 5.2",
+              "GPT-6 Astra",
+              "GPT-6.1 Sol"
+            ],
+            "treatment_eci": 170.87,
+            "treatment_ci_90": [
+              166.16,
+              174.06
+            ],
+            "control_eci": 169.96,
+            "control_ci_90": [
+              164.32,
+              173.44
+            ],
+            "gap": 0.91,
+            "gap_ci_90": [
+              -1.46,
+              4.89
+            ],
+            "delta_treatment": 8.04,
+            "delta_control": 8.98,
+            "dulling_index": 0.895,
+            "dulling_index_ci_90": [
+              0.736,
+              1.471
+            ],
+            "bootstrap_valid_draws": 248
+          }
+        ]
+      },
+      "pure_swe": {
+        "label": "Pure SWE Only (6)",
+        "description": "Software engineering & coding benchmarks only (FrontierSWE, FrontierCode, MirrorCode, GSO-Bench, Terminal Bench, Aider) vs. 19 General Controls.",
+        "treatment_ids": [
+          "frontierswe",
+          "frontiercode",
+          "mirrorcode",
+          "gso_bench",
+          "terminal_bench",
+          "aider_polyglot"
+        ],
+        "control_ids": [
+          "frontiermath_tier_4_v2_private",
+          "frontiermath_tier_4_2025_07_01_private",
+          "frontiermath_tiers_1_3_v2_private",
+          "frontiermath_2025_02_28_private",
+          "proofbench",
+          "otis_mock_aime_2024_2025",
+          "math_level_5",
+          "arc_agi_2",
+          "arc_agi",
+          "simpleqa_verified",
+          "simplebench",
+          "lmca",
+          "dtbench",
+          "gpqa_diamond",
+          "chess_puzzles",
+          "mystery_game_puzzles",
+          "ebr_bench",
+          "furniture_assembly",
+          "spireclimb"
+        ],
+        "trajectory": [
+          {
+            "period": "2024 H1",
+            "n_eligible_models": 0,
+            "frontier_models": [],
+            "treatment_eci": null,
+            "treatment_ci_90": [
+              null,
+              null
+            ],
+            "control_eci": null,
+            "control_ci_90": [
+              null,
+              null
+            ],
+            "gap": null,
+            "gap_ci_90": [
+              null,
+              null
+            ],
+            "delta_treatment": null,
+            "delta_control": null,
+            "dulling_index": null,
+            "dulling_index_ci_90": null,
+            "bootstrap_valid_draws": 0
+          },
+          {
+            "period": "2024 H2",
+            "n_eligible_models": 0,
+            "frontier_models": [],
+            "treatment_eci": null,
+            "treatment_ci_90": [
+              null,
+              null
+            ],
+            "control_eci": null,
+            "control_ci_90": [
+              null,
+              null
+            ],
+            "gap": null,
+            "gap_ci_90": [
+              null,
+              null
+            ],
+            "delta_treatment": null,
+            "delta_control": null,
+            "dulling_index": null,
+            "dulling_index_ci_90": null,
+            "bootstrap_valid_draws": 0
+          },
+          {
+            "period": "2025 H1",
+            "n_eligible_models": 3,
+            "frontier_models": [
+              "o3",
+              "Gemini 2.5 Pro (Jun 2025)",
+              "Claude Opus 4"
+            ],
+            "treatment_eci": 145.9,
+            "treatment_ci_90": [
+              144.79,
+              147.15
+            ],
+            "control_eci": 145.46,
+            "control_ci_90": [
+              143.95,
+              147.82
+            ],
+            "gap": 0.44,
+            "gap_ci_90": [
+              -2.02,
+              2.23
+            ],
+            "delta_treatment": null,
+            "delta_control": null,
+            "dulling_index": null,
+            "dulling_index_ci_90": null,
+            "bootstrap_valid_draws": 0
+          },
+          {
+            "period": "2025 H2",
+            "n_eligible_models": 10,
+            "frontier_models": [
+              "GPT-5.2",
+              "Gemini 3 Pro",
+              "Gemini 3 Flash"
+            ],
+            "treatment_eci": 152.95,
+            "treatment_ci_90": [
+              147.3,
+              154.72
+            ],
+            "control_eci": 153.1,
+            "control_ci_90": [
+              148.71,
+              155.09
+            ],
+            "gap": -0.16,
+            "gap_ci_90": [
+              -2.77,
+              1.36
+            ],
+            "delta_treatment": 7.05,
+            "delta_control": 7.64,
+            "dulling_index": 0.922,
+            "dulling_index_ci_90": [
+              0.256,
+              1.278
+            ],
+            "bootstrap_valid_draws": 179
+          },
+          {
+            "period": "2026 H1",
+            "n_eligible_models": 10,
+            "frontier_models": [
+              "Claude Fable 5",
+              "GPT-5.5",
+              "Claude Opus 4.8"
+            ],
+            "treatment_eci": 161.22,
+            "treatment_ci_90": [
+              158.33,
+              164.32
+            ],
+            "control_eci": 160.97,
+            "control_ci_90": [
+              158.98,
+              163.67
+            ],
+            "gap": 0.24,
+            "gap_ci_90": [
+              -2.21,
+              1.9
+            ],
+            "delta_treatment": 8.27,
+            "delta_control": 7.87,
+            "dulling_index": 1.051,
+            "dulling_index_ci_90": [
+              0.807,
+              1.431
+            ],
+            "bootstrap_valid_draws": 262
+          },
+          {
+            "period": "2026 H2",
+            "n_eligible_models": 30,
+            "frontier_models": [
+              "Gemini 4 Neon",
+              "GPT-6 Astra",
+              "GPT-6.1 Sol"
+            ],
+            "treatment_eci": 165.46,
+            "treatment_ci_90": [
+              163.7,
+              170.27
+            ],
+            "control_eci": 170.83,
+            "control_ci_90": [
+              165.4,
+              173.09
+            ],
+            "gap": -5.37,
+            "gap_ci_90": [
+              -6.31,
+              0.99
+            ],
+            "delta_treatment": 4.24,
+            "delta_control": 9.86,
+            "dulling_index": 0.43,
+            "dulling_index_ci_90": [
+              0.347,
+              1.224
+            ],
+            "bootstrap_valid_draws": 283
+          }
+        ]
+      },
+      "no_games": {
+        "label": "Math / Science / Reason Control Only",
+        "description": "All 10 AI R&D + SWE benchmarks vs. 14 Math, Science & Reasoning controls (excluding Chess, Mystery Game, EBR-bench, Furniture Assembly, SpireClimb).",
+        "treatment_ids": [
+          "posttrainbench",
+          "weirdml_v3",
+          "weirdml",
+          "frontierswe",
+          "frontiercode",
+          "mirrorcode",
+          "gso_bench",
+          "terminal_bench",
+          "aider_polyglot",
+          "metr_time_horizons"
+        ],
+        "control_ids": [
+          "frontiermath_tier_4_v2_private",
+          "frontiermath_tier_4_2025_07_01_private",
+          "frontiermath_tiers_1_3_v2_private",
+          "frontiermath_2025_02_28_private",
+          "proofbench",
+          "otis_mock_aime_2024_2025",
+          "math_level_5",
+          "arc_agi_2",
+          "arc_agi",
+          "simpleqa_verified",
+          "simplebench",
+          "lmca",
+          "dtbench",
+          "gpqa_diamond"
+        ],
+        "trajectory": [
+          {
+            "period": "2024 H1",
+            "n_eligible_models": 4,
+            "frontier_models": [
+              "Claude 3.5 Sonnet",
+              "GPT-4 Turbo (Apr 2024)",
+              "Claude 3 Opus"
+            ],
+            "treatment_eci": 127.6,
+            "treatment_ci_90": [
+              124.26,
+              129.84
+            ],
+            "control_eci": 126.17,
+            "control_ci_90": [
+              123.91,
+              129.86
+            ],
+            "gap": 1.43,
+            "gap_ci_90": [
+              -4.07,
+              3.38
+            ],
+            "delta_treatment": null,
+            "delta_control": null,
+            "dulling_index": null,
+            "dulling_index_ci_90": null,
+            "bootstrap_valid_draws": 127
+          },
+          {
+            "period": "2024 H2",
+            "n_eligible_models": 8,
+            "frontier_models": [
+              "o1",
+              "o1-mini",
+              "o1-preview"
+            ],
+            "treatment_eci": 138.55,
+            "treatment_ci_90": [
+              136.69,
+              140.87
+            ],
+            "control_eci": 137.21,
+            "control_ci_90": [
+              133.02,
+              139.4
+            ],
+            "gap": 1.34,
+            "gap_ci_90": [
+              -0.95,
+              5.74
+            ],
+            "delta_treatment": 10.95,
+            "delta_control": 11.04,
+            "dulling_index": 0.992,
+            "dulling_index_ci_90": [
+              0.792,
+              1.665
+            ],
+            "bootstrap_valid_draws": 127
+          },
+          {
+            "period": "2025 H1",
+            "n_eligible_models": 21,
+            "frontier_models": [
+              "o3-pro",
+              "o3",
+              "o4-mini"
+            ],
+            "treatment_eci": 147.19,
+            "treatment_ci_90": [
+              144.42,
+              147.99
+            ],
+            "control_eci": 146.86,
+            "control_ci_90": [
+              144.66,
+              147.85
+            ],
+            "gap": 0.33,
+            "gap_ci_90": [
+              -1.68,
+              1.2
+            ],
+            "delta_treatment": 8.64,
+            "delta_control": 9.64,
+            "dulling_index": 0.896,
+            "dulling_index_ci_90": [
+              0.507,
+              1.144
+            ],
+            "bootstrap_valid_draws": 218
+          },
+          {
+            "period": "2025 H2",
+            "n_eligible_models": 17,
+            "frontier_models": [
+              "GPT-5.2",
+              "Gemini 3 Pro",
+              "Gemini 3 Flash"
+            ],
+            "treatment_eci": 153.11,
+            "treatment_ci_90": [
+              151.57,
+              155.21
+            ],
+            "control_eci": 152.84,
+            "control_ci_90": [
+              151.3,
+              154.43
+            ],
+            "gap": 0.27,
+            "gap_ci_90": [
+              -1.35,
+              1.95
+            ],
+            "delta_treatment": 5.93,
+            "delta_control": 5.98,
+            "dulling_index": 0.991,
+            "dulling_index_ci_90": [
+              0.767,
+              1.443
+            ],
+            "bootstrap_valid_draws": 288
+          },
+          {
+            "period": "2026 H1",
+            "n_eligible_models": 19,
+            "frontier_models": [
+              "Claude Fable 5",
+              "GPT-5.5",
+              "Claude Opus 4.8"
+            ],
+            "treatment_eci": 161.24,
+            "treatment_ci_90": [
+              159.24,
+              163.9
+            ],
+            "control_eci": 162.01,
+            "control_ci_90": [
+              159.76,
+              164.68
+            ],
+            "gap": -0.77,
+            "gap_ci_90": [
+              -2.38,
+              1.1
+            ],
+            "delta_treatment": 8.12,
+            "delta_control": 9.17,
+            "dulling_index": 0.886,
+            "dulling_index_ci_90": [
+              0.704,
+              1.048
+            ],
+            "bootstrap_valid_draws": 299
+          },
+          {
+            "period": "2026 H2",
+            "n_eligible_models": 39,
+            "frontier_models": [
+              "Claude Fable 5.2",
+              "Gemini 4 Neon",
+              "GPT-6.2 Astra"
+            ],
+            "treatment_eci": 168.34,
+            "treatment_ci_90": [
+              164.63,
+              172.06
+            ],
+            "control_eci": 174.62,
+            "control_ci_90": [
+              166.72,
+              180.76
+            ],
+            "gap": -6.27,
+            "gap_ci_90": [
+              -10.8,
+              0.25
+            ],
+            "delta_treatment": 7.1,
+            "delta_control": 12.61,
+            "dulling_index": 0.564,
+            "dulling_index_ci_90": [
+              0.367,
+              1.203
+            ],
+            "bootstrap_valid_draws": 299
+          }
+        ]
+      }
+    },
+    "per_lab": {
+      "Anthropic": {
+        "lab": "Anthropic",
+        "is_open_weight": false,
+        "n_frontier_releases": 17,
+        "latest_model": "Claude Fable 5.2",
+        "latest_gap": 1.06,
+        "dulling_index_2026_h1_to_h2": 0.833,
+        "gap_shift_2026_h1_to_h2": -1.47,
+        "frontier_sequence": [
+          {
+            "model": "Claude 3 Opus",
+            "date": "2024-02-29",
+            "period": "2024 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 125.6,
+            "treatment_eci": 123.69,
+            "control_eci": 125.18,
+            "gap": -1.49,
+            "n_treatment": 2,
+            "n_control": 6
+          },
+          {
+            "model": "Claude 3.5 Sonnet",
+            "date": "2024-06-20",
+            "period": "2024 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 130.0,
+            "treatment_eci": 132.57,
+            "control_eci": 128.03,
+            "gap": 4.54,
+            "n_treatment": 2,
+            "n_control": 5
+          },
+          {
+            "model": "Claude 3.5 Sonnet (October 2024)",
+            "date": "2024-10-22",
+            "period": "2024 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 133.28,
+            "treatment_eci": 138.24,
+            "control_eci": 129.32,
+            "gap": 8.92,
+            "n_treatment": 3,
+            "n_control": 5
+          },
+          {
+            "model": "Claude 3.7 Sonnet",
+            "date": "2025-02-24",
+            "period": "2025 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 140.99,
+            "treatment_eci": 142.17,
+            "control_eci": 140.82,
+            "gap": 1.35,
+            "n_treatment": 2,
+            "n_control": 6
+          },
+          {
+            "model": "Claude Sonnet 4",
+            "date": "2025-05-22",
+            "period": "2025 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 141.82,
+            "treatment_eci": 141.9,
+            "control_eci": 142.45,
+            "gap": -0.55,
+            "n_treatment": 3,
+            "n_control": 9
+          },
+          {
+            "model": "Claude Opus 4",
+            "date": "2025-05-22",
+            "period": "2025 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 142.76,
+            "treatment_eci": 143.99,
+            "control_eci": 142.76,
+            "gap": 1.23,
+            "n_treatment": 4,
+            "n_control": 10
+          },
+          {
+            "model": "Claude Opus 4.1",
+            "date": "2025-08-05",
+            "period": "2025 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 144.7,
+            "treatment_eci": 145.95,
+            "control_eci": 143.76,
+            "gap": 2.19,
+            "n_treatment": 3,
+            "n_control": 8
+          },
+          {
+            "model": "Claude Sonnet 4.5",
+            "date": "2025-09-29",
+            "period": "2025 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 147.53,
+            "treatment_eci": 148.1,
+            "control_eci": 146.86,
+            "gap": 1.25,
+            "n_treatment": 4,
+            "n_control": 12
+          },
+          {
+            "model": "Claude Opus 4.5",
+            "date": "2025-11-24",
+            "period": "2025 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 151.7,
+            "treatment_eci": 153.26,
+            "control_eci": 151.83,
+            "gap": 1.43,
+            "n_treatment": 5,
+            "n_control": 13
+          },
+          {
+            "model": "Claude Opus 4.6",
+            "date": "2026-02-05",
+            "period": "2026 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 156.21,
+            "treatment_eci": 156.9,
+            "control_eci": 155.88,
+            "gap": 1.02,
+            "n_treatment": 6,
+            "n_control": 14
+          },
+          {
+            "model": "Claude Opus 4.7",
+            "date": "2026-04-16",
+            "period": "2026 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 157.34,
+            "treatment_eci": 158.32,
+            "control_eci": 156.94,
+            "gap": 1.38,
+            "n_treatment": 6,
+            "n_control": 13
+          },
+          {
+            "model": "Claude Opus 4.8",
+            "date": "2026-05-28",
+            "period": "2026 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 159.71,
+            "treatment_eci": 161.43,
+            "control_eci": 159.37,
+            "gap": 2.06,
+            "n_treatment": 5,
+            "n_control": 14
+          },
+          {
+            "model": "Claude Fable 5",
+            "date": "2026-06-09",
+            "period": "2026 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 163.93,
+            "treatment_eci": 165.08,
+            "control_eci": 162.55,
+            "gap": 2.53,
+            "n_treatment": 7,
+            "n_control": 11
+          },
+          {
+            "model": "Claude Opus 5",
+            "date": "2026-07-24",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 164.41,
+            "treatment_eci": 166.53,
+            "control_eci": 163.6,
+            "gap": 2.93,
+            "n_treatment": 6,
+            "n_control": 10
+          },
+          {
+            "model": "Claude Fable 5.1",
+            "date": "2026-09-01",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 166.71,
+            "treatment_eci": 168.63,
+            "control_eci": 165.61,
+            "gap": 3.01,
+            "n_treatment": 7,
+            "n_control": 10
+          },
+          {
+            "model": "Claude Opus 5.5",
+            "date": "2026-09-22",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 168.27,
+            "treatment_eci": 168.6,
+            "control_eci": 168.29,
+            "gap": 0.31,
+            "n_treatment": 4,
+            "n_control": 10
+          },
+          {
+            "model": "Claude Fable 5.2",
+            "date": "2026-11-09",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 172.87,
+            "treatment_eci": 172.45,
+            "control_eci": 171.39,
+            "gap": 1.06,
+            "n_treatment": 3,
+            "n_control": 9
+          }
+        ]
+      },
+      "OpenAI": {
+        "lab": "OpenAI",
+        "is_open_weight": false,
+        "n_frontier_releases": 16,
+        "latest_model": "GPT-6.2 Astra",
+        "latest_gap": -6.95,
+        "dulling_index_2026_h1_to_h2": 0.737,
+        "gap_shift_2026_h1_to_h2": -3.15,
+        "frontier_sequence": [
+          {
+            "model": "GPT-4 Turbo (Apr 2024)",
+            "date": "2024-04-09",
+            "period": "2024 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 125.91,
+            "treatment_eci": 126.56,
+            "control_eci": 125.31,
+            "gap": 1.24,
+            "n_treatment": 2,
+            "n_control": 4
+          },
+          {
+            "model": "o1-preview",
+            "date": "2024-09-12",
+            "period": "2024 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 133.55,
+            "treatment_eci": 140.05,
+            "control_eci": 133.34,
+            "gap": 6.71,
+            "n_treatment": 2,
+            "n_control": 5
+          },
+          {
+            "model": "o1-mini",
+            "date": "2024-09-12",
+            "period": "2024 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 135.27,
+            "treatment_eci": 134.46,
+            "control_eci": 136.36,
+            "gap": -1.9,
+            "n_treatment": 2,
+            "n_control": 4
+          },
+          {
+            "model": "o1",
+            "date": "2024-12-17",
+            "period": "2024 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 141.17,
+            "treatment_eci": 141.15,
+            "control_eci": 141.89,
+            "gap": -0.74,
+            "n_treatment": 3,
+            "n_control": 10
+          },
+          {
+            "model": "o4-mini",
+            "date": "2025-04-16",
+            "period": "2025 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 145.24,
+            "treatment_eci": 145.05,
+            "control_eci": 145.46,
+            "gap": -0.4,
+            "n_treatment": 3,
+            "n_control": 10
+          },
+          {
+            "model": "o3",
+            "date": "2025-04-16",
+            "period": "2025 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 147.03,
+            "treatment_eci": 147.12,
+            "control_eci": 148.04,
+            "gap": -0.92,
+            "n_treatment": 4,
+            "n_control": 11
+          },
+          {
+            "model": "o3-pro",
+            "date": "2025-06-10",
+            "period": "2025 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 147.43,
+            "treatment_eci": 149.39,
+            "control_eci": 147.72,
+            "gap": 1.66,
+            "n_treatment": 2,
+            "n_control": 3
+          },
+          {
+            "model": "GPT-5",
+            "date": "2025-08-07",
+            "period": "2025 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 150.0,
+            "treatment_eci": 149.31,
+            "control_eci": 150.73,
+            "gap": -1.42,
+            "n_treatment": 5,
+            "n_control": 14
+          },
+          {
+            "model": "GPT-5.1",
+            "date": "2025-11-13",
+            "period": "2025 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 150.91,
+            "treatment_eci": 149.27,
+            "control_eci": 151.09,
+            "gap": -1.81,
+            "n_treatment": 3,
+            "n_control": 12
+          },
+          {
+            "model": "GPT-5.2",
+            "date": "2025-12-11",
+            "period": "2025 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 154.46,
+            "treatment_eci": 154.45,
+            "control_eci": 153.9,
+            "gap": 0.55,
+            "n_treatment": 6,
+            "n_control": 14
+          },
+          {
+            "model": "GPT-5.4",
+            "date": "2026-03-05",
+            "period": "2026 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 157.77,
+            "treatment_eci": 155.49,
+            "control_eci": 158.31,
+            "gap": -2.83,
+            "n_treatment": 6,
+            "n_control": 13
+          },
+          {
+            "model": "GPT-5.5",
+            "date": "2026-04-23",
+            "period": "2026 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 160.05,
+            "treatment_eci": 157.2,
+            "control_eci": 161.0,
+            "gap": -3.81,
+            "n_treatment": 6,
+            "n_control": 13
+          },
+          {
+            "model": "GPT-5.6 Terra",
+            "date": "2026-07-09",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 160.62,
+            "treatment_eci": 158.59,
+            "control_eci": 160.65,
+            "gap": -2.06,
+            "n_treatment": 3,
+            "n_control": 12
+          },
+          {
+            "model": "GPT-5.6 Sol",
+            "date": "2026-07-09",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 162.79,
+            "treatment_eci": 160.73,
+            "control_eci": 163.95,
+            "gap": -3.21,
+            "n_treatment": 7,
+            "n_control": 12
+          },
+          {
+            "model": "GPT-6 Astra",
+            "date": "2026-09-03",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 168.87,
+            "treatment_eci": 168.06,
+            "control_eci": 170.36,
+            "gap": -2.3,
+            "n_treatment": 7,
+            "n_control": 9
+          },
+          {
+            "model": "GPT-6.2 Astra",
+            "date": "2026-11-17",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 171.38,
+            "treatment_eci": 166.02,
+            "control_eci": 172.97,
+            "gap": -6.95,
+            "n_treatment": 2,
+            "n_control": 8
+          }
+        ]
+      },
+      "Google DeepMind": {
+        "lab": "Google DeepMind",
+        "is_open_weight": false,
+        "n_frontier_releases": 10,
+        "latest_model": "Gemini 4 Neon",
+        "latest_gap": -7.46,
+        "dulling_index_2026_h1_to_h2": 0.727,
+        "gap_shift_2026_h1_to_h2": -4.88,
+        "frontier_sequence": [
+          {
+            "model": "Gemini 2.5 Flash (Apr 2025)",
+            "date": "2025-04-17",
+            "period": "2025 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 140.7,
+            "treatment_eci": 138.02,
+            "control_eci": 142.23,
+            "gap": -4.21,
+            "n_treatment": 2,
+            "n_control": 2
+          },
+          {
+            "model": "Gemini 2.5 Flash (May 2025)",
+            "date": "2025-05-20",
+            "period": "2025 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 141.51,
+            "treatment_eci": 139.71,
+            "control_eci": 142.13,
+            "gap": -2.43,
+            "n_treatment": 2,
+            "n_control": 2
+          },
+          {
+            "model": "Gemini 2.5 Pro (Jun 2025)",
+            "date": "2025-06-05",
+            "period": "2025 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 144.86,
+            "treatment_eci": 145.84,
+            "control_eci": 145.59,
+            "gap": 0.25,
+            "n_treatment": 4,
+            "n_control": 7
+          },
+          {
+            "model": "Gemini 3 Pro",
+            "date": "2025-11-18",
+            "period": "2025 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 152.99,
+            "treatment_eci": 153.42,
+            "control_eci": 152.92,
+            "gap": 0.49,
+            "n_treatment": 4,
+            "n_control": 8
+          },
+          {
+            "model": "Gemini 3.1 Pro",
+            "date": "2026-02-19",
+            "period": "2026 H1",
+            "accessibility": "Closed weights",
+            "general_eci": 156.11,
+            "treatment_eci": 153.57,
+            "control_eci": 156.14,
+            "gap": -2.57,
+            "n_treatment": 6,
+            "n_control": 10
+          },
+          {
+            "model": "Gemini 3.7 Flash",
+            "date": "2026-08-13",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 158.21,
+            "treatment_eci": 157.79,
+            "control_eci": 158.74,
+            "gap": -0.95,
+            "n_treatment": 3,
+            "n_control": 9
+          },
+          {
+            "model": "Gemini 3.8 Flash",
+            "date": "2026-09-02",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 158.6,
+            "treatment_eci": 157.89,
+            "control_eci": 158.05,
+            "gap": -0.16,
+            "n_treatment": 5,
+            "n_control": 10
+          },
+          {
+            "model": "Gemini 4 Argon",
+            "date": "2026-10-13",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 166.28,
+            "treatment_eci": 165.38,
+            "control_eci": 166.61,
+            "gap": -1.24,
+            "n_treatment": 5,
+            "n_control": 11
+          },
+          {
+            "model": "Gemini 4 Carbon",
+            "date": "2026-11-10",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 168.89,
+            "treatment_eci": 168.47,
+            "control_eci": 170.15,
+            "gap": -1.67,
+            "n_treatment": 2,
+            "n_control": 9
+          },
+          {
+            "model": "Gemini 4 Neon",
+            "date": "2026-11-18",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 171.58,
+            "treatment_eci": 166.56,
+            "control_eci": 174.02,
+            "gap": -7.46,
+            "n_treatment": 3,
+            "n_control": 8
+          }
+        ]
+      },
+      "DeepSeek": {
+        "lab": "DeepSeek",
+        "is_open_weight": true,
+        "n_frontier_releases": 9,
+        "latest_model": "DeepSeek V4.1 Flash",
+        "latest_gap": 4.18,
+        "dulling_index_2026_h1_to_h2": 2.524,
+        "gap_shift_2026_h1_to_h2": 9.66,
+        "frontier_sequence": [
+          {
+            "model": "DeepSeek-V3",
+            "date": "2024-12-26",
+            "period": "2024 H2",
+            "accessibility": "Open weights",
+            "general_eci": 131.64,
+            "treatment_eci": 137.28,
+            "control_eci": 129.8,
+            "gap": 7.48,
+            "n_treatment": 2,
+            "n_control": 3
+          },
+          {
+            "model": "DeepSeek-R1",
+            "date": "2025-01-20",
+            "period": "2025 H1",
+            "accessibility": "Open weights",
+            "general_eci": 138.57,
+            "treatment_eci": 139.39,
+            "control_eci": 138.16,
+            "gap": 1.24,
+            "n_treatment": 3,
+            "n_control": 5
+          },
+          {
+            "model": "DeepSeek-R1 (May 2025)",
+            "date": "2025-05-28",
+            "period": "2025 H1",
+            "accessibility": "Open weights",
+            "general_eci": 140.68,
+            "treatment_eci": 142.73,
+            "control_eci": 140.54,
+            "gap": 2.19,
+            "n_treatment": 3,
+            "n_control": 4
+          },
+          {
+            "model": "DeepSeek-V3.2-Exp",
+            "date": "2025-09-29",
+            "period": "2025 H2",
+            "accessibility": "Open weights",
+            "general_eci": 144.4,
+            "treatment_eci": 143.57,
+            "control_eci": 146.71,
+            "gap": -3.14,
+            "n_treatment": 2,
+            "n_control": 2
+          },
+          {
+            "model": "DeepSeek-V3.2",
+            "date": "2025-12-01",
+            "period": "2025 H2",
+            "accessibility": "Open weights",
+            "general_eci": 146.21,
+            "treatment_eci": 146.15,
+            "control_eci": 147.43,
+            "gap": -1.28,
+            "n_treatment": 2,
+            "n_control": 7
+          },
+          {
+            "model": "DeepSeek-V4-Pro",
+            "date": "2026-04-24",
+            "period": "2026 H1",
+            "accessibility": "Open weights",
+            "general_eci": 150.15,
+            "treatment_eci": 145.12,
+            "control_eci": 150.6,
+            "gap": -5.48,
+            "n_treatment": 2,
+            "n_control": 8
+          },
+          {
+            "model": "DeepSeek V4 Flash 0731",
+            "date": "2026-07-31",
+            "period": "2026 H2",
+            "accessibility": "Open weights",
+            "general_eci": 154.34,
+            "treatment_eci": 150.12,
+            "control_eci": 155.52,
+            "gap": -5.39,
+            "n_treatment": 2,
+            "n_control": 13
+          },
+          {
+            "model": "DeepSeek V4 Pro 0813",
+            "date": "2026-08-13",
+            "period": "2026 H2",
+            "accessibility": "Open weights",
+            "general_eci": 155.85,
+            "treatment_eci": 154.72,
+            "control_eci": 156.39,
+            "gap": -1.67,
+            "n_treatment": 3,
+            "n_control": 11
+          },
+          {
+            "model": "DeepSeek V4.1 Flash",
+            "date": "2026-09-09",
+            "period": "2026 H2",
+            "accessibility": "Open weights",
+            "general_eci": 156.86,
+            "treatment_eci": 161.11,
+            "control_eci": 156.94,
+            "gap": 4.18,
+            "n_treatment": 3,
+            "n_control": 13
+          }
+        ]
+      },
+      "Alibaba": {
+        "lab": "Alibaba",
+        "is_open_weight": true,
+        "n_frontier_releases": 6,
+        "latest_model": "Qwen4-Max",
+        "latest_gap": 1.09,
+        "dulling_index_2026_h1_to_h2": 1.322,
+        "gap_shift_2026_h1_to_h2": 4.7,
+        "frontier_sequence": [
+          {
+            "model": "Qwen2-72B",
+            "date": "2024-06-07",
+            "period": "2024 H1",
+            "accessibility": "Open weights",
+            "general_eci": 122.41,
+            "treatment_eci": 120.79,
+            "control_eci": 123.22,
+            "gap": -2.43,
+            "n_treatment": 2,
+            "n_control": 2
+          },
+          {
+            "model": "Qwen2.5-72B",
+            "date": "2024-09-19",
+            "period": "2024 H2",
+            "accessibility": "Open weights",
+            "general_eci": 127.22,
+            "treatment_eci": 125.4,
+            "control_eci": 128.32,
+            "gap": -2.92,
+            "n_treatment": 2,
+            "n_control": 5
+          },
+          {
+            "model": "Qwen3-235B-A22B",
+            "date": "2025-04-28",
+            "period": "2025 H1",
+            "accessibility": "Open weights",
+            "general_eci": 138.38,
+            "treatment_eci": 140.27,
+            "control_eci": 136.9,
+            "gap": 3.36,
+            "n_treatment": 2,
+            "n_control": 5
+          },
+          {
+            "model": "Qwen 3.6 35B-A3B",
+            "date": "2026-04-14",
+            "period": "2026 H1",
+            "accessibility": "Open weights",
+            "general_eci": 144.11,
+            "treatment_eci": 140.89,
+            "control_eci": 144.49,
+            "gap": -3.61,
+            "n_treatment": 2,
+            "n_control": 6
+          },
+          {
+            "model": "Qwen 3.8 Max",
+            "date": "2026-08-02",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 157.45,
+            "treatment_eci": 158.47,
+            "control_eci": 157.82,
+            "gap": 0.65,
+            "n_treatment": 2,
+            "n_control": 9
+          },
+          {
+            "model": "Qwen4-Max",
+            "date": "2026-11-16",
+            "period": "2026 H2",
+            "accessibility": "Closed weights",
+            "general_eci": 159.8,
+            "treatment_eci": 160.16,
+            "control_eci": 159.07,
+            "gap": 1.09,
+            "n_treatment": 2,
+            "n_control": 7
+          }
+        ]
+      }
+    },
     "leave_one_out_2026_h2": [
       {
         "dropped_benchmark": "PostTrainBench",

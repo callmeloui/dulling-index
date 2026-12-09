@@ -267,17 +267,20 @@
                 Pre-RSI Baseline
               </button>
               <button data-preset="late2026" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-tealDeep bg-teal-50/70 text-tealDeep transition-colors">
-                Late-2026 Anchor (Empirical)
+                Late-2026 (Conservative · L=2.0m)
+              </button>
+              <button data-preset="late2026_upper" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-tealDeep hover:text-tealDeep transition-colors">
+                Late-2026 (Cutoff Upper · L=4.7m)
               </button>
               <button data-preset="highrsi" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-amberRust hover:text-amberRust transition-colors">
-                High-RSI Regime
+                High-RSI Stress Test
               </button>
             </div>
           </div>
 
           <!-- Empirical Preset Rationale Strip -->
           <div id="preset-rationale" class="px-5 sm:px-6 py-2.5 border-b border-borderSubtle bg-teal-50/35 text-xs text-slateMuted font-mono leading-relaxed">
-            Anchored to empirical reasoning-era ECI frontier slope, METR Nov 2026 1.9× speedup, and 2026 median release lag.
+            Anchored to empirical reasoning-era ECI frontier slope, METR Nov 2026 1.9× speedup, and conservative L = 2.0 mo internal-to-GA lag.
           </div>
 
           <!-- KPI Strip -->
@@ -335,9 +338,9 @@
               <div>
                 <div class="flex justify-between items-baseline mb-1.5">
                   <label for="slider-L" class="text-xs font-medium text-ink">Calendar Release Lag (<span class="font-mono">L</span>)</label>
-                  <span id="val-L" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">4.7 mo</span>
+                  <span id="val-L" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">2.0 mo</span>
                 </div>
-                <input id="slider-L" type="range" min="0.5" max="12.0" step="0.1" value="4.7" />
+                <input id="slider-L" type="range" min="0.5" max="12.0" step="0.1" value="2.0" />
                 <div class="flex justify-between text-xs font-mono text-slateMuted mt-1">
                   <span>0.5 mo</span>
                   <span>12.0 mo</span>
@@ -380,6 +383,10 @@
               <div id="overhang-chart-container" class="w-full overflow-x-auto">
                 <!-- SVG injected via JS -->
               </div>
+
+              <p class="text-[11px] text-slateMuted leading-relaxed mt-3 pt-2.5 border-t border-borderSubtle">
+                <strong class="font-mono text-ink uppercase">Model Caveat:</strong> Constant <span class="font-mono">s</span> is a first-order linear approximation (neither compute-bottlenecked diminishing returns nor compounding <span class="font-mono">s(C)</span>). <span class="font-mono">L = 2.0 mo</span> anchors to METR's early-2026 internal frontier lead &amp; dated <span class="font-mono">eval→GA</span> lags (14d–47d); <span class="font-mono">L = 4.7 mo</span> uses closed-frontier <span class="font-mono">cutoff→GA</span> as an upper bound (which includes pre/post-training pipeline time).
+              </p>
             </div>
           </div>
         </div>
@@ -536,12 +543,15 @@
 
           <!-- Mode Toggle -->
           <div class="px-5 sm:px-6 py-3.5 border-b border-borderSubtle bg-white flex flex-wrap items-center justify-between gap-3">
-            <div class="inline-flex flex-wrap rounded-lg border border-borderSubtle p-1 bg-[#fafaf9]" id="dulling-mode-toggle">
+            <div class="inline-flex flex-wrap rounded-lg border border-borderSubtle p-1 bg-[#fafaf9] gap-0.5" id="dulling-mode-toggle">
               <button data-mode="rd" type="button" class="mode-btn px-3 py-1.5 text-xs font-medium rounded-md bg-white text-ink shadow-sm transition-all">
-                AI R&amp;D / SWE vs. General Control (Target Audit)
+                Industry Frontier (Top-3)
+              </button>
+              <button data-mode="per_lab" type="button" class="mode-btn px-3 py-1.5 text-xs font-medium rounded-md text-slateMuted hover:text-ink transition-all">
+                Per-Lab Comparison
               </button>
               <button data-mode="cyber" type="button" class="mode-btn px-3 py-1.5 text-xs font-medium rounded-md text-slateMuted hover:text-ink transition-all">
-                2026 Positive Control: Anthropic Cyber ECI Holdback
+                2026 Positive Control: Cyber ECI
               </button>
             </div>
 
@@ -550,10 +560,29 @@
             </button>
           </div>
 
-          <!-- Benchmark Basket Assigner (Visible in R&D mode) -->
+          <!-- Benchmark Basket Assigner (Visible in Industry Frontier & Per-Lab modes) -->
           <div id="basket-assigner-panel" class="px-5 sm:px-6 py-4 border-b border-borderSubtle bg-[#fcfcfb]">
+            <!-- Sub-Basket Sensitivity Presets -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-borderSubtle">
+              <span class="text-xs font-mono uppercase tracking-wider font-semibold text-slateMuted">Sub-Basket Presets (B=300 CI):</span>
+              <div class="flex flex-wrap gap-1.5" id="sub-basket-presets">
+                <button data-subbasket="combined" type="button" class="subbasket-btn px-2.5 py-1 text-xs font-medium rounded-lg border border-tealDeep bg-teal-50/70 text-tealDeep transition-colors">
+                  Combined R&amp;D + SWE (10 vs 19)
+                </button>
+                <button data-subbasket="pure_rd" type="button" class="subbasket-btn px-2.5 py-1 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-tealDeep hover:text-tealDeep transition-colors">
+                  Pure AI R&amp;D Only (4 vs 19)
+                </button>
+                <button data-subbasket="pure_swe" type="button" class="subbasket-btn px-2.5 py-1 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-amberRust hover:text-amberRust transition-colors">
+                  Pure SWE Only (6 vs 19)
+                </button>
+                <button data-subbasket="no_games" type="button" class="subbasket-btn px-2.5 py-1 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-steelBlue hover:text-steelBlue transition-colors">
+                  Math/Sci/Reason Control (10 vs 14)
+                </button>
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <span class="text-xs font-medium text-ink">Click any Epoch ECI benchmark chip to cycle: <span class="text-tealDeep font-semibold">Treatment</span> → <span class="text-steelBlue font-semibold">Control</span> → <span class="text-gray-400">Excluded</span></span>
+              <span class="text-xs font-medium text-ink">Or click any Epoch ECI benchmark chip to cycle: <span class="text-tealDeep font-semibold">Treatment</span> → <span class="text-steelBlue font-semibold">Control</span> → <span class="text-gray-400">Excluded</span></span>
               <span id="basket-counts" class="text-xs font-mono text-slateMuted">Treatment: 10 · Control: 19</span>
             </div>
 
@@ -572,6 +601,21 @@
             </div>
           </div>
 
+          <!-- Per-Lab Multi-Select Comparison Bar (Visible in Per-Lab mode) -->
+          <div id="per-lab-controls" class="hidden px-5 sm:px-6 py-3.5 border-b border-borderSubtle bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-mono uppercase tracking-wider font-semibold text-slateMuted mr-1">Compare Labs:</span>
+              <div id="per-lab-pills" class="flex flex-wrap gap-1.5">
+                <!-- Multi-select lab pills injected via JS -->
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono shrink-0">
+              <button data-labset="us_closed" type="button" class="labset-btn px-2 py-1 rounded border border-borderSubtle bg-[#fafaf9] text-slateMuted hover:border-ink hover:text-ink transition-colors">US Closed (3)</button>
+              <button data-labset="closed_vs_ds" type="button" class="labset-btn px-2 py-1 rounded border border-borderSubtle bg-[#fafaf9] text-slateMuted hover:border-ink hover:text-ink transition-colors">Closed vs. DeepSeek</button>
+              <button data-labset="all5" type="button" class="labset-btn px-2 py-1 rounded border border-borderSubtle bg-[#fafaf9] text-slateMuted hover:border-ink hover:text-ink transition-colors">All 5 Labs</button>
+            </div>
+          </div>
+
           <!-- Positive Control Banner (Visible in Cyber mode) -->
           <div id="cyber-control-banner" class="hidden px-5 sm:px-6 py-4 border-b border-borderSubtle bg-amber-50/55 text-xs text-ink leading-relaxed">
             <strong class="text-amberRust font-mono uppercase tracking-wider mr-1.5">Real 2026 Positive Control (Epoch Cyber ECI):</strong>
@@ -583,7 +627,7 @@
             <div class="min-w-0">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span id="left-panel-title" class="text-xs font-mono uppercase tracking-wider font-semibold text-ink">A. Top-3 Frontier Domain ECI (90% CI)</span>
-                <div class="flex items-center gap-3 text-xs">
+                <div id="left-panel-legend" class="flex flex-wrap items-center gap-3 text-xs">
                   <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-tealDeep inline-block"></span><span id="legend-treat">R&amp;D / SWE</span></span>
                   <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-steelBlue inline-block"></span><span id="legend-ctrl">General Control</span></span>
                   <span id="legend-extra" class="hidden items-center gap-1"><span class="w-2.5 h-0.5 bg-amberRust inline-block"></span><span>Withheld Mythos</span></span>
@@ -754,11 +798,21 @@
       'use strict';
 
       let DATA = null;
-      let stateOverhang = { r0: 16.4, s: 1.9, L: 4.7, alpha: 0 };
+      let stateOverhang = { r0: 16.4, s: 1.9, L: 2.0, alpha: 0 };
       let activeLabFilter = 'All';
       let selectedLagModelId = null;
-      let dullingMode = 'rd'; // 'rd' | 'cyber'
+      let dullingMode = 'rd'; // 'rd' | 'per_lab' | 'cyber'
       let benchmarkState = []; // mutable copy of DATA.dulling_index.benchmarks with .role
+
+      const LAB_ORDER = ['Anthropic', 'OpenAI', 'Google DeepMind', 'DeepSeek', 'Alibaba'];
+      const LAB_META = {
+        'Anthropic':       { short: 'Anthropic',  color: '#0f766e', open: false },
+        'OpenAI':          { short: 'OpenAI',     color: '#1d4ed8', open: false },
+        'Google DeepMind': { short: 'DeepMind',   color: '#b45309', open: false },
+        'DeepSeek':        { short: 'DeepSeek',   color: '#7c3aed', open: true  },
+        'Alibaba':         { short: 'Alibaba',    color: '#475569', open: true  },
+      };
+      let selectedLabs = new Set(['Anthropic', 'OpenAI', 'Google DeepMind', 'DeepSeek']);
 
       const tooltipEl = document.getElementById('global-tooltip');
 
@@ -1452,24 +1506,407 @@
         });
       }
 
+      function detectActiveSubBasket() {
+        const subBaskets = DATA?.dulling_index?.sub_baskets;
+        if (!subBaskets) return isDefaultBaskets() ? 'combined' : null;
+        const curT = new Set(benchmarkState.filter((b) => b.role === 'treatment').map((b) => b.id));
+        const curC = new Set(benchmarkState.filter((b) => b.role === 'control').map((b) => b.id));
+        const sameSet = (a, arr) => a.size === arr.length && arr.every((id) => a.has(id));
+        for (const [key, cfg] of Object.entries(subBaskets)) {
+          if (sameSet(curT, cfg.treatment_ids) && sameSet(curC, cfg.control_ids)) return key;
+        }
+        return null;
+      }
+
+      function applySubBasketPreset(key) {
+        const cfg = DATA?.dulling_index?.sub_baskets?.[key];
+        if (!cfg) return;
+        const tSet = new Set(cfg.treatment_ids);
+        const cSet = new Set(cfg.control_ids);
+        benchmarkState.forEach((b) => {
+          if (tSet.has(b.id)) b.role = 'treatment';
+          else if (cSet.has(b.id)) b.role = 'control';
+          else b.role = 'excluded';
+        });
+        updateDullingExplorer();
+      }
+
+      function syncSubBasketButtons(activeKey) {
+        document.querySelectorAll('.subbasket-btn').forEach((btn) => {
+          const key = btn.dataset.subbasket;
+          const active = key === activeKey;
+          const isAmber = key === 'pure_swe';
+          const isSteel = key === 'no_games';
+          btn.classList.remove(
+            'border-tealDeep', 'bg-teal-50/70', 'text-tealDeep',
+            'border-amberRust', 'bg-amber-50/70', 'text-amberRust',
+            'border-steelBlue', 'bg-slate-100', 'text-steelBlue',
+            'border-borderSubtle', 'bg-white', 'text-slateMuted'
+          );
+          if (active) {
+            if (isAmber) btn.classList.add('border-amberRust', 'bg-amber-50/70', 'text-amberRust');
+            else if (isSteel) btn.classList.add('border-steelBlue', 'bg-slate-100', 'text-steelBlue');
+            else btn.classList.add('border-tealDeep', 'bg-teal-50/70', 'text-tealDeep');
+          } else {
+            btn.classList.add('border-borderSubtle', 'bg-white', 'text-slateMuted');
+          }
+        });
+      }
+
+      function renderPerLabPills() {
+        const container = document.getElementById('per-lab-pills');
+        container.innerHTML = LAB_ORDER.map((lab) => {
+          const meta = LAB_META[lab];
+          const active = selectedLabs.has(lab);
+          const tag = meta.open ? ' · Open' : '';
+          return `
+            <button data-lab="${esc(lab)}" type="button" class="per-lab-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium transition-all ${active ? 'bg-white text-ink shadow-sm' : 'bg-gray-50 border-borderSubtle text-gray-400 hover:text-ink'}" style="${active ? `border-color:${meta.color};` : ''}">
+              <span class="w-2 h-2 rounded-full shrink-0" style="${active ? (meta.open ? `border:2px solid ${meta.color};background:#fff;` : `background:${meta.color};`) : 'background:#d1d5db;'}"></span>
+              <span>${esc(meta.short)}<span class="font-mono text-[10px] opacity-70">${tag}</span></span>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.per-lab-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const lab = btn.dataset.lab;
+            if (selectedLabs.has(lab)) {
+              if (selectedLabs.size <= 1) return; // keep at least 1 lab selected
+              selectedLabs.delete(lab);
+            } else {
+              selectedLabs.add(lab);
+            }
+            updateDullingExplorer();
+          });
+        });
+      }
+
+      function computePerLabData(treatIds, ctrlIds, activeSubKey) {
+        if (activeSubKey === 'combined' && DATA?.dulling_index?.per_lab) {
+          return DATA.dulling_index.per_lab;
+        }
+        const bById = Object.fromEntries(benchmarkState.map((b) => [b.id, b]));
+        const models = DATA.dulling_index.interactive_score_matrix;
+        const byOrg = Object.fromEntries(LAB_ORDER.map((l) => [l, []]));
+
+        for (let i = 0; i < models.length; i++) {
+          const m = models[i];
+          if (!byOrg[m.org]) continue;
+          const tObs = [];
+          const cObs = [];
+          for (const bid of treatIds) {
+            const y = m.scores[bid];
+            if (y !== undefined) {
+              const b = bById[bid];
+              tObs.push([b.edi, b.slope, y]);
+            }
+          }
+          if (tObs.length < 2) continue;
+          for (const bid of ctrlIds) {
+            const y = m.scores[bid];
+            if (y !== undefined) {
+              const b = bById[bid];
+              cObs.push([b.edi, b.slope, y]);
+            }
+          }
+          if (cObs.length < 2) continue;
+          const tE = fitDomainECIClient(tObs);
+          const cE = fitDomainECIClient(cObs);
+          if (tE !== null && cE !== null) {
+            byOrg[m.org].push({
+              model: m.model,
+              date: m.date,
+              period: m.period,
+              accessibility: m.accessibility,
+              general_eci: m.general_eci,
+              treatment_eci: tE,
+              control_eci: cE,
+              gap: tE - cE,
+              n_treatment: tObs.length,
+              n_control: cObs.length,
+            });
+          }
+        }
+
+        const result = {};
+        for (const org of LAB_ORDER) {
+          const orgModels = byOrg[org].sort((a, b) => a.date.localeCompare(b.date) || a.general_eci - b.general_eci);
+          const seq = [];
+          let bestGen = -1e9;
+          for (const x of orgModels) {
+            if (x.general_eci > bestGen) {
+              bestGen = x.general_eci;
+              seq.push(x);
+            }
+          }
+          const h1 = orgModels.filter((x) => x.period === '2026 H1');
+          const h2 = orgModels.filter((x) => x.period === '2026 H2');
+          let di26 = null;
+          let gapShift26 = null;
+          let h1Top = null;
+          let h2Top = null;
+          if (h1.length && h2.length) {
+            h1Top = h1.reduce((best, x) => (x.general_eci > best.general_eci ? x : best), h1[0]);
+            h2Top = h2.reduce((best, x) => (x.general_eci > best.general_eci ? x : best), h2[0]);
+            const dT = h2Top.treatment_eci - h1Top.treatment_eci;
+            const dC = h2Top.control_eci - h1Top.control_eci;
+            if (dC > 0.5) di26 = dT / dC;
+            gapShift26 = h2Top.gap - h1Top.gap;
+          }
+          result[org] = {
+            lab: org,
+            is_open_weight: LAB_META[org].open,
+            n_frontier_releases: seq.length,
+            latest_model: seq.length ? seq[seq.length - 1].model : null,
+            latest_gap: seq.length ? seq[seq.length - 1].gap : null,
+            dulling_index_2026_h1_to_h2: di26,
+            gap_shift_2026_h1_to_h2: gapShift26,
+            h1_top_model: h1Top ? h1Top.model : null,
+            h2_top_model: h2Top ? h2Top.model : null,
+            frontier_sequence: seq,
+          };
+        }
+        return result;
+      }
+
+      function renderPerLabCharts(perLabMap, activeSubKey) {
+        const leftContainer = document.getElementById('dulling-left-chart');
+        const rightContainer = document.getElementById('dulling-right-chart');
+        const activeLabs = LAB_ORDER.filter((l) => selectedLabs.has(l) && perLabMap[l]);
+
+        if (!activeLabs.length) {
+          leftContainer.innerHTML = `<div class="h-[250px] flex items-center justify-center border border-dashed border-gray-200 rounded-lg text-xs font-mono text-slateMuted">Select at least one lab above</div>`;
+          rightContainer.innerHTML = `<div class="h-[250px] flex items-center justify-center border border-dashed border-gray-200 rounded-lg text-xs font-mono text-slateMuted">Select at least one lab above</div>`;
+          return;
+        }
+
+        const width = 465;
+        const height = 265;
+
+        // ---- LEFT PANEL: CHRONOLOGICAL T-C RESIDUAL CURVES BY LAB ----
+        const mL = { top: 18, right: 98, bottom: 38, left: 42 };
+        const iWL = width - mL.left - mL.right;
+        const iHL = height - mL.top - mL.bottom;
+
+        const minDate = parseDateMs('2024-05-01');
+        const maxDate = parseDateMs('2026-12-20');
+        const xDate = (ds) => {
+          const t = Math.max(minDate, Math.min(maxDate, parseDateMs(ds)));
+          return mL.left + ((t - minDate) / (maxDate - minDate)) * iWL;
+        };
+
+        const allGaps = activeLabs.flatMap((l) => perLabMap[l].frontier_sequence.map((p) => p.gap));
+        const rawMinG = allGaps.length ? Math.min(...allGaps, -5) : -8;
+        const rawMaxG = allGaps.length ? Math.max(...allGaps, 5) : 8;
+        const minG = Math.floor((rawMinG - 1.5) / 2) * 2;
+        const maxG = Math.ceil((rawMaxG + 1.5) / 2) * 2;
+        const yGap = (v) => mL.top + iHL - ((v - minG) / Math.max(1, maxG - minG)) * iHL;
+
+        const yStep = (maxG - minG) > 16 ? 4 : 2;
+        const yTicks = [];
+        for (let y = minG; y <= maxG; y += yStep) yTicks.push(y);
+        if (!yTicks.includes(0)) yTicks.push(0);
+        yTicks.sort((a, b) => a - b);
+
+        const xTicks = [
+          { label: 'Jul 24', date: '2024-07-01' },
+          { label: 'Jan 25', date: '2025-01-01' },
+          { label: 'Jul 25', date: '2025-07-01' },
+          { label: 'Jan 26', date: '2026-01-01' },
+          { label: 'Jul 26', date: '2026-07-01' },
+          { label: 'Dec 26', date: '2026-12-01' },
+        ];
+
+        // Compute non-overlapping end-of-line labels
+        const endLabels = activeLabs
+          .map((l) => {
+            const seq = perLabMap[l].frontier_sequence;
+            if (!seq.length) return null;
+            const last = seq[seq.length - 1];
+            return { lab: l, short: LAB_META[l].short, color: LAB_META[l].color, rawY: yGap(last.gap), y: yGap(last.gap), gap: last.gap };
+          })
+          .filter(Boolean)
+          .sort((a, b) => a.rawY - b.rawY);
+
+        for (let i = 1; i < endLabels.length; i++) {
+          if (endLabels[i].y - endLabels[i - 1].y < 13) {
+            endLabels[i].y = endLabels[i - 1].y + 13;
+          }
+        }
+        const maxLblY = mL.top + iHL - 4;
+        for (let i = endLabels.length - 1; i >= 0; i--) {
+          if (endLabels[i].y > maxLblY) endLabels[i].y = maxLblY;
+          if (i > 0 && endLabels[i].y - endLabels[i - 1].y < 13) {
+            endLabels[i - 1].y = endLabels[i].y - 13;
+          }
+        }
+
+        const yZero = yGap(0);
+        const yLagZone = yGap(Math.max(minG, -2.5));
+
+        leftContainer.innerHTML = `
+          <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[320px] h-auto select-none">
+            <!-- Negative lag tint below -2.5 pts -->
+            ${minG < -2.5 ? `<rect x="${mL.left}" y="${yLagZone}" width="${iWL}" height="${mL.top + iHL - yLagZone}" fill="#c2410c" fill-opacity="0.05" />` : ''}
+
+            ${yTicks.map((y) => `
+              <line x1="${mL.left}" y1="${yGap(y)}" x2="${width - mL.right}" y2="${yGap(y)}" stroke="${y === 0 ? '#334155' : '#e5e7eb'}" stroke-dasharray="${y === 0 ? '4,3' : '2,3'}" stroke-width="${y === 0 ? 1.3 : 1}" />
+              <text x="${mL.left - 8}" y="${yGap(y) + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="${y === 0 ? '#334155' : '#6b7280'}">${y > 0 ? '+' + y : y}</text>
+            `).join('')}
+
+            <line x1="${mL.left}" y1="${mL.top + iHL}" x2="${width - mL.right}" y2="${mL.top + iHL}" stroke="#d1d5db" />
+            ${xTicks.map((t) => `
+              <text x="${xDate(t.date)}" y="${mL.top + iHL + 20}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.8" fill="#6b7280">${t.label}</text>
+            `).join('')}
+
+            ${activeLabs.map((l) => {
+              const meta = LAB_META[l];
+              const seq = perLabMap[l].frontier_sequence;
+              if (!seq.length) return '';
+              const pathD = seq.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${xDate(p.date).toFixed(1)} ${yGap(p.gap).toFixed(1)}`).join(' ');
+              return `
+                <path d="${pathD}" fill="none" stroke="${meta.color}" stroke-width="${meta.open ? '2.0' : '2.4'}" ${meta.open ? 'stroke-dasharray="5,3"' : ''} stroke-opacity="0.9" />
+                ${seq.map((p, idx) => `
+                  <circle class="lab-pt" data-lab="${esc(l)}" data-idx="${idx}" cx="${xDate(p.date)}" cy="${yGap(p.gap)}" r="${idx === seq.length - 1 ? 4.4 : 3.5}" fill="${meta.open ? '#ffffff' : meta.color}" stroke="${meta.open ? meta.color : '#ffffff'}" stroke-width="${meta.open ? 2 : 1.2}" style="cursor: pointer;" />
+                `).join('')}
+              `;
+            }).join('')}
+
+            ${endLabels.map((lbl) => `
+              <text x="${width - mL.right + 6}" y="${lbl.y + 3.5}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="${lbl.color}">${esc(lbl.short)} ${lbl.gap >= 0 ? '+' : ''}${lbl.gap.toFixed(1)}</text>
+            `).join('')}
+          </svg>
+        `;
+
+        leftContainer.querySelectorAll('.lab-pt').forEach((pt) => {
+          const lab = pt.dataset.lab;
+          const idx = parseInt(pt.dataset.idx, 10);
+          const p = perLabMap[lab].frontier_sequence[idx];
+          pt.addEventListener('mousemove', (e) => {
+            showTooltip(
+              `<div class="font-semibold text-white mb-0.5">${esc(p.model)}</div>
+               <div class="text-xs font-mono text-gray-300 mb-1.5">${esc(lab)} · ${esc(p.date)} (${esc(p.period)})</div>
+               <div class="flex justify-between gap-4 text-xs"><span>General ECI:</span><strong class="font-mono text-gray-200">${p.general_eci.toFixed(1)}</strong></div>
+               <div class="flex justify-between gap-4 text-xs"><span>Treatment ECI (n=${p.n_treatment}):</span><strong class="font-mono text-teal-300">${p.treatment_eci.toFixed(1)}</strong></div>
+               <div class="flex justify-between gap-4 text-xs"><span>Control ECI (n=${p.n_control}):</span><strong class="font-mono text-gray-200">${p.control_eci.toFixed(1)}</strong></div>
+               <div class="flex justify-between gap-4 text-xs border-t border-gray-700 mt-1.5 pt-1.5"><span>T − C Residual:</span><strong class="font-mono ${p.gap < -2 ? 'text-amber-300' : p.gap > 0 ? 'text-teal-300' : 'text-gray-200'}">${p.gap >= 0 ? '+' : ''}${p.gap.toFixed(2)} pts</strong></div>`,
+              e.clientX,
+              e.clientY
+            );
+          });
+          pt.addEventListener('mouseleave', hideTooltip);
+        });
+
+        // ---- RIGHT PANEL: 2026 H1 -> H2 WITHIN-LAB DULLING INDEX BARS ----
+        const mR = { top: 20, right: 18, bottom: 48, left: 46 };
+        const iWR = width - mR.left - mR.right;
+        const iHR = height - mR.top - mR.bottom;
+
+        const validDIs = activeLabs
+          .map((l) => perLabMap[l].dulling_index_2026_h1_to_h2)
+          .filter((v) => v !== null && v !== undefined);
+        const minR = Math.min(0, ...validDIs.map((v) => Math.floor(v * 2) / 2));
+        const maxR = Math.max(1.6, Math.min(3.0, Math.ceil((Math.max(1.4, ...validDIs) + 0.2) * 5) / 5));
+        const clampR = (v) => Math.max(minR, Math.min(maxR, v));
+        const yBar = (v) => mR.top + iHR - ((clampR(v) - minR) / Math.max(0.5, maxR - minR)) * iHR;
+        const yBase = yBar(0);
+
+        const rTicks = [];
+        const rStep = maxR > 2.2 ? 0.5 : 0.4;
+        for (let v = 0; v <= maxR + 0.01; v += rStep) rTicks.push(Number(v.toFixed(1)));
+        if (!rTicks.includes(0.8)) rTicks.push(0.8);
+        if (!rTicks.includes(1.0)) rTicks.push(1.0);
+        if (minR < 0 && !rTicks.includes(minR)) rTicks.push(minR);
+        rTicks.sort((a, b) => a - b);
+
+        const xStep = iWR / Math.max(1, activeLabs.length);
+        const barW = Math.min(44, xStep * 0.54);
+
+        rightContainer.innerHTML = `
+          <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[320px] h-auto select-none">
+            <!-- Alert zone (< 0.80) -->
+            <rect x="${mR.left}" y="${yBar(0.8)}" width="${iWR}" height="${yBase - yBar(0.8)}" fill="#c2410c" fill-opacity="0.07" />
+
+            ${rTicks.filter((v, idx, arr) => idx === 0 || Math.abs(v - arr[idx - 1]) >= 0.18 || v === 0.8 || v === 1.0).map((r) => `
+              <line x1="${mR.left}" y1="${yBar(r)}" x2="${width - mR.right}" y2="${yBar(r)}" stroke="${r === 1.0 ? '#334155' : r === 0.8 ? '#c2410c' : '#e5e7eb'}" stroke-dasharray="${r === 1.0 ? '4,3' : r === 0.8 ? '3,3' : '2,3'}" stroke-width="${r === 1.0 || r === 0.8 ? 1.25 : 1}" />
+              <text x="${mR.left - 8}" y="${yBar(r) + 3.5}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="${r === 0.8 ? '#c2410c' : '#6b7280'}">${r.toFixed(1)}</text>
+            `).join('')}
+
+            <line x1="${mR.left}" y1="${yBase}" x2="${width - mR.right}" y2="${yBase}" stroke="#9ca3af" />
+
+            ${activeLabs.map((l, i) => {
+              const meta = LAB_META[l];
+              const row = perLabMap[l];
+              const di = row.dulling_index_2026_h1_to_h2;
+              const cx = mR.left + i * xStep + xStep / 2;
+              const gapTxt = row.latest_gap !== null && row.latest_gap !== undefined
+                ? `T−C ${row.latest_gap >= 0 ? '+' : ''}${row.latest_gap.toFixed(1)}`
+                : 'No 26H2';
+              if (di === null || di === undefined) {
+                return `
+                  <g class="lab-bar" data-lab="${esc(l)}" style="cursor: pointer;">
+                    <rect x="${cx - barW / 2}" y="${yBase - 22}" width="${barW}" height="22" rx="3" fill="#f9fafb" stroke="#cbd5e1" stroke-dasharray="3,2" />
+                    <text x="${cx}" y="${yBase - 8}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#9ca3af">N/A</text>
+                    <text x="${cx}" y="${mR.top + iHR + 17}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="${meta.color}">${esc(meta.short)}</text>
+                    <text x="${cx}" y="${mR.top + iHR + 31}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="#6b7280">${gapTxt}</text>
+                  </g>
+                `;
+              }
+              const yVal = yBar(di);
+              const topY = di >= 0 ? yVal : yBase;
+              const hVal = Math.max(3, Math.abs(yVal - yBase));
+              const isAlert = di < 0.8;
+              return `
+                <g class="lab-bar" data-lab="${esc(l)}" style="cursor: pointer;">
+                  <rect x="${cx - barW / 2}" y="${topY}" width="${barW}" height="${hVal}" rx="4" fill="${meta.color}" fill-opacity="${meta.open ? '0.28' : '0.84'}" stroke="${meta.color}" stroke-width="${meta.open ? '2' : '1'}" ${meta.open ? 'stroke-dasharray="4,2"' : ''} />
+                  <text x="${cx}" y="${di >= 0 ? topY - 6 : topY + hVal + 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${isAlert ? '#c2410c' : meta.color}" paint-order="stroke" stroke="#ffffff" stroke-width="3">${di.toFixed(2)}</text>
+                  <text x="${cx}" y="${mR.top + iHR + 17}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="${meta.color}">${esc(meta.short)}</text>
+                  <text x="${cx}" y="${mR.top + iHR + 31}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" fill="${row.latest_gap !== null && row.latest_gap < -2.5 ? '#c2410c' : '#6b7280'}">${gapTxt}</text>
+                </g>
+              `;
+            }).join('')}
+          </svg>
+        `;
+
+        rightContainer.querySelectorAll('.lab-bar').forEach((g) => {
+          const lab = g.dataset.lab;
+          const row = perLabMap[lab];
+          g.addEventListener('mousemove', (e) => {
+            const diStr = row.dulling_index_2026_h1_to_h2 !== null && row.dulling_index_2026_h1_to_h2 !== undefined
+              ? row.dulling_index_2026_h1_to_h2.toFixed(2)
+              : 'N/A (sparse H1/H2 coverage)';
+            const shiftStr = row.gap_shift_2026_h1_to_h2 !== null && row.gap_shift_2026_h1_to_h2 !== undefined
+              ? `${row.gap_shift_2026_h1_to_h2 >= 0 ? '+' : ''}${row.gap_shift_2026_h1_to_h2.toFixed(2)} pts`
+              : '—';
+            showTooltip(
+              `<div class="font-semibold text-white mb-0.5">${esc(lab)} ${row.is_open_weight ? '(Open-Weight Control)' : '(Closed Frontier)'}</div>
+               <div class="text-xs font-mono text-gray-300 mb-1.5">Latest: ${esc(row.latest_model || 'N/A')} (${row.n_frontier_releases} frontier releases)</div>
+               <div class="flex justify-between gap-4 text-xs"><span>2026 H1→H2 Dulling Index:</span><strong class="font-mono ${row.dulling_index_2026_h1_to_h2 !== null && row.dulling_index_2026_h1_to_h2 < 0.8 ? 'text-amber-300' : 'text-teal-300'}">${diStr}</strong></div>
+               <div class="flex justify-between gap-4 text-xs"><span>2026 H1→H2 Gap Shift:</span><strong class="font-mono text-gray-200">${shiftStr}</strong></div>
+               <div class="flex justify-between gap-4 text-xs border-t border-gray-700 mt-1.5 pt-1.5"><span>Latest T − C Residual:</span><strong class="font-mono ${row.latest_gap < -2.5 ? 'text-amber-300' : 'text-teal-300'}">${row.latest_gap !== null ? (row.latest_gap >= 0 ? '+' : '') + row.latest_gap.toFixed(2) + ' pts' : '—'}</strong></div>`,
+              e.clientX,
+              e.clientY
+            );
+          });
+          g.addEventListener('mouseleave', hideTooltip);
+        });
+      }
+
       function updateDullingExplorer() {
         const assignerPanel = document.getElementById('basket-assigner-panel');
+        const perLabControls = document.getElementById('per-lab-controls');
         const cyberBanner = document.getElementById('cyber-control-banner');
         const warningEl = document.getElementById('min-basket-warning');
         const customNote = document.getElementById('custom-basket-note');
-        const legendExtra = document.getElementById('legend-extra');
+        const leftLegend = document.getElementById('left-panel-legend');
 
-        if (dullingMode === 'rd') {
+        if (dullingMode === 'rd' || dullingMode === 'per_lab') {
           assignerPanel.classList.remove('hidden');
           cyberBanner.classList.add('hidden');
-          legendExtra.classList.add('hidden');
-          legendExtra.classList.remove('flex');
-          document.getElementById('left-panel-title').textContent = 'A. Top-3 Frontier Domain ECI (90% CI)';
-          document.getElementById('right-panel-title').textContent = 'B. Dulling Index (ΔTreatment / ΔControl)';
-          document.getElementById('right-panel-legend').innerHTML = '<span>1.0 = Parity</span><span class="text-amberRust">&lt;0.80 = Alert</span>';
-          document.getElementById('legend-treat').textContent = 'R&D / SWE';
-          document.getElementById('legend-ctrl').textContent = 'General Control';
+          perLabControls.classList.toggle('hidden', dullingMode !== 'per_lab');
 
+          const activeSubKey = detectActiveSubBasket();
+          syncSubBasketButtons(activeSubKey);
           renderBenchmarkChips();
 
           const treatB = benchmarkState.filter((b) => b.role === 'treatment');
@@ -1484,33 +1921,97 @@
           }
           warningEl.classList.add('hidden');
 
-          const useDefault = isDefaultBaskets();
-          customNote.classList.toggle('hidden', useDefault);
-          const traj = useDefault
-            ? DATA.dulling_index.rd_trajectory
-            : computeCustomTrajectory(treatB.map((b) => b.id), ctrlB.map((b) => b.id));
+          const treatIds = treatB.map((b) => b.id);
+          const ctrlIds = ctrlB.map((b) => b.id);
 
-          renderRDCharts(traj, true);
+          if (dullingMode === 'rd') {
+            document.getElementById('left-panel-title').textContent = 'A. Top-3 Frontier Domain ECI (90% CI)';
+            document.getElementById('right-panel-title').textContent = 'B. Dulling Index (ΔTreatment / ΔControl)';
+            document.getElementById('right-panel-legend').innerHTML = '<span>1.0 = Parity</span><span class="text-amberRust">&lt;0.80 = Alert</span>';
+            leftLegend.innerHTML = `
+              <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-tealDeep inline-block"></span><span>${activeSubKey === 'pure_rd' ? 'Pure AI R&amp;D' : activeSubKey === 'pure_swe' ? 'Pure SWE' : 'R&amp;D / SWE'}</span></span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-steelBlue inline-block"></span><span>${activeSubKey === 'no_games' ? 'Math/Sci/Reason' : 'General Control'}</span></span>
+            `;
 
-          const last = traj[traj.length - 1];
-          if (last && last.dulling_index !== null) {
-            const ciTxt = last.dulling_index_ci_90 ? `[${last.dulling_index_ci_90[0].toFixed(2)}, ${last.dulling_index_ci_90[1].toFixed(2)}]` : '';
+            const presetData = activeSubKey ? DATA.dulling_index.sub_baskets?.[activeSubKey] : null;
+            if (presetData) {
+              customNote.classList.remove('hidden');
+              customNote.textContent = `Precomputed B=300 joint bootstrap (${presetData.label}): ${presetData.description}`;
+            } else {
+              customNote.classList.remove('hidden');
+              customNote.textContent = 'Custom basket active: running live 5%–95% filtered IRT domain refit across 182 Epoch models with 40-draw client-side benchmark bootstrap.';
+            }
+
+            const traj = presetData
+              ? presetData.trajectory
+              : computeCustomTrajectory(treatIds, ctrlIds);
+
+            renderRDCharts(traj, true);
+
+            const last = traj[traj.length - 1];
+            if (last && last.dulling_index !== null) {
+              const ciTxt = last.dulling_index_ci_90 ? `[${last.dulling_index_ci_90[0].toFixed(2)}, ${last.dulling_index_ci_90[1].toFixed(2)}]` : '';
+              const diCol = last.dulling_index < 0.8 ? 'text-amberRust' : 'text-tealDeep';
+              let note = `Live custom-basket recomputation across ${last.n_eligible_models} eligible 2026 H2 models.`;
+              if (activeSubKey === 'combined') {
+                note = `Upper 90% bound barely touches 1.01 because mid-Nov 2026 releases (<em>Gemini 4 Neon</em>, <em>GPT-6.2 Astra</em>, <em>Claude Fable 5.2</em>) have only 2–3 non-saturated external R&amp;D/SWE benchmarks scored so far. Use the <strong>Pure AI R&amp;D</strong> vs. <strong>Pure SWE</strong> presets above or switch to <strong>Per-Lab Comparison</strong> to see what drives the dip.`;
+              } else if (activeSubKey === 'pure_rd') {
+                note = `<strong>Critical disaggregation:</strong> On pure ML research &amp; autonomy benchmarks alone (<em>PostTrainBench</em>, <em>WeirdML</em>, <em>METR Time Horizons</em>), public frontier models show <strong>no dulling</strong> (DI = 0.90, T−C = +0.91).`;
+              } else if (activeSubKey === 'pure_swe') {
+                note = `<strong>SWE drives the 2026 H2 dip:</strong> Software engineering benchmarks drop to DI = 0.43 (T−C = −5.37 pts), led by <em>MirrorCode</em> &amp; <em>FrontierSWE</em> lags on <em>Gemini 4 Neon</em> and <em>GPT-6.2 Astra</em>. Note: <em>Claude Fable 5.2</em> has only 1 scored SWE benchmark so far and is excluded by the ≥2 rule.`;
+              } else if (activeSubKey === 'no_games') {
+                note = `<strong>Control-basket check:</strong> Dropping all 5 games/planning benchmarks (Chess, Mystery Game, EBR-bench, Furniture Assembly, SpireClimb) deepens the gap to −6.27 pts (DI = 0.56), confirming the dip is not a games-control artifact.`;
+              }
+              document.getElementById('dulling-caveat-text').innerHTML =
+                `2026 H2 point estimate = <strong class="font-mono ${diCol}">${last.dulling_index.toFixed(2)}</strong> (90% CI <span class="font-mono text-ink">${ciTxt}</span>, T−C = <span class="font-mono text-ink">${last.gap >= 0 ? '+' : ''}${last.gap.toFixed(2)} pts</span>). ${note}`;
+            }
+          } else {
+            // PER-LAB COMPARISON MODE
+            renderPerLabPills();
+            document.getElementById('left-panel-title').textContent = 'A. Within-Lab Frontier Residual (T − C over Time)';
+            document.getElementById('right-panel-title').textContent = 'B. 2026 H1 → H2 Within-Lab Dulling Index';
+            document.getElementById('right-panel-legend').innerHTML = '<span>1.0 = Parity</span><span class="text-amberRust">&lt;0.80 = Alert</span>';
+            leftLegend.innerHTML = `
+              <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-ink inline-block"></span><span>Closed Frontier</span></span>
+              <span class="flex items-center gap-1"><span class="w-3 h-0.5 border-t-2 border-dashed border-ink inline-block"></span><span>Open-Weight Control</span></span>
+            `;
+
+            const presetLabel = activeSubKey && DATA.dulling_index.sub_baskets?.[activeSubKey]
+              ? DATA.dulling_index.sub_baskets[activeSubKey].label
+              : 'Custom Basket';
+            customNote.classList.remove('hidden');
+            customNote.textContent = `Per-Lab Comparison (${presetLabel}): tracking each lab's own record-setting General ECI frontier sequence (≥2 non-saturated benchmarks per basket). Toggle labs or sub-baskets above to compare live.`;
+
+            const perLabMap = computePerLabData(treatIds, ctrlIds, activeSubKey);
+            renderPerLabCharts(perLabMap, activeSubKey);
+
+            const activeLabs = LAB_ORDER.filter((l) => selectedLabs.has(l) && perLabMap[l]);
+            const summaryBits = activeLabs.map((l) => {
+              const r = perLabMap[l];
+              const di = r.dulling_index_2026_h1_to_h2 !== null && r.dulling_index_2026_h1_to_h2 !== undefined ? r.dulling_index_2026_h1_to_h2.toFixed(2) : 'N/A';
+              const g = r.latest_gap !== null && r.latest_gap !== undefined ? `${r.latest_gap >= 0 ? '+' : ''}${r.latest_gap.toFixed(1)}` : '—';
+              return `<span class="font-mono text-ink font-semibold">${esc(LAB_META[l].short)}</span> (DI=${di}, T−C=${g})`;
+            }).join(' · ');
+
             document.getElementById('dulling-caveat-text').innerHTML =
-              `2026 H2 point estimate = <strong class="font-mono text-amberRust">${last.dulling_index.toFixed(2)}</strong> (90% CI <span class="font-mono text-ink">${ciTxt}</span>, T−C = <span class="font-mono text-ink">${last.gap >= 0 ? '+' : ''}${last.gap.toFixed(2)} pts</span>). ` +
-              (useDefault
-                ? `Because the newest mid-November 2026 releases (<em>Gemini 4 Neon</em>, <em>GPT-6.2 Astra</em>, <em>Claude Fable 5.2</em>) currently have only 2–3 non-saturated external R&amp;D benchmarks scored, the upper 90% bound barely touches 1.01—highlighting why uncertainty bands prevent overclaiming from sparse early-post-launch coverage.`
-                : `Live custom-basket recomputation across ${last.n_eligible_models} eligible 2026 H2 models.`);
+              `<strong>Within-Lab (${esc(presetLabel)}):</strong> ${summaryBits}. ` +
+              (activeSubKey === 'combined'
+                ? `In 2026 H2, <em>OpenAI</em> (GPT-6.2 Astra −6.95) and <em>Google DeepMind</em> (Gemini 4 Neon −7.46) show sharp negative T−C swings, while <em>Anthropic</em> (Claude Fable 5.2 +1.06) and open-weight controls (<em>DeepSeek V4.1 Flash</em> +4.18, <em>Qwen4-Max</em> +1.09) stay positive.`
+                : `Try switching between <strong>Pure AI R&amp;D</strong> and <strong>Pure SWE</strong> above to see how each lab's residual splits across ML research vs. software engineering.`);
           }
         } else {
+          // CYBER POSITIVE CONTROL MODE
           assignerPanel.classList.add('hidden');
+          perLabControls.classList.add('hidden');
           cyberBanner.classList.remove('hidden');
-          legendExtra.classList.remove('hidden');
-          legendExtra.classList.add('flex');
           document.getElementById('left-panel-title').textContent = 'A. Anthropic Cyber ECI vs. General ECI (Epoch Official)';
           document.getElementById('right-panel-title').textContent = 'B. Public (Cyber − General) Residual Swing';
           document.getElementById('right-panel-legend').innerHTML = '<span>0 = Parity</span><span class="text-amberRust">&lt;0 = Public Cyber Lag</span>';
-          document.getElementById('legend-treat').textContent = 'Public Cyber ECI';
-          document.getElementById('legend-ctrl').textContent = 'Public General ECI';
+          leftLegend.innerHTML = `
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-tealDeep inline-block"></span><span>Public Cyber ECI</span></span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-steelBlue inline-block"></span><span>Public General ECI</span></span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amberRust inline-block"></span><span>Withheld Mythos</span></span>
+          `;
 
           renderCyberControlCharts();
           const hm = DATA.cyber_positive_control.holdback_metrics;
@@ -1556,8 +2057,14 @@
           return `${top} ${bot}`;
         };
 
-        const treatPath = traj.map((d, i) => d.treatment_eci !== null ? `${i === 0 ? 'M' : 'L'} ${xScale(i).toFixed(1)} ${yScale(d.treatment_eci).toFixed(1)}` : '').filter(Boolean).join(' ');
-        const ctrlPath = traj.map((d, i) => d.control_eci !== null ? `${i === 0 ? 'M' : 'L'} ${xScale(i).toFixed(1)} ${yScale(d.control_eci).toFixed(1)}` : '').filter(Boolean).join(' ');
+        const buildLinePath = (key) =>
+          traj
+            .map((d, i) => ({ i, val: d[key] }))
+            .filter((x) => x.val !== null && x.val !== undefined)
+            .map((x, idx) => `${idx === 0 ? 'M' : 'L'} ${xScale(x.i).toFixed(1)} ${yScale(x.val).toFixed(1)}`)
+            .join(' ');
+        const treatPath = buildLinePath('treatment_eci');
+        const ctrlPath = buildLinePath('control_eci');
 
         const yTicks = [];
         for (let y = minY; y <= maxY; y += 15) yTicks.push(y);
@@ -1875,9 +2382,11 @@
         document.getElementById('prose-missing-eval').textContent = `${DATA.release_lags.summary.null_audit.missing_pre_deploy_eval_date}/${DATA.release_lags.summary.total_models}`;
 
         const lastDI = DATA.dulling_index.rd_trajectory[DATA.dulling_index.rd_trajectory.length - 1];
+        const pureRdLast = DATA.dulling_index.sub_baskets?.pure_rd?.trajectory?.slice(-1)[0];
+        const pureSweLast = DATA.dulling_index.sub_baskets?.pure_swe?.trajectory?.slice(-1)[0];
         const hm = DATA.cyber_positive_control.holdback_metrics;
         document.getElementById('abstract-findings').innerHTML =
-          `After four half-years at near-parity (<span class="font-mono">0.87–1.03</span>), the public AI R&amp;D/SWE Dulling Index dips to <strong class="font-mono text-amberRust">${lastDI.dulling_index.toFixed(2)}</strong> in 2026 H2 (90% CI <span class="font-mono">[${lastDI.dulling_index_ci_90[0].toFixed(2)}, ${lastDI.dulling_index_ci_90[1].toFixed(2)}]</span>, robust across every leave-one-out drop). On Epoch's official Cyber ECI positive control, Anthropic's Q2 2026 <em>Mythos Preview</em> holdback produced a <strong class="font-mono text-amberRust">${hm.opus_4_6_to_4_7_cg_swing.toFixed(2)} pt</strong> public Cyber−General swing and a <strong class="font-mono text-amberRust">+${hm.mythos_minus_opus_4_7_cyber_gap.toFixed(2)} pt</strong> withheld overhang.`;
+          `After four half-years at near-parity (<span class="font-mono">0.87–1.03</span>), the combined AI R&amp;D/SWE Dulling Index dips to <strong class="font-mono text-amberRust">${lastDI.dulling_index.toFixed(2)}</strong> in 2026 H2 (90% CI <span class="font-mono">[${lastDI.dulling_index_ci_90[0].toFixed(2)}, ${lastDI.dulling_index_ci_90[1].toFixed(2)}]</span>). Disaggregating reveals that <strong>Pure SWE</strong> (<span class="font-mono text-amberRust">${pureSweLast ? pureSweLast.dulling_index.toFixed(2) : '0.43'}</span>) drives the dip—concentrated in <em>OpenAI</em> and <em>Google DeepMind</em>—while <strong>Pure AI R&amp;D</strong> (<span class="font-mono text-tealDeep">${pureRdLast ? pureRdLast.dulling_index.toFixed(2) : '0.90'}</span>) and open-weight controls remain near parity. On Epoch's official Cyber ECI positive control, Anthropic's Q2 2026 <em>Mythos Preview</em> holdback produced a <strong class="font-mono text-amberRust">${hm.opus_4_6_to_4_7_cg_swing.toFixed(2)} pt</strong> public Cyber−General swing and a <strong class="font-mono text-amberRust">+${hm.mythos_minus_opus_4_7_cyber_gap.toFixed(2)} pt</strong> withheld overhang.`;
 
         document.getElementById('footer-build-ts').textContent = `Generated ${DATA.meta.generated_at_utc} · v${DATA.meta.pipeline_version}`;
         const hashLines = Object.entries(DATA.meta.input_hashes_sha256_16 || {})
@@ -1932,7 +2441,7 @@
           });
         });
 
-        // Wire Module 3 mode toggle & reset
+        // Wire Module 3 mode toggle, sub-basket presets, lab quick-compare & reset
         document.querySelectorAll('.mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             dullingMode = btn.dataset.mode;
@@ -1942,6 +2451,20 @@
             });
             btn.classList.add('bg-white', 'text-ink', 'shadow-sm');
             btn.classList.remove('text-slateMuted');
+            updateDullingExplorer();
+          });
+        });
+
+        document.querySelectorAll('.subbasket-btn').forEach((btn) => {
+          btn.addEventListener('click', () => applySubBasketPreset(btn.dataset.subbasket));
+        });
+
+        document.querySelectorAll('.labset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const setKey = btn.dataset.labset;
+            if (setKey === 'us_closed') selectedLabs = new Set(['Anthropic', 'OpenAI', 'Google DeepMind']);
+            else if (setKey === 'closed_vs_ds') selectedLabs = new Set(['Anthropic', 'OpenAI', 'Google DeepMind', 'DeepSeek']);
+            else selectedLabs = new Set(LAB_ORDER);
             updateDullingExplorer();
           });
         });

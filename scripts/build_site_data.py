@@ -98,6 +98,10 @@ CONTROL_BENCHMARKS: dict[str, str] = {
     "SpireClimb": "Games / Planning",
 }
 
+PURE_RD_BENCHMARKS = {"PostTrainBench", "WeirdML v3", "WeirdML", "METR Time Horizons"}
+PURE_SWE_BENCHMARKS = {"FrontierSWE", "FrontierCode", "MirrorCode", "GSO-Bench", "Terminal Bench", "Aider polyglot"}
+GAMES_CONTROL_BENCHMARKS = {"Chess Puzzles", "Mystery Game Puzzles", "EBR-bench", "Furniture Assembly", "SpireClimb"}
+
 ALLOWED_LABS = {"OpenAI", "Anthropic", "Google DeepMind", "xAI", "DeepSeek", "Alibaba"}
 ALLOWED_ACCESS = {"Closed weights", "Limited access", "Open weights"}
 
@@ -726,6 +730,147 @@ def compute_dulling_index_pipeline(
         for x in sorted(point_models, key=lambda r: (-r["general_eci"]))
     ]
 
+    # Helper to run joint bootstrap for any named sub-basket preset
+    def bootstrap_basket_preset(t_list: list[str], c_list: list[str], preset_seed: int) -> list[dict[str, Any]]:
+        pt_periods, _ = evaluate_baskets(set(t_list), set(c_list), point_params)
+        r_local = random.Random(preset_seed)
+        bt: dict[str, list[float]] = {p: [] for p in PERIODS}
+        bc: dict[str, list[float]] = {p: [] for p in PERIODS}
+        bg: dict[str, list[float]] = {p: [] for p in PERIODS}
+        bdi: dict[str, list[float]] = {p: [] for p in PERIODS}
+        for _ in range(n_boot):
+            d_idx = r_local.randrange(n_epoch_draws) if n_epoch_draws > 0 else 0
+            if n_epoch_draws > 0:
+                rd_row = bs_diffs[d_idx]
+                rs_row = bs_slopes[d_idx]
+                dp = {bname: (float(rd_row[j]), float(rs_row[j])) for j, bname in enumerate(bs_bench_names)}
+            else:
+                dp = point_params
+            tw: dict[str, int] = defaultdict(int)
+            for _ in range(len(t_list)):
+                tw[r_local.choice(t_list)] += 1
+            cw: dict[str, int] = defaultdict(int)
+            for _ in range(len(c_list)):
+                cw[r_local.choice(c_list)] += 1
+            bp, _ = evaluate_baskets(set(t_list), set(c_list), dp, treat_weights=tw, ctrl_weights=cw)
+            for row in bp:
+                p = row["period"]
+                if row["treatment_eci"] is not None:
+                    bt[p].append(row["treatment_eci"])
+                if row["control_eci"] is not None:
+                    bc[p].append(row["control_eci"])
+                if row["gap"] is not None:
+                    bg[p].append(row["gap"])
+                if row["dulling_index"] is not None:
+                    bdi[p].append(row["dulling_index"])
+        out_rows = []
+        for row in pt_periods:
+            p = row["period"]
+            out_rows.append({
+                "period": p,
+                "n_eligible_models": row["n_eligible_models"],
+                "frontier_models": row["frontier_models"],
+                "treatment_eci": round_or_none(row["treatment_eci"]),
+                "treatment_ci_90": [round_or_none(quantile(bt[p], 0.05)), round_or_none(quantile(bt[p], 0.95))],
+                "control_eci": round_or_none(row["control_eci"]),
+                "control_ci_90": [round_or_none(quantile(bc[p], 0.05)), round_or_none(quantile(bc[p], 0.95))],
+                "gap": round_or_none(row["gap"]),
+                "gap_ci_90": [round_or_none(quantile(bg[p], 0.05)), round_or_none(quantile(bg[p], 0.95))],
+                "delta_treatment": round_or_none(row["delta_treatment"]),
+                "delta_control": round_or_none(row["delta_control"]),
+                "dulling_index": round_or_none(row["dulling_index"], 3),
+                "dulling_index_ci_90": (
+                    [round_or_none(quantile(bdi[p], 0.05), 3), round_or_none(quantile(bdi[p], 0.95), 3)]
+                    if bdi[p] else None
+                ),
+                "bootstrap_valid_draws": len(bdi[p]) if p != PERIODS[0] else len(bt[p]),
+            })
+        return out_rows
+
+    pure_rd_list = [b for b in treat_names if b in PURE_RD_BENCHMARKS]
+    pure_swe_list = [b for b in treat_names if b in PURE_SWE_BENCHMARKS]
+    no_games_ctrl_list = [b for b in ctrl_names if b not in GAMES_CONTROL_BENCHMARKS]
+
+    sub_baskets = {
+        "combined": {
+            "label": "Combined AI R&D + SWE",
+            "description": "All 10 AI R&D & SWE benchmarks vs. 19 General / Math / Reasoning / Planning benchmarks.",
+            "treatment_ids": [slugify(b) for b in treat_names],
+            "control_ids": [slugify(b) for b in ctrl_names],
+            "trajectory": trajectory_out,
+        },
+        "pure_rd": {
+            "label": "Pure AI R&D Only (4)",
+            "description": "ML research & autonomy benchmarks only (PostTrainBench, WeirdML, WeirdML v3, METR Time Horizons) vs. 19 General Controls.",
+            "treatment_ids": [slugify(b) for b in pure_rd_list],
+            "control_ids": [slugify(b) for b in ctrl_names],
+            "trajectory": bootstrap_basket_preset(pure_rd_list, ctrl_names, seed + 101),
+        },
+        "pure_swe": {
+            "label": "Pure SWE Only (6)",
+            "description": "Software engineering & coding benchmarks only (FrontierSWE, FrontierCode, MirrorCode, GSO-Bench, Terminal Bench, Aider) vs. 19 General Controls.",
+            "treatment_ids": [slugify(b) for b in pure_swe_list],
+            "control_ids": [slugify(b) for b in ctrl_names],
+            "trajectory": bootstrap_basket_preset(pure_swe_list, ctrl_names, seed + 202),
+        },
+        "no_games": {
+            "label": "Math / Science / Reason Control Only",
+            "description": "All 10 AI R&D + SWE benchmarks vs. 14 Math, Science & Reasoning controls (excluding Chess, Mystery Game, EBR-bench, Furniture Assembly, SpireClimb).",
+            "treatment_ids": [slugify(b) for b in treat_names],
+            "control_ids": [slugify(b) for b in no_games_ctrl_list],
+            "trajectory": bootstrap_basket_preset(treat_names, no_games_ctrl_list, seed + 303),
+        },
+    }
+
+    # Per-lab frontier trajectories (within-lab record-setting General ECI models)
+    lab_list = ["Anthropic", "OpenAI", "Google DeepMind", "DeepSeek", "Alibaba"]
+    per_lab_default: dict[str, Any] = {}
+    for org in lab_list:
+        org_models = sorted(
+            [x for x in point_models if x["org"] == org],
+            key=lambda r: (r["date"], r["general_eci"]),
+        )
+        frontier_seq = []
+        best_gen = -1e9
+        for x in org_models:
+            if x["general_eci"] > best_gen:
+                best_gen = x["general_eci"]
+                frontier_seq.append({
+                    "model": x["model"],
+                    "date": x["date"],
+                    "period": x["period"],
+                    "accessibility": x["accessibility"],
+                    "general_eci": round(x["general_eci"], 2),
+                    "treatment_eci": round(x["treatment_eci"], 2),
+                    "control_eci": round(x["control_eci"], 2),
+                    "gap": round(x["gap"], 2),
+                    "n_treatment": x["n_treatment"],
+                    "n_control": x["n_control"],
+                })
+        # Compute 2026 H1 -> 2026 H2 within-lab Dulling Index using each period's top model for this lab
+        h1_models = [x for x in org_models if x["period"] == "2026 H1"]
+        h2_models = [x for x in org_models if x["period"] == "2026 H2"]
+        di_26h2 = None
+        gap_shift_26 = None
+        if h1_models and h2_models:
+            top_h1 = max(h1_models, key=lambda r: r["general_eci"])
+            top_h2 = max(h2_models, key=lambda r: r["general_eci"])
+            dt_lab = top_h2["treatment_eci"] - top_h1["treatment_eci"]
+            dc_lab = top_h2["control_eci"] - top_h1["control_eci"]
+            if dc_lab > 0.5:
+                di_26h2 = round(dt_lab / dc_lab, 3)
+            gap_shift_26 = round(top_h2["gap"] - top_h1["gap"], 2)
+        per_lab_default[org] = {
+            "lab": org,
+            "is_open_weight": org in ("DeepSeek", "Alibaba"),
+            "n_frontier_releases": len(frontier_seq),
+            "latest_model": frontier_seq[-1]["model"] if frontier_seq else None,
+            "latest_gap": frontier_seq[-1]["gap"] if frontier_seq else None,
+            "dulling_index_2026_h1_to_h2": di_26h2,
+            "gap_shift_2026_h1_to_h2": gap_shift_26,
+            "frontier_sequence": frontier_seq,
+        }
+
     return {
         "periods": PERIODS,
         "methodology": {
@@ -738,6 +883,8 @@ def compute_dulling_index_pipeline(
         },
         "benchmarks": benchmark_catalog,
         "rd_trajectory": trajectory_out,
+        "sub_baskets": sub_baskets,
+        "per_lab": per_lab_default,
         "leave_one_out_2026_h2": loo_results,
         "model_domain_scores": model_audit_rows,
         "interactive_score_matrix": compact_models,
@@ -948,44 +1095,54 @@ def main() -> int:
 
     # Anchor Overhang Simulator Presets to empirical pipeline outputs
     emp_r0 = round(frontier_r0["slope_eci_pts_per_year"], 1)
-    # Use 2026 median cutoff-to-GA (in months) as upper freshness lag, and FRI/eval median as direct lag
-    med_c2g_2026_mo = release_lags["summary"]["closed_2026"]["cutoff_to_ga"]["median_months"] or 4.1
+    med_c2g_2026_mo = release_lags["summary"]["closed_2026"]["cutoff_to_ga"]["median_months"] or 4.7
     med_e2g_2026_mo = release_lags["summary"]["closed_2026"]["eval_to_ga"]["median_months"] or 0.5
     overhang_presets = {
         "baseline": {
             "label": "Pre-RSI Baseline",
             "r0": 12.0,
             "s": 1.0,
-            "L": 2.0,
+            "L": 1.5,
             "alpha": 0,
-            "rationale": "Exogenous pre-RSI progress (12 ECI pts/yr, s=1.0x, 2-month standard release buffer).",
+            "rationale": "Exogenous pre-RSI progress (12.0 ECI pts/yr, s=1.0x, 1.5-month pre-deployment release buffer).",
         },
         "late2026": {
-            "label": "Late-2026 Anchor",
+            "label": "Late-2026 (Conservative)",
+            "r0": emp_r0,
+            "s": 1.9,
+            "L": 2.0,
+            "alpha": 0,
+            "rationale": (
+                f"Default empirical anchor: reasoning-era frontier slope ({emp_r0} pts/yr), METR Nov 2026 speedup (1.9x), "
+                f"and L=2.0 mo internal-checkpoint lead (aligned with METR Feb–Mar 2026 Frontier Risk Report '~2 mo' "
+                f"and dated Claude Fable 5.2 METR eval->GA = 47d / 1.54 mo; avoids conflating pre-training pipeline time)."
+            ),
+        },
+        "late2026_upper": {
+            "label": "Late-2026 (Cutoff Upper)",
             "r0": emp_r0,
             "s": 1.9,
             "L": round(med_c2g_2026_mo, 1),
             "alpha": 0,
             "rationale": (
-                f"Anchored to empirical reasoning-era ECI frontier slope ({emp_r0} pts/yr), "
-                f"METR Nov 2026 Anthropic speedup (1.9x), and 2026 closed-frontier median "
-                f"cutoff-to-GA lag ({med_c2g_2026_mo:.2f} mo; disclosed METR eval-to-GA median = {med_e2g_2026_mo:.2f} mo)."
+                f"Upper-bound freshness lag: uses 2026 closed-frontier median training-cutoff->GA ({med_c2g_2026_mo:.2f} mo). "
+                f"NOTE: includes pre-training & post-training pipeline time, so this overstates pure finished-checkpoint holdback."
             ),
         },
         "highrsi": {
-            "label": "High-RSI Regime",
+            "label": "High-RSI Stress Test",
             "r0": emp_r0,
             "s": 3.0,
-            "L": 4.0,
+            "L": 3.0,
             "alpha": 15,
-            "rationale": "Stress test: 3.0x internal RSI acceleration, 4-month release lag, and 15% selective R&D dulling.",
+            "rationale": "Stress test: 3.0x internal RSI acceleration, 3-month checkpoint lag, and 15% selective R&D dulling.",
         },
     }
 
     payload = {
         "meta": {
             "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "pipeline_version": "1.0.0",
+            "pipeline_version": "1.1.0",
             "anchors": bootstraps_json.get("anchors"),
             "input_hashes_sha256_16": {
                 p.relative_to(root).as_posix(): sha256_file(p) for p in required_files
