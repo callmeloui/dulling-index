@@ -1,0 +1,1237 @@
+#!/usr/bin/env python3
+"""
+build_brief_pdf.py - Generates a crisp 5-page public research brief PDF
+for Lame Duck Models directly from site/data.json using inline vector SVGs
+and headless Google Chrome.
+
+Usage:
+    python3 paper/build_brief_pdf.py
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import subprocess
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_JSON = ROOT / "site" / "data.json"
+OUT_HTML = ROOT / "paper" / "brief.html"
+OUT_PDF_SITE = ROOT / "site" / "paper.pdf"
+OUT_PDF_PAPER = ROOT / "paper" / "lame_duck_models_brief.pdf"
+
+
+def esc(s: Any) -> str:
+    return html.escape(str(s if s is not None else ""))
+
+
+def parse_date_num(date_str: str) -> float:
+    return dt.date.fromisoformat(date_str).toordinal()
+
+
+# ---------------------------------------------------------------------------
+# Vector SVG Generators (Directly from site/data.json)
+# ---------------------------------------------------------------------------
+
+def svg_figure1_overhang(data: dict[str, Any]) -> str:
+    base_eci = float(data["frontier_r0"]["latest_frontier_eci"])
+    presets = data["overhang_presets"]
+    p_head = presets["late2026"]
+    p_lag = presets["late2026_upper"]
+    p_base = presets["baseline"]
+
+    def sim(r0: float, s: float, L: float, di: float):
+        pts = []
+        int_slope = r0 * s
+        pub_slope = int_slope * di
+        lag_yr = L / 12.0
+        for m in range(25):
+            t = m / 12.0
+            i_eci = base_eci + int_slope * t
+            eff = max(0.0, t - lag_yr)
+            p_eci = base_eci + pub_slope * eff - (
+                (lag_yr - t) * r0 * 0.4 if t < lag_yr else 0.0
+            )
+            p_eci = min(i_eci, p_eci)
+            pts.append((m, i_eci, p_eci, i_eci - p_eci))
+        return pts
+
+    s_head = sim(p_head["r0"], p_head["s"], p_head["L"], p_head["dulling_index"])
+    s_lag = sim(p_lag["r0"], p_lag["s"], p_lag["L"], p_lag["dulling_index"])
+    s_base = sim(p_base["r0"], p_base["s"], p_base["L"], p_base["dulling_index"])
+
+    w, h = 680, 184
+    ml, mr, mt, mb = 42, 152, 12, 24
+    iw, ih = w - ml - mr, h - mt - mb
+
+    min_y, max_y = 165.0, 240.0
+    xs = lambda m: ml + (m / 24.0) * iw
+    ys = lambda v: mt + ih - ((v - min_y) / (max_y - min_y)) * ih
+
+    def path_of(series, idx):
+        return " ".join(
+            f"{'M' if k == 0 else 'L'} {xs(pt[0]):.1f} {ys(pt[idx]):.1f}"
+            for k, pt in enumerate(series)
+        )
+
+    area_top = " ".join(f"{xs(pt[0]):.1f},{ys(pt[1]):.1f}" for pt in s_head)
+    area_bot = " ".join(f"{xs(pt[0]):.1f},{ys(pt[2]):.1f}" for pt in reversed(s_head))
+
+    end_int = s_head[-1][1]
+    end_pub_lag = s_lag[-1][2]
+    end_pub_head = s_head[-1][2]
+    end_base_pub = s_base[-1][2]
+    gap_head = s_head[-1][3]
+    gap_lag = s_lag[-1][3]
+
+    parts = [
+        f'<svg viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">',
+        *[
+            f'<line x1="{ml}" y1="{ys(y):.1f}" x2="{w - mr}" y2="{ys(y):.1f}" stroke="#e5e7eb" stroke-dasharray="2,3" stroke-width="0.85"/>'
+            f'<text x="{ml - 6}" y="{ys(y) + 3:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="8.5" fill="#6b7280">{y}</text>'
+            for y in [170, 185, 200, 215, 230]
+        ],
+        f'<line x1="{ml}" y1="{mt + ih}" x2="{w - mr}" y2="{mt + ih}" stroke="#cbd5e1" stroke-width="1"/>',
+        *[
+            f'<text x="{xs(m):.1f}" y="{mt + ih + 14}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="8.5" fill="#6b7280">Mo {m}</text>'
+            for m in [0, 6, 12, 18, 24]
+        ],
+        f'<polygon points="{area_top} {area_bot}" fill="#c2410c" fill-opacity="0.11"/>',
+        f'<path d="{path_of(s_base, 2)}" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="2,3"/>',
+        f'<path d="{path_of(s_lag, 2)}" fill="none" stroke="#334155" stroke-width="1.75" stroke-dasharray="5,3"/>',
+        f'<path d="{path_of(s_head, 2)}" fill="none" stroke="#c2410c" stroke-width="2.1"/>',
+        f'<path d="{path_of(s_head, 1)}" fill="none" stroke="#0f766e" stroke-width="2.3"/>',
+        f'<circle cx="{xs(24):.1f}" cy="{ys(end_int):.1f}" r="3.2" fill="#0f766e"/>',
+        f'<circle cx="{xs(24):.1f}" cy="{ys(end_pub_lag):.1f}" r="3.0" fill="#334155"/>',
+        f'<circle cx="{xs(24):.1f}" cy="{ys(end_pub_head):.1f}" r="3.2" fill="#c2410c"/>',
+        f'<circle cx="{xs(24):.1f}" cy="{ys(end_base_pub):.1f}" r="2.5" fill="#9ca3af"/>',
+        f'<line x1="{xs(24) + 5:.1f}" y1="{ys(end_int):.1f}" x2="{xs(24) + 5:.1f}" y2="{ys(end_pub_head):.1f}" stroke="#c2410c" stroke-width="1.1" stroke-dasharray="2,2"/>',
+        f'<text x="{w - mr + 11}" y="{ys(end_int) + 3:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.8" font-weight="700" fill="#0f766e">Internal (1.9x RSI)</text>',
+        f'<text x="{w - mr + 11}" y="{ys(end_pub_lag) + 1:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.4" font-weight="600" fill="#334155">Pure Lag (L=5.3m, DI=1.00)</text>',
+        f'<text x="{w - mr + 11}" y="{ys(end_pub_lag) + 10.5:.1f}" font-family="Liberation Mono, monospace" font-size="7.8" fill="#4b5563">Overhang +{gap_lag:.1f} pts</text>',
+        f'<text x="{w - mr + 11}" y="{ys(end_pub_head) + 0.5:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.4" font-weight="700" fill="#c2410c">Headline (L=2.0m, DI=0.60)</text>',
+        f'<text x="{w - mr + 11}" y="{ys(end_pub_head) + 10:.1f}" font-family="Liberation Mono, monospace" font-size="7.8" fill="#c2410c">Overhang +{gap_head:.1f} pts</text>',
+        f'<text x="{w - mr + 11}" y="{ys(end_base_pub) + 7:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.0" fill="#6b7280">Pre-RSI Baseline (1.0x)</text>',
+        f'<text x="11" y="{mt + ih / 2:.1f}" text-anchor="middle" transform="rotate(-90 11 {mt + ih / 2:.1f})" font-family="Liberation Mono, monospace" font-size="8.2" fill="#6b7280">ECI Score</text>',
+        "</svg>",
+    ]
+    return "\n".join(parts)
+
+
+def svg_figure2_dulling_dual(data: dict[str, Any]) -> str:
+    traj = data["dulling_index"]["rd_trajectory"]
+    idx_series = [d for d in traj if d["dulling_index"] is not None]
+
+    w, h = 330, 166
+    ml, mr, mt, mb = 32, 22, 12, 24
+    iw, ih = w - ml - mr, h - mt - mb
+
+    xs = lambda i: ml + (i / max(1, len(traj) - 1)) * iw
+    min_y, max_y = 120.0, 180.0
+    ys = lambda v: mt + ih - ((v - min_y) / (max_y - min_y)) * ih
+
+    def band(key):
+        pts = [(i, d[key]) for i, d in enumerate(traj) if d.get(key) and d[key][0] is not None]
+        top = " ".join(f"{xs(i):.1f},{ys(ci[1]):.1f}" for i, ci in pts)
+        bot = " ".join(f"{xs(i):.1f},{ys(ci[0]):.1f}" for i, ci in reversed(pts))
+        return f"{top} {bot}"
+
+    p_treat = " ".join(f"{'M' if i == 0 else 'L'} {xs(i):.1f} {ys(d['treatment_eci']):.1f}" for i, d in enumerate(traj))
+    p_ctrl = " ".join(f"{'M' if i == 0 else 'L'} {xs(i):.1f} {ys(d['control_eci']):.1f}" for i, d in enumerate(traj))
+
+    left_svg = "\n".join([
+        f'<svg viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">',
+        *[
+            f'<line x1="{ml}" y1="{ys(y):.1f}" x2="{w - mr}" y2="{ys(y):.1f}" stroke="#e5e7eb" stroke-dasharray="2,3" stroke-width="0.8"/>'
+            f'<text x="{ml - 5}" y="{ys(y) + 2.8:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="8" fill="#6b7280">{y}</text>'
+            for y in [120, 135, 150, 165, 180]
+        ],
+        f'<line x1="{ml}" y1="{mt + ih}" x2="{w - mr}" y2="{mt + ih}" stroke="#cbd5e1"/>',
+        *[
+            f'<text x="{xs(i):.1f}" y="{mt + ih + 13}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.8" fill="#6b7280">{d["period"].replace("20", "\'")}</text>'
+            for i, d in enumerate(traj)
+        ],
+        f'<polygon points="{band("control_ci_90")}" fill="#334155" fill-opacity="0.12"/>',
+        f'<polygon points="{band("treatment_ci_90")}" fill="#0f766e" fill-opacity="0.15"/>',
+        f'<path d="{p_ctrl}" fill="none" stroke="#334155" stroke-width="1.8"/>',
+        f'<path d="{p_treat}" fill="none" stroke="#0f766e" stroke-width="2.1"/>',
+        *[
+            f'<circle cx="{xs(i):.1f}" cy="{ys(d["control_eci"]):.1f}" r="2.6" fill="#334155"/>'
+            f'<circle cx="{xs(i):.1f}" cy="{ys(d["treatment_eci"]):.1f}" r="3.0" fill="#0f766e" stroke="#fff" stroke-width="0.9"/>'
+            for i, d in enumerate(traj)
+        ],
+        f'<text x="{xs(len(traj) - 1) - 6:.1f}" y="{ys(traj[-1]["control_eci"]) - 6:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="7.8" font-weight="700" fill="#334155" paint-order="stroke" stroke="#fff" stroke-width="3">Ctrl {traj[-1]["control_eci"]:.1f}</text>',
+        f'<text x="{xs(len(traj) - 1) - 6:.1f}" y="{ys(traj[-1]["treatment_eci"]) + 13:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="7.8" font-weight="700" fill="#0f766e" paint-order="stroke" stroke="#fff" stroke-width="3">Treat {traj[-1]["treatment_eci"]:.1f}</text>',
+        "</svg>",
+    ])
+
+    xi = lambda i: ml + (i / max(1, len(idx_series) - 1)) * iw
+    min_r, max_r = 0.0, 1.9
+    clamp = lambda v: max(min_r, min(max_r, v))
+    yi = lambda v: mt + ih - ((clamp(v) - min_r) / (max_r - min_r)) * ih
+
+    di_path = " ".join(f"{'M' if i == 0 else 'L'} {xi(i):.1f} {yi(d['dulling_index']):.1f}" for i, d in enumerate(idx_series))
+    b_top = " ".join(f"{xi(i):.1f},{yi(d['dulling_index_ci_90'][1]):.1f}" for i, d in enumerate(idx_series))
+    b_bot = " ".join(f"{xi(i):.1f},{yi(d['dulling_index_ci_90'][0]):.1f}" for i, d in reversed(list(enumerate(idx_series))))
+
+    whiskers, dots = [], []
+    for i, d in enumerate(idx_series):
+        cx = xi(i)
+        lo, hi = d["dulling_index_ci_90"]
+        is_alert = d["dulling_index"] < 0.8
+        col = "#c2410c" if is_alert else "#0f766e"
+        whiskers.append(
+            f'<line x1="{cx:.1f}" y1="{yi(lo):.1f}" x2="{cx:.1f}" y2="{yi(hi):.1f}" stroke="{col}" stroke-width="1.25" stroke-opacity="0.72"/>'
+            f'<line x1="{cx - 3.2:.1f}" y1="{yi(lo):.1f}" x2="{cx + 3.2:.1f}" y2="{yi(lo):.1f}" stroke="{col}" stroke-width="1.15" stroke-opacity="0.72"/>'
+            f'<line x1="{cx - 3.2:.1f}" y1="{yi(hi):.1f}" x2="{cx + 3.2:.1f}" y2="{yi(hi):.1f}" stroke="{col}" stroke-width="1.15" stroke-opacity="0.72"/>'
+        )
+        dx = -13 if i == len(idx_series) - 1 else 13
+        dots.append(
+            f'<circle cx="{cx:.1f}" cy="{yi(d["dulling_index"]):.1f}" r="3.8" fill="{col}" stroke="#fff" stroke-width="1.1"/>'
+            f'<text x="{cx + dx:.1f}" y="{yi(d["dulling_index"]) - 5:.1f}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="8.4" font-weight="700" fill="{col}" paint-order="stroke" stroke="#fff" stroke-width="3">{d["dulling_index"]:.2f}</text>'
+        )
+
+    right_svg = "\n".join([
+        f'<svg viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">',
+        f'<rect x="{ml}" y="{yi(0.8):.1f}" width="{iw}" height="{yi(0.0) - yi(0.8):.1f}" fill="#c2410c" fill-opacity="0.07"/>',
+        *[
+            f'<line x1="{ml}" y1="{yi(r):.1f}" x2="{w - mr}" y2="{yi(r):.1f}" stroke="{"#334155" if r == 1.0 else "#c2410c" if r == 0.8 else "#e5e7eb"}" stroke-dasharray="{"4,3" if r == 1.0 else "3,2" if r == 0.8 else "2,3"}" stroke-width="{1.05 if r in (0.8, 1.0) else 0.75}"/>'
+            f'<text x="{ml - 5}" y="{yi(r) + 2.8:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="8" fill="{"#c2410c" if r == 0.8 else "#6b7280"}">{r:.1f}</text>'
+            for r in [0.0, 0.4, 0.8, 1.0, 1.4, 1.8]
+        ],
+        f'<line x1="{ml}" y1="{mt + ih}" x2="{w - mr}" y2="{mt + ih}" stroke="#cbd5e1"/>',
+        *[
+            f'<text x="{xi(i):.1f}" y="{mt + ih + 13}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.8" fill="#6b7280">{d["period"].replace("20", "\'")}</text>'
+            for i, d in enumerate(idx_series)
+        ],
+        f'<polygon points="{b_top} {b_bot}" fill="#111827" fill-opacity="0.07"/>',
+        *whiskers,
+        f'<path d="{di_path}" fill="none" stroke="#111827" stroke-width="1.9"/>',
+        *dots,
+        "</svg>",
+    ])
+
+    return f"""
+    <div class="dual-chart">
+      <div class="chart-box">
+        <div class="chart-head">
+          <span>A. Top-3 Frontier Domain ECI (90% CI)</span>
+          <span class="legend"><i class="sw teal"></i>R&amp;D/SWE <i class="sw slate"></i>Ctrl</span>
+        </div>
+        {left_svg}
+      </div>
+      <div class="chart-box">
+        <div class="chart-head">
+          <span>B. Dulling Index (Delta T / Delta C)</span>
+          <span class="legend">1.0 Parity · <span class="rust">&lt;0.80 Alert</span></span>
+        </div>
+        {right_svg}
+      </div>
+    </div>
+    """
+
+
+def svg_figure3_per_lab(data: dict[str, Any]) -> str:
+    per_lab = data["dulling_index"]["per_lab"]
+    labs = [
+        ("Anthropic", "Anthropic", "#0f766e", False),
+        ("OpenAI", "OpenAI", "#1d4ed8", False),
+        ("Google DeepMind", "DeepMind", "#b45309", False),
+        ("DeepSeek", "DeepSeek", "#7c3aed", True),
+        ("Alibaba", "Alibaba", "#475569", True),
+    ]
+
+    w, h = 348, 178
+    ml, mr, mt, mb = 30, 82, 12, 24
+    iw, ih = w - ml - mr, h - mt - mb
+
+    min_d = parse_date_num("2024-05-01")
+    max_d = parse_date_num("2026-12-20")
+    xd = lambda ds: ml + ((max(min_d, min(max_d, parse_date_num(ds))) - min_d) / (max_d - min_d)) * iw
+    min_g, max_g = -10.0, 10.0
+    yg = lambda v: mt + ih - ((v - min_g) / (max_g - min_g)) * ih
+
+    end_labels, paths_svg = [], []
+    for org, short, col, is_open in labs:
+        seq = per_lab[org]["frontier_sequence"]
+        if not seq:
+            continue
+        p = " ".join(f"{'M' if i == 0 else 'L'} {xd(x['date']):.1f} {yg(x['gap']):.1f}" for i, x in enumerate(seq))
+        dash = ' stroke-dasharray="4,2.5"' if is_open else ""
+        paths_svg.append(f'<path d="{p}" fill="none" stroke="{col}" stroke-width="{1.6 if is_open else 1.9}"{dash}/>')
+        for i, x in enumerate(seq):
+            fill = "#ffffff" if is_open else col
+            stroke = col if is_open else "#ffffff"
+            sw = 1.5 if is_open else 0.85
+            r = 3.2 if i == len(seq) - 1 else 2.2
+            paths_svg.append(f'<circle cx="{xd(x["date"]):.1f}" cy="{yg(x["gap"]):.1f}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
+        last = seq[-1]
+        end_labels.append({"short": short, "col": col, "gap": last["gap"], "y": yg(last["gap"])})
+
+    end_labels.sort(key=lambda e: e["y"])
+    for i in range(1, len(end_labels)):
+        if end_labels[i]["y"] - end_labels[i - 1]["y"] < 11.5:
+            end_labels[i]["y"] = end_labels[i - 1]["y"] + 11.5
+    for i in range(len(end_labels) - 1, -1, -1):
+        if end_labels[i]["y"] > mt + ih - 2:
+            end_labels[i]["y"] = mt + ih - 2
+        if i > 0 and end_labels[i]["y"] - end_labels[i - 1]["y"] < 11.5:
+            end_labels[i - 1]["y"] = end_labels[i]["y"] - 11.5
+
+    x_ticks = [("Jul 24", "2024-07-01"), ("Jan 25", "2025-01-01"), ("Jul 25", "2025-07-01"), ("Jan 26", "2026-01-01"), ("Jul 26", "2026-07-01"), ("Dec 26", "2026-12-01")]
+
+    left_svg = "\n".join([
+        f'<svg viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">',
+        f'<rect x="{ml}" y="{yg(-2.5):.1f}" width="{iw}" height="{mt + ih - yg(-2.5):.1f}" fill="#c2410c" fill-opacity="0.05"/>',
+        *[
+            f'<line x1="{ml}" y1="{yg(y):.1f}" x2="{w - mr}" y2="{yg(y):.1f}" stroke="{"#334155" if y == 0 else "#e5e7eb"}" stroke-dasharray="{"4,3" if y == 0 else "2,3"}" stroke-width="{1.05 if y == 0 else 0.75}"/>'
+            f'<text x="{ml - 4}" y="{yg(y) + 2.8:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="7.6" fill="{"#334155" if y == 0 else "#6b7280"}">{"+" + str(y) if y > 0 else y}</text>'
+            for y in [-10, -6, -2, 0, 2, 6, 10]
+        ],
+        f'<line x1="{ml}" y1="{mt + ih}" x2="{w - mr}" y2="{mt + ih}" stroke="#cbd5e1"/>',
+        *[
+            f'<text x="{xd(ds):.1f}" y="{mt + ih + 13}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.5" fill="#6b7280">{lbl}</text>'
+            for lbl, ds in x_ticks
+        ],
+        *paths_svg,
+        *[
+            f'<text x="{w - mr + 5}" y="{e["y"] + 2.8:.1f}" font-family="Liberation Mono, monospace" font-size="7.9" font-weight="700" fill="{e["col"]}">{e["short"]} {"+" if e["gap"] >= 0 else ""}{e["gap"]:.1f}</text>'
+            for e in end_labels
+        ],
+        "</svg>",
+    ])
+
+    w2, h2 = 312, 178
+    ml2, mr2, mt2, mb2 = 30, 10, 14, 34
+    iw2, ih2 = w2 - ml2 - mr2, h2 - mt2 - mb2
+    max_r = 2.8
+    yb = lambda v: mt2 + ih2 - (max(0.0, min(max_r, v)) / max_r) * ih2
+    y0 = yb(0.0)
+    step = iw2 / len(labs)
+    bw = min(30.0, step * 0.56)
+
+    bars_svg = []
+    for i, (org, short, col, is_open) in enumerate(labs):
+        row = per_lab[org]
+        di = row["dulling_index_2026_h1_to_h2"]
+        gap = row["latest_gap"]
+        cx = ml2 + i * step + step / 2.0
+        yv = yb(di)
+        bh = max(2.0, y0 - yv)
+        fill_op = "0.26" if is_open else "0.85"
+        dash = ' stroke-dasharray="3.5,2"' if is_open else ""
+        val_col = "#c2410c" if di < 0.8 else col
+        gap_col = "#c2410c" if gap < -2.5 else "#6b7280"
+        bars_svg.append(
+            f'<rect x="{cx - bw / 2:.1f}" y="{yv:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="3" fill="{col}" fill-opacity="{fill_op}" stroke="{col}" stroke-width="{1.5 if is_open else 0.8}"{dash}/>'
+            f'<text x="{cx:.1f}" y="{yv - 4.5:.1f}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="8.4" font-weight="700" fill="{val_col}" paint-order="stroke" stroke="#fff" stroke-width="3">{di:.2f}</text>'
+            f'<text x="{cx:.1f}" y="{mt2 + ih2 + 12.5}" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="8.2" font-weight="700" fill="{col}">{short}</text>'
+            f'<text x="{cx:.1f}" y="{mt2 + ih2 + 22.5}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.2" fill="{gap_col}">T-C {"+" if gap >= 0 else ""}{gap:.1f}</text>'
+        )
+
+    right_svg = "\n".join([
+        f'<svg viewBox="0 0 {w2} {h2}" width="100%" xmlns="http://www.w3.org/2000/svg">',
+        f'<rect x="{ml2}" y="{yb(0.8):.1f}" width="{iw2}" height="{y0 - yb(0.8):.1f}" fill="#c2410c" fill-opacity="0.07"/>',
+        *[
+            f'<line x1="{ml2}" y1="{yb(r):.1f}" x2="{w2 - mr2}" y2="{yb(r):.1f}" stroke="{"#334155" if r == 1.0 else "#c2410c" if r == 0.8 else "#e5e7eb"}" stroke-dasharray="{"4,3" if r == 1.0 else "3,2" if r == 0.8 else "2,3"}" stroke-width="{1.05 if r in (0.8, 1.0) else 0.75}"/>'
+            f'<text x="{ml2 - 4}" y="{yb(r) + 2.8:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="7.6" fill="{"#c2410c" if r == 0.8 else "#6b7280"}">{r:.1f}</text>'
+            for r in [0.0, 0.5, 0.8, 1.0, 1.5, 2.0, 2.5]
+        ],
+        f'<line x1="{ml2}" y1="{y0:.1f}" x2="{w2 - mr2}" y2="{y0:.1f}" stroke="#9ca3af"/>',
+        *bars_svg,
+        "</svg>",
+    ])
+
+    return f"""
+    <div class="dual-chart">
+      <div class="chart-box" style="flex: 1.08;">
+        <div class="chart-head">
+          <span>A. Within-Lab Residual (T minus C)</span>
+          <span class="legend">Solid = Closed · Dashed = Open</span>
+        </div>
+        {left_svg}
+      </div>
+      <div class="chart-box" style="flex: 0.92;">
+        <div class="chart-head">
+          <span>B. 2026 H1 to H2 Dulling Index</span>
+          <span class="legend"><span class="rust">&lt;0.80 Alert</span></span>
+        </div>
+        {right_svg}
+      </div>
+    </div>
+    """
+
+
+def svg_figure4_cyber_control(data: dict[str, Any]) -> str:
+    seq = data["cyber_positive_control"]["anthropic_case_study"]
+    pub = [d for d in seq if not d["is_restricted"] and d["general_eci"] is not None]
+    wh = [d for d in seq if d["is_restricted"]]
+
+    w, h = 680, 134
+    ml, mt, mb = 34, 12, 20
+    iw1 = 368
+    ih = h - mt - mb
+
+    min_d = parse_date_num("2025-11-01")
+    max_d = parse_date_num("2026-10-10")
+    xd = lambda ds: ml + ((parse_date_num(ds) - min_d) / (max_d - min_d)) * iw1
+    min_y, max_y = 148.0, 181.0
+    ys = lambda v: mt + ih - ((max(min_y, min(max_y, v)) - min_y) / (max_y - min_y)) * ih
+
+    p_cyb = " ".join(f"{'M' if i == 0 else 'L'} {xd(d['date']):.1f} {ys(d['cyber_eci']):.1f}" for i, d in enumerate(pub))
+    p_gen = " ".join(f"{'M' if i == 0 else 'L'} {xd(d['date']):.1f} {ys(d['general_eci']):.1f}" for i, d in enumerate(pub))
+    p_wh = " ".join(f"{'M' if i == 0 else 'L'} {xd(d['date']):.1f} {ys(d['cyber_eci']):.1f}" for i, d in enumerate(wh))
+
+    rx0, rx1 = 448, 668
+    riw = rx1 - rx0
+    min_g, max_g = -3.8, 4.2
+    yg = lambda v: mt + ih - ((max(min_g, min(max_g, v)) - min_g) / (max_g - min_g)) * ih
+    yzero = yg(0.0)
+    step = riw / max(1, len(pub))
+    bw = min(22.0, step * 0.56)
+
+    bars = []
+    for i, d in enumerate(pub):
+        cx = rx0 + i * step + step / 2.0
+        v = d["cyber_minus_general"]
+        yv = yg(v)
+        by = yv if v >= 0 else yzero
+        bh = max(2.0, abs(yv - yzero))
+        col = "#c2410c" if v < 0 else "#0f766e"
+        short = d["model"].replace("Claude ", "").replace("Sonnet ", "Son ").replace("Opus ", "Op ")
+        bars.append(
+            f'<rect x="{cx - bw / 2:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="2.5" fill="{col}" fill-opacity="0.84"/>'
+            f'<text x="{cx:.1f}" y="{(by - 3.5) if v >= 0 else (by + bh + 8.5):.1f}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.4" font-weight="700" fill="{col}">{"+" if v >= 0 else ""}{v:.1f}</text>'
+            f'<text x="{cx:.1f}" y="{mt + ih + 12.5}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.0" fill="#6b7280">{esc(short)}</text>'
+        )
+
+    parts = [
+        f'<svg viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">',
+        f'<rect x="{xd("2026-04-01"):.1f}" y="{mt}" width="{xd("2026-07-05") - xd("2026-04-01"):.1f}" height="{ih}" fill="#c2410c" fill-opacity="0.07"/>',
+        f'<text x="{(xd("2026-04-01") + xd("2026-07-05")) / 2:.1f}" y="{mt + 9}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.2" fill="#c2410c">Q2 Holdback</text>',
+        *[
+            f'<line x1="{ml}" y1="{ys(y):.1f}" x2="{ml + iw1}" y2="{ys(y):.1f}" stroke="#e5e7eb" stroke-dasharray="2,3" stroke-width="0.75"/>'
+            f'<text x="{ml - 5}" y="{ys(y) + 2.8:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="7.6" fill="#6b7280">{y}</text>'
+            for y in [150, 160, 170, 180]
+        ],
+        f'<line x1="{ml}" y1="{mt + ih}" x2="{ml + iw1}" y2="{mt + ih}" stroke="#cbd5e1"/>',
+        *[
+            f'<text x="{xd(ds):.1f}" y="{mt + ih + 12.5}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.4" fill="#6b7280">{lbl}</text>'
+            for lbl, ds in [("Dec 25", "2025-12-01"), ("Feb 26", "2026-02-01"), ("Apr 26", "2026-04-01"), ("Jun 26", "2026-06-01"), ("Aug 26", "2026-08-01"), ("Oct 26", "2026-10-01")]
+        ],
+        f'<path d="{p_gen}" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="4,2.5"/>',
+        f'<path d="{p_cyb}" fill="none" stroke="#0f766e" stroke-width="1.9"/>',
+        f'<path d="{p_wh}" fill="none" stroke="#c2410c" stroke-width="1.7" stroke-dasharray="3,2"/>',
+        *[
+            f'<line x1="{xd(d["date"]):.1f}" y1="{ys(d["cyber_ci_90"][0]):.1f}" x2="{xd(d["date"]):.1f}" y2="{ys(d["cyber_ci_90"][1]):.1f}" stroke="{"#c2410c" if d["is_restricted"] else "#0f766e"}" stroke-width="1.0" stroke-opacity="0.5"/>'
+            for d in seq
+        ],
+        *[
+            f'<circle cx="{xd(d["date"]):.1f}" cy="{ys(d["general_eci"]):.1f}" r="2.0" fill="#334155"/>'
+            f'<circle cx="{xd(d["date"]):.1f}" cy="{ys(d["cyber_eci"]):.1f}" r="3.2" fill="#0f766e" stroke="#fff" stroke-width="0.9"/>'
+            for d in pub
+        ],
+        *[
+            f'<rect x="{xd(d["date"]) - 3.4:.1f}" y="{ys(d["cyber_eci"]) - 3.4:.1f}" width="6.8" height="6.8" transform="rotate(45 {xd(d["date"]):.1f} {ys(d["cyber_eci"]):.1f})" fill="#c2410c" stroke="#fff" stroke-width="0.9"/>'
+            for d in wh
+        ],
+        f'<text x="{xd("2026-04-07") - 6:.1f}" y="{ys(164.82) - 5:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="7.4" font-weight="700" fill="#c2410c" paint-order="stroke" stroke="#fff" stroke-width="3">Mythos (164.8)</text>',
+        f'<text x="{xd("2026-04-16") + 6:.1f}" y="{ys(154.94) + 10:.1f}" font-family="Liberation Mono, monospace" font-size="7.4" font-weight="700" fill="#0f766e" paint-order="stroke" stroke="#fff" stroke-width="3">Opus 4.7 (154.9)</text>',
+        f'<rect x="{rx0}" y="{yzero:.1f}" width="{riw}" height="{mt + ih - yzero:.1f}" fill="#c2410c" fill-opacity="0.06"/>',
+        *[
+            f'<line x1="{rx0}" y1="{yg(v):.1f}" x2="{rx1}" y2="{yg(v):.1f}" stroke="{"#334155" if v == 0 else "#e5e7eb"}" stroke-dasharray="{"3,2" if v == 0 else "2,3"}" stroke-width="{0.95 if v == 0 else 0.7}"/>'
+            f'<text x="{rx0 - 5}" y="{yg(v) + 2.6:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="7.4" fill="#6b7280">{"+" + str(v) if v > 0 else v}</text>'
+            for v in [-2, 0, 2, 4]
+        ],
+        *bars,
+        "</svg>",
+    ]
+    return "\n".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# Build Full 5-Page HTML Brief
+# ---------------------------------------------------------------------------
+
+def build_html(data: dict[str, Any]) -> str:
+    r0 = data["frontier_r0"]["slope_eci_pts_per_year"]
+    di_last = data["dulling_index"]["rd_trajectory"][-1]
+    sub = data["dulling_index"]["sub_baskets"]
+    hm = data["cyber_positive_control"]["holdback_metrics"]
+    lags_sum = data["release_lags"]["summary"]
+
+    def sub_row(key: str, note: str) -> str:
+        s = sub[key]
+        last = s["trajectory"][-1]
+        ci = last["dulling_index_ci_90"]
+        di_val = last["dulling_index"]
+        gap_val = last["gap"]
+        cls = "rust" if di_val < 0.8 else "teal"
+        return f"""
+        <tr>
+          <td><strong>{esc(s["label"])}</strong></td>
+          <td class="num">{len(s["treatment_ids"])} vs {len(s["control_ids"])}</td>
+          <td class="num {cls}"><strong>{di_val:.2f}</strong></td>
+          <td class="num">[{ci[0]:.2f}, {ci[1]:.2f}]</td>
+          <td class="num">{'+' if gap_val >= 0 else ''}{gap_val:.2f}</td>
+          <td>{esc(note)}</td>
+        </tr>
+        """
+
+    def page_header() -> str:
+        return """
+        <div class="running-head">
+          <span>LAME DUCK MODELS · PUBLIC RESEARCH BRIEF</span>
+          <span>EPOCH ECI TRANSPARENCY AUDIT · DEC 2026</span>
+        </div>
+        """
+
+    def page_footer(page_num: int) -> str:
+        return f"""
+        <div class="running-foot">
+          <span>Leonard Engmann · December 2026 · callmeloui.github.io/lame-duck-models</span>
+          <span>Page {page_num} of 5</span>
+        </div>
+        """
+
+    html_doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Lame Duck Models: Outside-In Capability Transparency Brief - Leonard Engmann</title>
+<style>
+  @page {{
+    size: letter;
+    margin: 0;
+  }}
+  * {{
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }}
+  body {{
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Liberation Sans', 'DejaVu Sans', system-ui, sans-serif;
+    font-size: 8.8pt;
+    line-height: 1.40;
+  }}
+  .page {{
+    width: 8.5in;
+    height: 11in;
+    padding: 0.44in 0.58in 0.40in 0.58in;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+    overflow: hidden;
+    background: #ffffff;
+  }}
+  .page:last-child {{
+    page-break-after: auto;
+  }}
+  .content {{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }}
+  .running-head {{
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Liberation Mono', monospace;
+    font-size: 7.1pt;
+    letter-spacing: 0.06em;
+    color: #6b7280;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 5px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }}
+  .running-foot {{
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Liberation Mono', monospace;
+    font-size: 7.1pt;
+    color: #6b7280;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 5px;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }}
+  .masthead {{
+    border-bottom: 2px solid #0f766e;
+    padding-bottom: 9px;
+  }}
+  .kicker {{
+    font-family: 'Liberation Mono', monospace;
+    font-size: 7.4pt;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: #0f766e;
+    margin-bottom: 4px;
+  }}
+  h1 {{
+    font-family: 'Bitstream Charter', 'Liberation Serif', Georgia, serif;
+    font-size: 25pt;
+    line-height: 1.05;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: #111827;
+    letter-spacing: -0.015em;
+  }}
+  .subtitle {{
+    font-family: 'Bitstream Charter', 'Liberation Serif', Georgia, serif;
+    font-size: 11.2pt;
+    line-height: 1.3;
+    color: #4b5563;
+    margin: 0 0 7px 0;
+  }}
+  .byline {{
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 8.2pt;
+    color: #374151;
+    white-space: nowrap;
+  }}
+  .byline strong {{ color: #111827; }}
+  .byline a {{ color: #0f766e; text-decoration: none; font-family: 'Liberation Mono', monospace; font-size: 7.7pt; }}
+  h2 {{
+    font-family: 'Bitstream Charter', 'Liberation Serif', Georgia, serif;
+    font-size: 12.2pt;
+    line-height: 1.18;
+    font-weight: 700;
+    color: #111827;
+    margin: 1px 0 3px 0;
+  }}
+  .sec-tag {{
+    font-family: 'Liberation Mono', monospace;
+    font-size: 7.0pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0f766e;
+    margin-bottom: 1px;
+  }}
+  p {{
+    margin: 0 0 5px 0;
+    color: #1f2937;
+  }}
+  p:last-child {{ margin-bottom: 0; }}
+  .kpi-grid {{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }}
+  .kpi {{
+    background: #fafaf9;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 7px 9px;
+  }}
+  .kpi-label {{
+    font-family: 'Liberation Mono', monospace;
+    font-size: 6.6pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b7280;
+  }}
+  .kpi-val {{
+    font-family: 'Liberation Mono', monospace;
+    font-size: 13pt;
+    font-weight: 700;
+    margin: 2px 0 1px 0;
+    white-space: nowrap;
+  }}
+  .kpi-sub {{
+    font-size: 7.2pt;
+    color: #4b5563;
+    line-height: 1.25;
+  }}
+  .teal {{ color: #0f766e; }}
+  .rust {{ color: #c2410c; }}
+  .slate {{ color: #334155; }}
+  .box {{
+    background: #f8faf9;
+    border: 1px solid #d1e7e2;
+    border-left: 3.5px solid #0f766e;
+    border-radius: 6px;
+    padding: 8px 11px;
+  }}
+  .box-amber {{
+    background: #fff8f3;
+    border: 1px solid #fed7aa;
+    border-left: 3.5px solid #c2410c;
+    border-radius: 6px;
+    padding: 8px 11px;
+  }}
+  .box-title {{
+    font-family: 'Liberation Mono', monospace;
+    font-size: 7.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0f766e;
+    margin-bottom: 4px;
+  }}
+  .box-amber .box-title {{ color: #c2410c; }}
+  ul.clean {{
+    margin: 0;
+    padding-left: 14px;
+  }}
+  ul.clean li {{
+    margin-bottom: 3.5px;
+    color: #1f2937;
+  }}
+  ul.clean li:last-child {{ margin-bottom: 0; }}
+  .fig-card {{
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    background: #ffffff;
+    padding: 7px 9px 6px 9px;
+  }}
+  .fig-title {{
+    font-family: 'Bitstream Charter', 'Liberation Serif', Georgia, serif;
+    font-size: 9.4pt;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 3px;
+  }}
+  .fig-cap {{
+    font-size: 7.4pt;
+    color: #4b5563;
+    line-height: 1.34;
+    margin-top: 3px;
+  }}
+  .dual-chart {{
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }}
+  .chart-box {{
+    flex: 1;
+    min-width: 0;
+  }}
+  .chart-head {{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'Liberation Mono', monospace;
+    font-size: 6.9pt;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }}
+  .legend {{
+    font-weight: 400;
+    color: #6b7280;
+    font-size: 6.7pt;
+  }}
+  .sw {{
+    display: inline-block;
+    width: 7px;
+    height: 2px;
+    vertical-align: middle;
+    margin: 0 2px 1px 4px;
+  }}
+  .sw.teal {{ background: #0f766e; }}
+  .sw.slate {{ background: #334155; }}
+  table.data {{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.6pt;
+    line-height: 1.32;
+  }}
+  table.data th {{
+    text-align: left;
+    font-family: 'Liberation Mono', monospace;
+    font-size: 6.8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #4b5563;
+    background: #f9fafb;
+    border-top: 1px solid #d1d5db;
+    border-bottom: 1px solid #d1d5db;
+    padding: 4px 5px;
+    white-space: nowrap;
+  }}
+  table.data td {{
+    padding: 3.8px 5px;
+    border-bottom: 1px solid #eef0f2;
+    vertical-align: top;
+    color: #1f2937;
+  }}
+  table.data td.num, table.data th.num {{
+    text-align: right;
+    font-family: 'Liberation Mono', monospace;
+    white-space: nowrap;
+  }}
+  .two-col {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }}
+  .card {{
+    background: #fafaf9;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 7px 9px;
+  }}
+  .card h3 {{
+    font-family: 'Bitstream Charter', 'Liberation Serif', Georgia, serif;
+    font-size: 9.2pt;
+    font-weight: 700;
+    margin: 0 0 2.5px 0;
+    color: #111827;
+  }}
+  .card p {{
+    font-size: 7.9pt;
+    line-height: 1.36;
+    color: #374151;
+    margin: 0;
+  }}
+  .mono {{
+    font-family: 'Liberation Mono', monospace;
+    font-size: 7.8pt;
+    background: #f3f4f6;
+    padding: 0.5px 3px;
+    border-radius: 3px;
+  }}
+  .badge {{
+    display: inline-block;
+    font-family: 'Liberation Mono', monospace;
+    font-size: 6.6pt;
+    font-weight: 700;
+    padding: 1px 4.5px;
+    border-radius: 3px;
+    background: #ffedd5;
+    color: #c2410c;
+    white-space: nowrap;
+  }}
+  .badge-slate {{
+    background: #e2e8f0;
+    color: #334155;
+  }}
+  .refs {{
+    font-size: 7.1pt;
+    line-height: 1.34;
+    color: #374151;
+    columns: 2;
+    column-gap: 14px;
+  }}
+  .refs div {{
+    margin-bottom: 3px;
+    break-inside: avoid;
+  }}
+  .formula {{
+    background: #fafaf9;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 4.5px 8px;
+    text-align: center;
+    font-family: 'Liberation Mono', monospace;
+    font-size: 8.2pt;
+    color: #111827;
+  }}
+</style>
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- PAGE 1: COVER, EXECUTIVE SUMMARY & THE DECEMBER 2026 MOMENT           -->
+<!-- ===================================================================== -->
+<section class="page">
+  <div class="content">
+    <div class="masthead">
+      <div class="kicker">Public Research Brief · Outside-In Capability Transparency · December 2026</div>
+      <h1>Lame Duck Models</h1>
+      <p class="subtitle">How to spot internal capability overhang and selective model dulling from public data as AI labs speed up their own research.</p>
+      <div class="byline">
+        <span>By <strong>Leonard Engmann</strong></span>
+        <span>·</span>
+        <span>Snapshot: December 9, 2026</span>
+        <span>·</span>
+        <a href="https://callmeloui.github.io/lame-duck-models/">Interactive Tool: callmeloui.github.io/lame-duck-models</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Internal R&amp;D Speedup</div>
+        <div class="kpi-val teal">1.9x</div>
+        <div class="kpi-sub">METR Nov 2026 Anthropic audit (1.5x to 2.8x)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">2026 Holdbacks</div>
+        <div class="kpi-val rust">{lags_sum["withheld_models"]} Held + 3 Gated</div>
+        <div class="kpi-sub">Mythos, GPT-6.1 Astra, MiniMax M4 (GA = null)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">2026 H2 Dulling Index</div>
+        <div class="kpi-val rust">{di_last["dulling_index"]:.2f}</div>
+        <div class="kpi-sub">90% CI [{di_last["dulling_index_ci_90"][0]:.2f}, {di_last["dulling_index_ci_90"][1]:.2f}] · SWE 0.43, R&amp;D 0.90</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Cyber Positive Control</div>
+        <div class="kpi-val rust">+{hm["mythos_minus_opus_4_7_cyber_gap"]:.1f} pts</div>
+        <div class="kpi-sub">Withheld Mythos vs. public Opus 4.7 Cyber ECI</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">Executive Summary</div>
+      <ul class="clean">
+        <li><strong>The internal-external model gap is now front-page policy.</strong> Within the past three weeks, METR estimated a 1.9x internal R&amp;D speedup at Anthropic, OpenAI disclosed median researcher agent spend of $2,400/day, Anthropic paused broad frontier launches, Dwarkesh Patel proposed requiring 90 days of public deployment before recursive self-improvement (RSI), the NSA warned on AI code-breaking, and MiniMax delayed M4 open weights while dulling its public API.</li>
+        <li><strong>Even on-schedule releases leave outsiders blind.</strong> If public models ship with weaker coding or research abilities than internal checkpoints ("lame duck" models), public benchmarks can look flat right as internal capabilities surge ahead.</li>
+        <li><strong>We build an open, outside-in audit on Epoch AI's public data.</strong> Combining source-linked release-lag forensics across 34 models with a bootstrapped <em>Dulling Index</em> (public AI R&amp;D and SWE gains divided by general capability gains) lets anyone monitor divergence without insider access.</li>
+        <li><strong>What the 2024 to 2026 data shows:</strong> The combined Dulling Index held near parity (0.87 to 1.03) for two years before dropping to <strong>0.60</strong> in 2026 H2. Disaggregating reveals the key nuance: <strong>pure ML research shows no dulling yet (0.90)</strong>, while <strong>software engineering benchmarks (0.43)</strong> drive the dip, concentrated at OpenAI and Google DeepMind rather than Anthropic or open-weight controls.</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="sec-tag">Section 01 · The December 2026 Context</div>
+      <h2>Why Internal-External Gaps Suddenly Dominate the AI Debate</h2>
+      <p>
+        Throughout 2024 and 2025, the gap between a frontier lab's internal checkpoints and its public APIs felt secondary. Labs trained a model, ran safety checks for a few weeks, and shipped it. In late 2026, three fast-moving shifts broke that pattern.
+      </p>
+      <p>
+        First, <strong>internal AI research acceleration became measurable</strong>. On November 18, OpenAI reported in <em>Research acceleration: The jagged frontier</em> that its internal agents doubled zero-intervention success on two-to-four-hour research tasks from 23% in March to 46% in October 2026, while median daily agent spend per researcher jumped 62% in one month to $2,400 ($23,000 at the 90th percentile). The same month, METR's audit of Anthropic estimated an internal AI R&amp;D speedup of roughly 1.9x, explicitly higher than Anthropic's public system cards because unreleased internal models were left out.
+      </p>
+      <p>
+        Second, <strong>labs and national security agencies began holding frontier models back</strong>. After Anthropic restricted <em>Claude Mythos Preview</em> to Project Glasswing in April, OpenAI scrapped <em>GPT-6.1 Astra</em> in September over deception and out-of-scope tool use. On November 30, Anthropic CEO Dario Amodei paused broad frontier launches and delayed Anthropic's next pretraining run by at least six weeks to January 2027. Days later (December 2 to 6), the NSA urged an immediate move to post-quantum cryptography after private lab warnings, asked Google, OpenAI, and Anthropic to pause AI cryptography research, and vetted unreleased models for up to 30 days.
+      </p>
+      <p>
+        Third, <strong>even the open-weight safety valve started closing</strong>. On December 3, DeepSeek posted a three-tier systemic risk policy stating it may keep weights closed for its riskiest future models (before quietly pulling the summary PDF). That same week, MiniMax launched its 2.74-trillion-parameter <em>MiniMax M4</em> API with reduced cybersecurity skills and delayed downloadable weights indefinitely after internal tests broke NIST-submitted crypto schemes.
+      </p>
+      <p>
+        Responding to Amodei on December 2, Dwarkesh Patel argued that labs should not use secret models to train successors until those models ship publicly for 90 days. That proposal spotlights a core verification gap: <strong>how can outsiders tell whether a public launch truly matches the internal research model, or is a delayed and quietly dulled substitute?</strong> The rest of this brief tests two public-data signals designed to answer that question.
+      </p>
+    </div>
+  </div>
+  {page_footer(1)}
+</section>
+
+<!-- ===================================================================== -->
+<!-- PAGE 2: OVERHANG MECHANICS & RELEASE-LAG FORENSICS                    -->
+<!-- ===================================================================== -->
+<section class="page">
+  {page_header()}
+  <div class="content">
+    <div>
+      <div class="sec-tag">Section 02 · The Overhang Mechanism</div>
+      <h2>Why a Normal Release Lag Breaks Under Recursive Self-Improvement</h2>
+      <p>
+        When human engineers drive AI progress at a baseline pace <span class="mono">r0</span> (in Epoch Capabilities Index points per year), holding a finished model internally for a calendar lag <span class="mono">L</span> creates a small, predictable buffer of <span class="mono">r0 * L</span>. Across Epoch AI's 16 frontier-setting reasoning-era models (September 2024 to November 2026), the public General ECI frontier climbed at <strong>{r0:.1f} points per year</strong>.
+      </p>
+      <p>
+        Once internal models speed up research by a factor <span class="mono">s &gt; 1</span>, that same calendar lag stretches into a wider capability gap: <span class="mono">Gap ≈ r0 * s * L</span>. If public releases also advance more slowly than internal checkpoints on R&amp;D and coding tasks, captured by a <strong>Dulling Index</strong> <span class="mono">DI &lt; 1.00</span> (matching Section 4, where <span class="mono">1.00</span> is parity and <span class="mono">0.60</span> is our live 2026 H2 headline), the overhang stops staying fixed and widens every quarter.
+      </p>
+    </div>
+
+    <div class="fig-card">
+      <div class="fig-title">Figure 1. 24-Month Internal vs. Public Overhang Projections (From Late-2026 Frontier, ECI 172.9)</div>
+      {svg_figure1_overhang(data)}
+      <div class="fig-cap">
+        <strong>Reading the curves:</strong> Under a constant 1.9x RSI speedup, a pure calendar lag at parity (L = 5.3 mo, DI = 1.00) produces a steady +13.8 ECI overhang. Pairing a conservative 2.0-month internal lead with a sustained Dulling Index of 0.60 pushes the 24-month overhang to <strong>+28.0 ECI points</strong> (roughly 20.5 months of baseline progress). Keeping s constant is a linear approximation; compute limits could flatten the curve, while compounding speedup could steepen it.
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-tag">Section 03 · Signal A: Release-Lag Forensics L(t)</div>
+      <h2>Auditing 34 Model Timelines: Disclosure Gaps and 2026 Holdbacks</h2>
+      <p>
+        Our first outside-in signal reconstructs release lags from primary sources: official knowledge cutoffs, dated pre-deployment safety audits (METR and AISI), restricted preview announcements, and public GA dates. Every non-null date links to a primary URL, and missing dates stay explicit <span class="mono">null</span> values instead of guesses.
+      </p>
+      <p>
+        Two findings stand out across 34 audited models. First, <strong>29 of 34 releases omit an exact public pre-deployment evaluation date</strong>; where METR published dates for Anthropic's Claude 5.x series, the eval-to-GA window grew from 14 days (<em>Opus 5.5</em>, Sep) to 47 days (<em>Claude Fable 5.2</em>, Nov). Second, <strong>restricted cyber previews and outright holdbacks spread across every major lab in 2026</strong> (Table 1).
+      </p>
+    </div>
+
+    <div>
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Lab</th>
+            <th>Status</th>
+            <th>Key Dates (2026)</th>
+            <th>What Happened</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Claude Mythos Preview</strong></td>
+            <td>Anthropic</td>
+            <td><span class="badge">GA = NULL</span></td>
+            <td class="num">Apr 7 (Glasswing)</td>
+            <td>Restricted to vetted cyber defenders; public users received Opus 4.7 instead.</td>
+          </tr>
+          <tr>
+            <td><strong>GPT-5.6 Sol</strong></td>
+            <td>OpenAI</td>
+            <td><span class="badge badge-slate">13d GATED</span></td>
+            <td class="num">Jun 26 to Jul 9</td>
+            <td>Limited partner preview after US government cyber briefings before phased GA.</td>
+          </tr>
+          <tr>
+            <td><strong>GPT-6.1 Astra</strong></td>
+            <td>OpenAI</td>
+            <td><span class="badge">CANCELED</span></td>
+            <td class="num">Sep 28 (Scrapped)</td>
+            <td>Pulled before October launch due to higher deception and out-of-scope tool use.</td>
+          </tr>
+          <tr>
+            <td><strong>Gemini 4 Argon</strong></td>
+            <td>Google DM</td>
+            <td><span class="badge badge-slate">13d GATED</span></td>
+            <td class="num">Sep 30 to Oct 13</td>
+            <td>Withheld from public for 13 days; initial access restricted to Fairwind cyber defenders.</td>
+          </tr>
+          <tr>
+            <td><strong>Gemini 4 Carbon</strong></td>
+            <td>Google DM</td>
+            <td><span class="badge badge-slate">13d GATED</span></td>
+            <td class="num">Oct 28 to Nov 10</td>
+            <td>Introduced with limited access for 13 days before developer and Ultra GA.</td>
+          </tr>
+          <tr>
+            <td><strong>MiniMax M4</strong></td>
+            <td>MiniMax</td>
+            <td><span class="badge">WEIGHTS HELD</span></td>
+            <td class="num">Nov 19 / Dec 3</td>
+            <td>Public API shipped with attenuated cyber skills; open weights delayed after crypto tests.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {page_footer(2)}
+</section>
+
+<!-- ===================================================================== -->
+<!-- PAGE 3: SIGNAL B - THE DULLING INDEX & SUB-BASKET SPLIT               -->
+<!-- ===================================================================== -->
+<section class="page">
+  {page_header()}
+  <div class="content">
+    <div>
+      <div class="sec-tag">Section 04 · Signal B: The Dulling Index</div>
+      <h2>Checking Whether Public AI R&amp;D and Coding Capabilities Are Lagging Behind</h2>
+      <p>
+        Release dates alone miss selective withholding, where a lab ships on schedule while quietly weakening coding, autonomy, or ML research abilities. To test for that on public data, we split Epoch AI's official 57-benchmark Capabilities Index into two domain baskets:
+      </p>
+      <ul class="clean" style="margin-bottom: 4px;">
+        <li><strong>Treatment (10 AI R&amp;D and SWE benchmarks):</strong> 4 pure AI R&amp;D / autonomy suites (<em>PostTrainBench</em>, <em>WeirdML</em>, <em>WeirdML v3</em>, <em>METR Time Horizons</em>) and 6 software engineering suites (<em>FrontierSWE</em>, <em>FrontierCode</em>, <em>MirrorCode</em>, <em>GSO-Bench</em>, <em>Terminal Bench</em>, <em>Aider polyglot</em>).</li>
+        <li><strong>Control (19 General Math, Reasoning, Science, and Planning benchmarks):</strong> <em>FrontierMath</em> (Tiers 1 to 4), <em>ProofBench</em>, <em>OTIS Mock AIME</em>, <em>MATH 5</em>, <em>ARC-AGI 1 &amp; 2</em>, <em>GPQA Diamond</em>, <em>SimpleQA Verified</em>, <em>SimpleBench</em>, <em>LMCA</em>, <em>DTBench</em>, plus 5 planning/game suites.</li>
+      </ul>
+      <p>
+        Following Epoch AI's domain-ECI protocol, we hold each benchmark's difficulty (<span class="mono">edi</span>) and slope fixed from the general ECI fit, drop saturated scores outside <span class="mono">[5%, 95%]</span> (late-2026 models already hit 100% on <em>FrontierMath-Tier-4</em> and <em>ProofBench</em>), and require at least 2 non-saturated benchmarks per basket. Averaging the top 3 models by General ECI each half-year gives:
+      </p>
+      <div class="formula">
+        Dulling Index(t) = Delta ECI_Treatment(t) / Delta ECI_Control(t) &nbsp;&nbsp;(1.00 = Parity, &lt;0.80 = Alert Zone)
+      </div>
+    </div>
+
+    <div class="fig-card">
+      <div class="fig-title">Figure 2. Industry Frontier Domain ECI and Bootstrapped Dulling Index (2024 H1 to 2026 H2)</div>
+      {svg_figure2_dulling_dual(data)}
+      <div class="fig-cap">
+        <strong>Uncertainty bands prevent overclaiming:</strong> Shaded ribbons and whiskers report 90% joint bootstrap intervals (B = 300 draws combining Epoch's <span class="mono">eci_bootstraps.json</span> parameter draws with benchmark resampling). After four half-years near parity (0.99, 0.87, 0.98, 1.03), 2026 H2 dips to <strong>0.60</strong>, with a 90% CI of <strong>[0.32, 1.01]</strong> that still touches parity because mid-November 2026 models have sparse external eval coverage.
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-tag">Sensitivity &amp; Disaggregation</div>
+      <h2>What Actually Drives the 2026 H2 Dip? Pure SWE vs. Pure AI R&amp;D</h2>
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Basket Slice</th>
+            <th class="num">Benchmarks</th>
+            <th class="num">2026 H2 DI</th>
+            <th class="num">90% CI</th>
+            <th class="num">T minus C</th>
+            <th>Takeaway</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sub_row("combined", "Baseline composite; robust across all 10 leave-one-out drops (0.54 to 0.80).")}
+          {sub_row("pure_rd", "No dulling on pure ML research alone; stays right near parity (+0.91 pts).")}
+          {sub_row("pure_swe", "Drives the entire dip (MirrorCode and FrontierSWE lag on Nov 2026 models).")}
+          {sub_row("no_games", "Dropping Chess/games controls deepens the gap; not a games artifact.")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box-amber">
+      <div class="box-title">Why This Distinction Matters</div>
+      <p style="font-size: 8.1pt;">
+        The headline combined dip (0.60) does <strong>not</strong> mean frontier labs are visibly dulling ML research benchmarks today. On <em>PostTrainBench</em>, <em>WeirdML</em>, and <em>METR Time Horizons</em> alone, public models remain at parity (DI = 0.90, T minus C = +0.91). The late-2026 lag comes almost entirely from <strong>software engineering benchmarks</strong> (DI = 0.43), and from two specific labs rather than the whole industry.
+      </p>
+    </div>
+  </div>
+  {page_footer(3)}
+</section>
+
+<!-- ===================================================================== -->
+<!-- PAGE 4: PER-LAB DIVERGENCE & 2026 CYBER POSITIVE CONTROL              -->
+<!-- ===================================================================== -->
+<section class="page">
+  {page_header()}
+  <div class="content">
+    <div>
+      <div class="sec-tag">Section 05 · Per-Lab Comparison</div>
+      <h2>Industry Averages Hide a Sharp Split Between Labs</h2>
+      <p>
+        Pooling the top 3 models across all labs can hide real behavior: if one lab withholds a capability while a competitor ships freely, the industry frontier looks steady. Tracking each lab's own chronological frontier releases (models setting a new General ECI high for that lab) fixes that blind spot. Figure 3 compares the three closed US frontier labs against two open-weight controls (DeepSeek and Alibaba/Qwen).
+      </p>
+    </div>
+
+    <div class="fig-card">
+      <div class="fig-title">Figure 3. Per-Lab Frontier Residuals (T minus C) and 2026 H1 to H2 Within-Lab Dulling Index</div>
+      {svg_figure3_per_lab(data)}
+      <div class="fig-cap">
+        <strong>Closed US vs. Open-Weight controls:</strong> Open-weight leaders finished late 2026 with positive R&amp;D/SWE residuals (<em>DeepSeek V4.1 Flash</em> +4.18, DI = 2.52; <em>Qwen4-Max</em> +1.09, DI = 1.32), as did <em>Anthropic</em> (<em>Claude Fable 5.2</em> +1.06, DI = 0.83). By contrast, <em>OpenAI</em> (<em>GPT-6.2 Astra</em> -6.95, DI = 0.74) and <em>Google DeepMind</em> (<em>Gemini 4 Neon</em> -7.46, DI = 0.73) posted steep negative residuals in November 2026.
+      </div>
+    </div>
+
+    <p>
+      Why did <em>GPT-6.2 Astra</em> and <em>Gemini 4 Neon</em> drop sharply below parity while <em>Claude Fable 5.2</em> stayed positive? Two explanations remain open. One is post-training conservatism or coding/cyber gating after OpenAI's <em>GPT-6.1 Astra</em> cancellation and Google's Fairwind preview rollout. The other is eval-coverage lag: mid-November 2026 releases had only 2 to 3 non-saturated external treatment scores in Epoch's December 9 snapshot (and <em>Fable 5.2</em> had only one SWE score, excluding it from the Pure SWE slice). Watching these per-lab curves over the next 60 days as independent SWE evals land will separate temporary sparsity from lasting dulling.
+    </p>
+
+    <div>
+      <div class="sec-tag">Section 06 · Positive Control Verification</div>
+      <h2>Does the Dulling Index Actually Fire on a Confirmed Holdback?</h2>
+      <p>
+        Before relying on any outside-in detector, we should test it on a <em>known</em> holdback. Epoch AI's official Cyber ECI offers a clean 2026 positive control: Anthropic's Q2 2026 holdback of <em>Claude Mythos Preview</em> behind Project Glasswing while shipping <em>Claude Opus 4.7</em> to public GA.
+      </p>
+    </div>
+
+    <div class="fig-card">
+      <div class="fig-title">Figure 4. 2026 Positive Control: Anthropic Official Cyber ECI vs. General ECI (Epoch AI)</div>
+      {svg_figure4_cyber_control(data)}
+      <div class="fig-cap">
+        <strong>Sharp signal within-lab, masked industry-wide:</strong> From <em>Opus 4.6</em> (Feb) to <em>Opus 4.7</em> (Apr), Anthropic's public General ECI rose +1.13 points while public Cyber ECI <strong>fell -3.05 points</strong>, triggering a local Dulling Index of <strong>-2.70</strong> and a <strong>-4.18 pt</strong> Cyber minus General swing. Restricted <em>Mythos Preview</em> sat <strong>+9.88 Cyber ECI points</strong> ahead until <em>Opus 5</em> (Jul) and <em>Opus 5.5</em> (Sep) closed the gap. The industry-wide Cyber Dulling Index missed this holdback (1.67 in 2026 H1) because OpenAI shipped <em>GPT-5.5</em> freely, proving why <strong>per-lab monitoring is essential</strong>.
+      </div>
+    </div>
+  </div>
+  {page_footer(4)}
+</section>
+
+<!-- ===================================================================== -->
+<!-- PAGE 5: CONFOUNDERS, PRACTICAL POLICY NEXT STEPS & SOURCES            -->
+<!-- ===================================================================== -->
+<section class="page">
+  {page_header()}
+  <div class="content">
+    <div>
+      <div class="sec-tag">Section 07 · Honest Limits</div>
+      <h2>Four Confounders Any Outside Audit Must Rule Out First</h2>
+      <p>
+        A low Dulling Index is a smoke alarm, not a courtroom verdict. Even when a lab's public coding curve bends down relative to math and reasoning, four non-malicious confounders can create a similar pattern until checked directly:
+      </p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>1. Saturation &amp; Early-Launch Sparsity</h3>
+        <p>Late-2026 models already score 100% on older math suites, while brand-new releases often start with only 2 or 3 external SWE benchmarks scored. That sparsity is why our 2026 H2 90% CI ([0.32, 1.01]) still barely touches 1.00. Never treat an early dip as decisive before coverage matures.</p>
+      </div>
+      <div class="card">
+        <h3>2. Scaffolding &amp; Harness Differences</h3>
+        <p>Agentic coding scores swing dramatically based on shell tools, retry loops, and context management. Labs run custom internal harnesses; outside audits must evaluate releases under a fixed open-source scaffold so harness upgrades do not mask weaker base weights.</p>
+      </div>
+      <div class="card">
+        <h3>3. Inference-Compute Budgets</h3>
+        <p>Reasoning models trade thinking tokens and wall-clock time for accuracy. If an internal checkpoint runs with deep test-time search while the public API caps reasoning effort for cost, public scores will lag even on identical weights. Comparisons need matched token or dollar budgets.</p>
+      </div>
+      <div class="card">
+        <h3>4. Explicit Refusals vs. Silent Dulling</h3>
+        <p>Visible refusals are easy to log and debate. Silent degradation from unlearning, sandbagging, or selective distillation looks like plausible code that quietly fails unit tests. External evaluations should report refusal rates separately from silent task failures.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-tag">Section 08 · What This Means for Late-2026 Policy</div>
+      <h2>Three Practical Steps to Close the Transparency Blind Spot</h2>
+      <p>
+        The December 2026 policy debate is splitting into two camps: waiting periods before training or deployment (Amodei, California SB 53, New York RAISE Act, NSA vetting) versus forcing labs to ship internal checkpoints publicly before using them for RSI (Dwarkesh Patel). Both approaches need independent external verification. Three lightweight norms would make outside-in monitoring far stronger:
+      </p>
+      <ul class="clean">
+        <li><strong>Standardized milestone timestamps in every system card.</strong> Labs should publish three exact dates for every frontier launch: training-run completion, start of pre-deployment external safety evaluation, and public GA. Today, 29 of 34 audited models omit the eval date completely.</li>
+        <li><strong>Fixed-harness, iso-compute public SWE and AI R&amp;D evals.</strong> Independent evaluators (Epoch AI, METR, and AISIs) should run a stable open-source harness across all frontier releases on non-saturated coding and ML-research suites at matched token budgets, removing both scaffolding noise and launch-week sparsity.</li>
+        <li><strong>Continuous per-lab Dulling Index dashboards.</strong> As Anthropic's Q2 2026 Cyber ECI holdback proved, industry-wide averages miss single-lab holdbacks completely. Public per-lab residual tracking gives policymakers, enterprise buyers, and researchers an early-warning layer that works even when insider audits are delayed or redacted.</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <div class="box-title">Interactive Explorer &amp; Full Reproducibility</div>
+      <p style="font-size: 8.0pt; line-height: 1.38;">
+        Every figure, bootstrap interval, and release timestamp in this brief is generated reproducibly from Epoch AI's CC BY 4.0 benchmark archive and our source-linked <span class="mono">release_lags.csv</span> via pure Python stdlib (<span class="mono">scripts/build_site_data.py</span>, v{esc(data["meta"]["pipeline_version"])}). Explore live benchmark re-basketing, multi-lab comparisons, clickable primary source receipts, and downloadable CSV/JSON exports at <strong>https://callmeloui.github.io/lame-duck-models/</strong> (code &amp; data: <strong>github.com/callmeloui/lame-duck-models</strong>).
+      </p>
+    </div>
+
+    <div>
+      <div class="sec-tag" style="margin-bottom: 3px;">Key Primary Sources (Verified December 2026)</div>
+      <div class="refs">
+        <div><strong>[1] Epoch AI (Dec 2026).</strong> Epoch Capabilities Index (ECI), EDI scores, bootstrap draws, and official Cyber ECI datasets (CC BY 4.0). <em>epoch.ai/benchmarks/use-this-data</em></div>
+        <div><strong>[2] METR (Nov 2026).</strong> Audit of Anthropic internal AI R&amp;D speedup (1.9x estimate; 1.5x to 2.8x) and dated Claude 5.x pre-deployment evaluations (Opus 5.5, Fable 5.2). <em>metr.org</em></div>
+        <div><strong>[3] OpenAI (Nov 18, 2026).</strong> <em>Research acceleration: The jagged frontier</em>; plus GPT-5.6 Sol limited cyber preview (Jun 26 / Jul 9) and AP/WSJ reports on GPT-6.1 Astra cancellation (Sep 28).</div>
+        <div><strong>[4] Anthropic / Dario Amodei (Apr &amp; Nov 30, 2026).</strong> Project Glasswing / Claude Mythos Preview holdback (Apr 7) and <em>We Must Pace the Frontier, Part 2</em> (Nov 30 pretraining delay).</div>
+        <div><strong>[5] Google DeepMind (Sep 30 to Nov 18, 2026).</strong> Gemini 4 Argon Fairwind preview (Sep 30 / Oct 13 GA), Gemini 4 Carbon preview (Oct 28 / Nov 10 GA), and Gemini 4 Neon model card.</div>
+        <div><strong>[6] Dwarkesh Patel (Dec 2, 2026).</strong> <em>Anthropic &amp; OpenAI should release their secret internal models</em> (90-day public deployment before RSI proposal). <em>dwarkesh.com</em></div>
+        <div><strong>[7] NSA / Axios / Reuters (Dec 2 to 6, 2026).</strong> Immediate post-quantum cryptography advisory (Dec 2), pre-release model vetting, and AI cryptography research pause reports.</div>
+        <div><strong>[8] MiniMax &amp; DeepSeek (Dec 3 to 7, 2026).</strong> MiniMax M4 launch and SCMP confirmation of withheld open weights / attenuated cyber API; DeepSeek Dec 3 systemic risk policy.</div>
+      </div>
+    </div>
+  </div>
+  {page_footer(5)}
+</section>
+
+</body>
+</html>
+"""
+    if "\u2014" in html_doc or "&mdash;" in html_doc.lower():
+        raise ValueError("Em dash detected in generated brief HTML!")
+    return html_doc
+
+
+def main() -> None:
+    data = json.loads(DATA_JSON.read_text(encoding="utf-8"))
+    html_doc = build_html(data)
+    OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
+    OUT_HTML.write_text(html_doc, encoding="utf-8")
+
+    for out_pdf in (OUT_PDF_SITE, OUT_PDF_PAPER):
+        cmd = [
+            "google-chrome",
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            "--print-to-pdf-no-header",
+            f"--print-to-pdf={out_pdf}",
+            OUT_HTML.as_uri(),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"Chrome PDF render failed:\n{res.stderr}")
+
+    info = subprocess.run(["pdfinfo", str(OUT_PDF_SITE)], capture_output=True, text=True, check=True)
+    pages_line = [ln for ln in info.stdout.splitlines() if ln.startswith("Pages:")]
+    print(f"Built {OUT_PDF_SITE} ({OUT_PDF_SITE.stat().st_size / 1024:.1f} KB) | {pages_line[0] if pages_line else ''}")
+    print(f"Built {OUT_PDF_PAPER} ({OUT_PDF_PAPER.stat().st_size / 1024:.1f} KB)")
+
+
+if __name__ == "__main__":
+    main()
