@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_site_data.py — Reproducible data & IRT pipeline for Lame Duck Models.
+build_site_data.py - Reproducible data & IRT pipeline for Lame Duck Models.
 
 Reads:
   - data/raw/epoch_capabilities_index/eci_scores.csv
@@ -10,7 +10,7 @@ Reads:
   - data/raw/cyber/eci_scores.csv
   - data/release_lags.csv
 
-Computes (using pure Python 3.12 stdlib — zero external dependencies):
+Computes (using pure Python 3.12 stdlib - zero external dependencies):
   1. Validated Release-Lag Forensics (L(t)) with per-timestamp source receipts
      and strict null handling (missing dates are never imputed).
   2. Empirical General-ECI frontier pace (r0) and median release lag (L) to
@@ -892,7 +892,7 @@ def compute_dulling_index_pipeline(
 
 
 # ---------------------------------------------------------------------------
-# Step 4: Real 2026 Positive Control — Epoch Cyber ECI vs. General ECI
+# Step 4: Real 2026 Positive Control - Epoch Cyber ECI vs. General ECI
 # ---------------------------------------------------------------------------
 
 def compute_cyber_positive_control(
@@ -1096,37 +1096,42 @@ def main() -> int:
     # Anchor Overhang Simulator Presets to empirical pipeline outputs
     emp_r0 = round(frontier_r0["slope_eci_pts_per_year"], 1)
     med_c2g_2026_mo = release_lags["summary"]["closed_2026"]["cutoff_to_ga"]["median_months"] or 4.7
-    med_e2g_2026_mo = release_lags["summary"]["closed_2026"]["eval_to_ga"]["median_months"] or 0.5
+    last_di_raw = dulling["rd_trajectory"][-1]["dulling_index"]
+    headline_di = round(last_di_raw, 2) if last_di_raw is not None else 0.60
     overhang_presets = {
         "baseline": {
             "label": "Pre-RSI Baseline",
             "r0": 12.0,
             "s": 1.0,
             "L": 1.5,
-            "alpha": 0,
-            "rationale": "Exogenous pre-RSI progress (12.0 ECI pts/yr, s=1.0x, 1.5-month pre-deployment release buffer).",
+            "dulling_index": 1.00,
+            "rationale": (
+                "Pre-RSI baseline: 12.0 ECI pts/yr human-driven pace (s = 1.0x), 1.5-month release buffer, "
+                "and Dulling Index = 1.00 (public releases keep full parity with internal progress)."
+            ),
         },
         "late2026": {
-            "label": "Late-2026 (Conservative)",
+            "label": "Late-2026 (Headline · L=2.0m)",
             "r0": emp_r0,
             "s": 1.9,
             "L": 2.0,
-            "alpha": 0,
+            "dulling_index": headline_di,
             "rationale": (
-                f"Default empirical anchor: reasoning-era frontier slope ({emp_r0} pts/yr), METR Nov 2026 speedup (1.9x), "
-                f"and L=2.0 mo internal-checkpoint lead (aligned with METR Feb–Mar 2026 Frontier Risk Report '~2 mo' "
-                f"and dated Claude Fable 5.2 METR eval->GA = 47d / 1.54 mo; avoids conflating pre-training pipeline time)."
+                f"Default anchor: reasoning-era frontier pace ({emp_r0} pts/yr), METR Nov 2026 speedup (1.9x), "
+                f"conservative 2.0-month internal lead (aligned with METR early-2026 findings and Claude Fable 5.2 "
+                f"eval->GA = 47d), and our live 2026 H2 combined Dulling Index ({headline_di:.2f} from Section 3)."
             ),
         },
         "late2026_upper": {
-            "label": "Late-2026 (Cutoff Upper)",
+            "label": "Late-2026 (Pure Lag · L=4.7m)",
             "r0": emp_r0,
             "s": 1.9,
             "L": round(med_c2g_2026_mo, 1),
-            "alpha": 0,
+            "dulling_index": 1.00,
             "rationale": (
-                f"Upper-bound freshness lag: uses 2026 closed-frontier median training-cutoff->GA ({med_c2g_2026_mo:.2f} mo). "
-                f"NOTE: includes pre-training & post-training pipeline time, so this overstates pure finished-checkpoint holdback."
+                f"Pure lag upper bound at parity (Dulling Index = 1.00): uses 2026 closed-frontier median "
+                f"cutoff->GA ({med_c2g_2026_mo:.2f} mo). Note that cutoff->GA includes pre-training and post-training "
+                f"pipeline time, so it overstates pure finished-checkpoint holdback."
             ),
         },
         "highrsi": {
@@ -1134,15 +1139,19 @@ def main() -> int:
             "r0": emp_r0,
             "s": 3.0,
             "L": 3.0,
-            "alpha": 15,
-            "rationale": "Stress test: 3.0x internal RSI acceleration, 3-month checkpoint lag, and 15% selective R&D dulling.",
+            "dulling_index": headline_di,
+            "rationale": (
+                f"Stress test: 3.0x internal R&D speedup, 3.0-month checkpoint lag, and sustained "
+                f"Dulling Index = {headline_di:.2f} on public R&D and coding capabilities."
+            ),
         },
     }
 
     payload = {
         "meta": {
+            "author": "Leonard Engmann",
             "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "pipeline_version": "1.1.0",
+            "pipeline_version": "1.2.0",
             "anchors": bootstraps_json.get("anchors"),
             "input_hashes_sha256_16": {
                 p.relative_to(root).as_posix(): sha256_file(p) for p in required_files
@@ -1163,7 +1172,7 @@ def main() -> int:
     # Concise Audit Report to stdout
     # -----------------------------------------------------------------------
     print("=" * 78)
-    print("LAME DUCK MODELS — REAL DATA PIPELINE AUDIT SUMMARY")
+    print("LAME DUCK MODELS - REAL DATA PIPELINE AUDIT SUMMARY")
     print("=" * 78)
     print(f"Wrote: {out_json} ({out_json.stat().st_size / 1024:.1f} KB)")
     print(f"Empirical Reasoning-Era ECI Frontier Pace (r0): {frontier_r0['slope_eci_pts_per_year']} pts/yr "
@@ -1204,7 +1213,7 @@ def main() -> int:
         if row["basket"] == "treatment":
             print(f"  Drop {row['dropped_benchmark']:22s} -> 2026 H2 DI={row['dulling_index_2026_h2']:.3f}, Gap={row['gap_2026_h2']:+.2f}")
 
-    print("\n[4] 2026 POSITIVE CONTROL — ANTHROPIC CYBER ECI HOLDBACK (Epoch Official Cyber ECI)")
+    print("\n[4] 2026 POSITIVE CONTROL - ANTHROPIC CYBER ECI HOLDBACK (Epoch Official Cyber ECI)")
     hm = cyber_ctrl["holdback_metrics"]
     if hm:
         print(f"  Opus 4.6 -> Opus 4.7: ΔCyber={hm['opus_4_6_to_4_7_cyber_delta']:+.2f}, "

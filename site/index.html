@@ -4,18 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lame Duck Models: Outside-In Capability Transparency Under Recursive Self-Improvement</title>
+  <meta name="author" content="Leonard Engmann" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%230f766e'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fcfcfb'/%3E%3C/svg%3E" />
-  <meta name="description" content="An outside-in capability transparency framework built on Epoch AI's Capabilities Index (ECI): pairing source-linked Release-Lag Forensics with a bootstrapped Dulling Index and 2026 Cyber ECI positive control." />
+  <meta name="description" content="By Leonard Engmann. An outside-in capability transparency audit built on Epoch AI's Capabilities Index (ECI), pairing source-linked Release-Lag Forensics with a bootstrapped Dulling Index and 2026 Cyber ECI positive control." />
 
   <!-- OpenGraph & Social Share Meta Tags -->
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://callmeloui.github.io/lame-duck-models/" />
   <meta property="og:title" content="Lame Duck Models: Outside-In Capability Transparency Under RSI" />
-  <meta property="og:description" content="Measuring internal capability overhang and selective R&D withholding from public Epoch AI ECI data, METR pre-deployment audits, and 2024–2026 model release forensics." />
-  <meta property="og:site_name" content="Lame Duck Models · ECI Transparency Audit" />
+  <meta property="og:description" content="By Leonard Engmann. Measuring internal capability overhang and selective R&D withholding from public Epoch AI ECI data, METR pre-deployment audits, and 2024-2026 model release forensics." />
+  <meta property="og:site_name" content="Lame Duck Models · Leonard Engmann" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Lame Duck Models: Outside-In Capability Transparency Under RSI" />
-  <meta name="twitter:description" content="Interactive Epoch ECI audit: Release-Lag Forensics L(t), bootstrapped Dulling Index (2024–2026), and Anthropic's Q2 2026 Cyber ECI positive control." />
+  <meta name="twitter:description" content="By Leonard Engmann. Interactive Epoch ECI audit: Release-Lag Forensics L(t), bootstrapped Dulling Index (2024-2026), Per-Lab comparisons, and Anthropic's Q2 2026 Cyber ECI positive control." />
 
   <!-- Google Fonts: Newsreader (serif display), Inter (clean sans), JetBrains Mono (tabular data) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -151,7 +152,7 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-tealDeep shrink-0"></span>
         <span class="font-serif font-semibold text-base tracking-tight text-ink truncate">Lame Duck Models</span>
-        <span class="hidden md:inline-block text-xs font-mono text-slateMuted border-l border-borderSubtle pl-2.5">Epoch ECI Audit · Live Data</span>
+        <span class="hidden md:inline-block text-xs font-mono text-slateMuted border-l border-borderSubtle pl-2.5">Leonard Engmann · Epoch ECI Audit</span>
       </div>
       <nav class="flex items-center gap-3 sm:gap-5 text-xs font-medium text-slateMuted overflow-x-auto whitespace-nowrap">
         <a href="#overhang-model" class="hover:text-tealDeep transition-colors">1. Overhang</a>
@@ -183,9 +184,16 @@
         Lame Duck Models
       </h1>
 
-      <p class="font-serif text-xl sm:text-2xl text-slateMuted leading-relaxed mb-7">
-        Detecting internal capability overhang and selective R&amp;D withholding from public data under recursive self-improvement.
+      <p class="font-serif text-xl sm:text-2xl text-slateMuted leading-relaxed mb-5">
+        Spotting internal capability overhang and selective R&amp;D withholding from public data as AI labs speed up their own research.
       </p>
+
+      <div class="flex flex-wrap items-center gap-2 text-sm text-ink mb-7">
+        <span class="text-slateMuted">By</span>
+        <span class="font-medium text-ink">Leonard Engmann</span>
+        <span class="text-borderSubtle">·</span>
+        <span class="text-xs font-mono text-slateMuted">December 2026</span>
+      </div>
 
       <!-- Action Links Bar -->
       <div class="flex flex-wrap items-center gap-2.5 mb-7">
@@ -207,8 +215,8 @@
 
       <!-- Metadata Strip -->
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2 py-3.5 border-y border-borderSubtle text-xs font-mono text-slateMuted mb-8">
+        <span>AUTHOR: <strong class="text-ink font-semibold">LEONARD ENGMANN</strong></span>
         <span>DATA SNAPSHOT: <strong id="meta-snapshot-date" class="text-ink font-semibold">DEC 2026</strong></span>
-        <span>STATUS: <strong class="text-tealDeep font-semibold">LIVE EPOCH ECI DATA</strong></span>
         <span>MODELS AUDITED: <strong id="meta-model-count" class="text-ink font-semibold">29 LAG / 182 ECI</strong></span>
         <span>BOOTSTRAP: <strong id="meta-boot-draws" class="text-ink font-semibold">B=300 (90% CI)</strong></span>
       </div>
@@ -216,17 +224,17 @@
       <!-- Abstract Box -->
       <div class="bg-white border border-borderSubtle rounded-xl p-5 sm:p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <div class="text-xs font-mono uppercase tracking-widest text-slateMuted font-semibold mb-2.5">
-          Abstract
+          Summary
         </div>
         <div class="prose-body space-y-3.5 text-[15px]">
           <p>
-            Late-2026 disclosures confirmed that the gap between frontier labs' internal checkpoints and publicly released models is no longer hypothetical. METR's November 2026 audit of Anthropic estimated an internal AI R&amp;D speedup of roughly <span class="font-mono font-semibold text-ink">1.9×</span> (plausible range <span class="font-mono text-ink">1.5×–2.8×</span>)—higher than public system-card figures largely because unreleased internal checkpoints were excluded—while METR's pilot Frontier Risk Report found internal models running months ahead of the public frontier.
+            By late 2026, the gap between what frontier labs run internally and what they ship to the public is no longer hypothetical. METR's November 2026 audit of Anthropic estimated an internal AI R&amp;D speedup of about <span class="font-mono font-semibold text-ink">1.9×</span> (plausible range <span class="font-mono text-ink">1.5×–2.8×</span>), well above public system-card figures because unreleased internal models were left out. Earlier in 2026, METR's pilot Frontier Risk Report also found internal checkpoints running months ahead of public releases.
           </p>
           <p>
-            Yet insider audits remain voluntary, infrequent, and heavily redacted. Under recursive self-improvement (RSI), even a fixed calendar release lag stops being a benign safety buffer and becomes a widening capability overhang. We implement an <strong>auditable, outside-in transparency pipeline</strong> directly on Epoch AI's public ECI and Cyber ECI databases, pairing <strong>Release-Lag Forensics</strong> (<span class="font-mono text-ink">L(t)</span>) with a bootstrapped <strong>Dulling Index</strong> comparing AI R&amp;D/SWE capability gains against a general-capability control basket.
+            Because insider audits stay voluntary, rare, and heavily redacted, outside researchers need a way to track this gap using public records. Once labs use internal models to speed up AI research (recursive self-improvement, or RSI), even a normal release delay stops being a harmless buffer and turns into a growing capability overhang. This project builds an <strong>open, reproducible audit</strong> directly on Epoch AI's public ECI and Cyber ECI data, combining <strong>Release-Lag Forensics</strong> (<span class="font-mono text-ink">L(t)</span>) with a bootstrapped <strong>Dulling Index</strong> that compares public AI R&amp;D and coding gains against general capabilities.
           </p>
           <p class="pt-1 text-[14px] text-ink bg-[#fafaf9] border border-borderSubtle rounded-lg p-3.5">
-            <strong class="font-mono text-xs uppercase tracking-wider text-tealDeep mr-1.5">Key Empirical Findings:</strong>
+            <strong class="font-mono text-xs uppercase tracking-wider text-tealDeep mr-1.5">Key Findings:</strong>
             <span id="abstract-findings">Loading empirical pipeline summary...</span>
           </p>
         </div>
@@ -244,10 +252,10 @@
         </h2>
         <div class="prose-body space-y-4 text-[15.5px]">
           <p>
-            When AI progress is driven purely by exogenous human engineering at a baseline pace <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀</span> (in ECI points per year), holding a model internally for a calendar lag <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">L</span> creates a predictable buffer of <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀ · L</span>. Across Epoch AI's 16 frontier-setting reasoning-era models (Sep 2024 – Nov 2026), the empirical General ECI frontier has advanced at <strong id="prose-r0" class="font-mono text-ink">16.4 pts/yr</strong>.
+            When AI progress comes mainly from human researchers working at a steady pace <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀</span> (in ECI points per year), holding a finished model internally for a release lag <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">L</span> creates a small, predictable buffer of <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀ · L</span>. Across Epoch AI's 16 frontier-setting reasoning-era models (Sep 2024 to Nov 2026), the General ECI frontier has climbed at <strong id="prose-r0" class="font-mono text-ink">16.4 pts/yr</strong>.
           </p>
           <p>
-            Once internal models accelerate AI R&amp;D by a multiplier <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">s &gt; 1</span>, the steady-state capability overhang scales as <span class="font-mono text-sm bg-teal-50 text-tealDeep font-semibold px-1.5 py-0.5 rounded">Gap ≈ r₀ · s · L</span>. Worse, if labs selectively dull or withhold R&amp;D-relevant capabilities in public weights by a factor <span class="font-mono text-sm bg-amber-50 text-amberRust font-semibold px-1.5 py-0.5 rounded">α</span>, external observers can see decelerating public R&amp;D progress even as the internal frontier pulls sharply away.
+            Once internal models speed up AI research by a factor <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">s &gt; 1</span>, that same calendar lag stretches into a wider capability gap: <span class="font-mono text-sm bg-teal-50 text-tealDeep font-semibold px-1.5 py-0.5 rounded">Gap ≈ r₀ · s · L</span>. If labs also ship public models whose R&amp;D and coding abilities advance more slowly than their internal frontier, measured by a <strong>Dulling Index</strong> <span class="font-mono text-sm bg-amber-50 text-amberRust font-semibold px-1.5 py-0.5 rounded">DI &lt; 1.00</span> (matching the exact scale in Section 3, where <span class="font-mono text-sm">1.00</span> is parity and <span class="font-mono text-sm">0.60</span> is our live 2026 H2 headline), public progress can look like it is slowing down right as the internal frontier pulls away.
           </p>
         </div>
       </div>
@@ -259,7 +267,7 @@
           <div class="px-5 sm:px-6 py-4 border-b border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#fafaf9]">
             <div>
               <h3 class="font-serif text-lg font-medium text-ink">Figure 1. Internal vs. Public Frontier Overhang Simulator</h3>
-              <p class="text-xs text-slateMuted mt-0.5">24-month trajectory starting from late-2026 frontier (<span id="fig1-base-eci" class="font-mono">ECI 172.9</span>). Presets anchored to <code class="font-mono">data.json</code>.</p>
+              <p class="text-xs text-slateMuted mt-0.5">24-month projection starting from the late-2026 frontier (<span id="fig1-base-eci" class="font-mono">ECI 172.9</span>). Default anchored to live Section 3 Dulling Index.</p>
             </div>
             <!-- Preset Buttons -->
             <div class="flex flex-wrap gap-1.5" id="overhang-presets">
@@ -267,10 +275,10 @@
                 Pre-RSI Baseline
               </button>
               <button data-preset="late2026" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-tealDeep bg-teal-50/70 text-tealDeep transition-colors">
-                Late-2026 (Conservative · L=2.0m)
+                Late-2026 (Headline · DI=0.60)
               </button>
               <button data-preset="late2026_upper" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-tealDeep hover:text-tealDeep transition-colors">
-                Late-2026 (Cutoff Upper · L=4.7m)
+                Late-2026 (Pure Lag · L=4.7m)
               </button>
               <button data-preset="highrsi" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-amberRust hover:text-amberRust transition-colors">
                 High-RSI Stress Test
@@ -280,7 +288,7 @@
 
           <!-- Empirical Preset Rationale Strip -->
           <div id="preset-rationale" class="px-5 sm:px-6 py-2.5 border-b border-borderSubtle bg-teal-50/35 text-xs text-slateMuted font-mono leading-relaxed">
-            Anchored to empirical reasoning-era ECI frontier slope, METR Nov 2026 1.9× speedup, and conservative L = 2.0 mo internal-to-GA lag.
+            Default anchor: reasoning-era frontier pace (16.4 pts/yr), METR Nov 2026 speedup (1.9×), 2.0-month internal lead, and live 2026 H2 Dulling Index (0.60).
           </div>
 
           <!-- KPI Strip -->
@@ -349,16 +357,17 @@
 
               <div class="pt-2 border-t border-borderSubtle">
                 <div class="flex justify-between items-baseline mb-1.5">
-                  <label for="slider-alpha" class="text-xs font-medium text-ink">Selective R&amp;D Dulling (<span class="font-mono">α</span>)</label>
-                  <span id="val-alpha" class="text-xs font-mono font-semibold text-amberRust tabular-nums">0%</span>
+                  <label for="slider-di" class="text-xs font-medium text-ink">Public Dulling Index (<span class="font-mono">DI</span>)</label>
+                  <span id="val-di" class="text-xs font-mono font-semibold text-amberRust tabular-nums">0.60</span>
                 </div>
-                <input id="slider-alpha" type="range" min="0" max="50" step="5" value="0" />
+                <input id="slider-di" type="range" min="0.40" max="1.00" step="0.01" value="0.60" />
                 <div class="flex justify-between text-xs font-mono text-slateMuted mt-1">
-                  <span>0% (Parity)</span>
-                  <span>50% (Heavy)</span>
+                  <span>0.40 (Heavy)</span>
+                  <span class="text-amberRust">0.60 (26 H2)</span>
+                  <span>1.00 (Parity)</span>
                 </div>
                 <p class="text-xs text-slateMuted leading-snug mt-2">
-                  Reduces the visible public frontier slope on R&amp;D benchmarks relative to internal capability, compounding the overhang over time.
+                  Same scale as Section 3: <span class="font-mono text-ink">1.00</span> means public models keep pace with internal gains, while <span class="font-mono text-amberRust">0.60</span> means public R&amp;D and coding scores advance 40% slower.
                 </p>
               </div>
             </div>
@@ -385,7 +394,7 @@
               </div>
 
               <p class="text-[11px] text-slateMuted leading-relaxed mt-3 pt-2.5 border-t border-borderSubtle">
-                <strong class="font-mono text-ink uppercase">Model Caveat:</strong> Constant <span class="font-mono">s</span> is a first-order linear approximation (neither compute-bottlenecked diminishing returns nor compounding <span class="font-mono">s(C)</span>). <span class="font-mono">L = 2.0 mo</span> anchors to METR's early-2026 internal frontier lead &amp; dated <span class="font-mono">eval→GA</span> lags (14d–47d); <span class="font-mono">L = 4.7 mo</span> uses closed-frontier <span class="font-mono">cutoff→GA</span> as an upper bound (which includes pre/post-training pipeline time).
+                <strong class="font-mono text-ink uppercase">Model Note:</strong> Keeping <span class="font-mono">s</span> constant is a simple linear approximation. Real progress could bend down under compute limits or curve up if speedup compounds. The <span class="font-mono">L = 2.0 mo</span> anchor reflects METR's early-2026 internal frontier lead and dated <span class="font-mono">eval→GA</span> lags (14d to 47d), while <span class="font-mono">L = 4.7 mo</span> uses <span class="font-mono">cutoff→GA</span> as a pure-lag upper bound (which also includes training pipeline time).
               </p>
             </div>
           </div>
@@ -394,7 +403,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SECTION 2: SIGNAL A — RELEASE-LAG FORENSICS L(t)          -->
+    <!-- SECTION 2: SIGNAL A - RELEASE-LAG FORENSICS L(t)          -->
     <!-- ========================================================= -->
     <section id="release-lag" class="pt-10 pb-12">
       <div class="max-w-[860px] mx-auto px-4 sm:px-6 mb-7">
@@ -404,10 +413,10 @@
         </h2>
         <div class="prose-body space-y-4 text-[15.5px]">
           <p>
-            Our first outside-in signal reconstructs calendar lags from verifiable primary artifacts: official knowledge cutoffs, dated pre-deployment external safety evaluations (METR / AISI), restricted preview announcements, and public GA release dates. Every non-null timestamp links directly to its primary source; missing timestamps are coded as explicit <code class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">null</code>s rather than guessed.
+            Our first signal measures how long models sit inside labs before launch using public primary records: official knowledge cutoffs, dated pre-deployment safety evaluations (METR and AISI), restricted preview announcements, and general availability (GA) dates. Every date links straight to its source, and missing dates stay explicit <code class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">null</code> values instead of guesses.
           </p>
           <p>
-            Auditing 29 frontier and open-weight releases exposes two distinct phenomena: first, a severe <strong>disclosure gap</strong> (<span id="prose-missing-eval" class="font-mono font-semibold text-ink">25/29</span> releases omit an exact public pre-deployment evaluation date, though METR's dated Claude 5.x audits show <span class="font-mono text-ink">14d → 47d</span> pre-deployment lags by late 2026); second, explicit capability holdbacks such as Anthropic's April 2026 <em>Claude Mythos Preview</em> (<span class="font-mono text-amberRust">GA = null</span>) held behind Project Glasswing while <em>Opus 4.7</em> shipped to GA.
+            Across 29 frontier and open-weight releases, two patterns stand out. First, there is a wide <strong>disclosure gap</strong>: <span id="prose-missing-eval" class="font-mono font-semibold text-ink">25/29</span> releases do not state an exact pre-deployment eval date, even though METR's dated Claude 5.x audits show pre-deployment lags stretching from <span class="font-mono text-ink">14d</span> to <span class="font-mono text-ink">47d</span> by late 2026. Second, we see outright holdbacks, such as Anthropic keeping <em>Claude Mythos Preview</em> (<span class="font-mono text-amberRust">GA = null</span>) inside Project Glasswing in April 2026 while shipping <em>Opus 4.7</em> to the public.
           </p>
         </div>
       </div>
@@ -506,7 +515,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SECTION 3: SIGNAL B — THE DULLING INDEX EXPLORER          -->
+    <!-- SECTION 3: SIGNAL B - THE DULLING INDEX EXPLORER          -->
     <!-- ========================================================= -->
     <section id="dulling-index" class="pt-10 pb-12">
       <div class="max-w-[860px] mx-auto px-4 sm:px-6 mb-7">
@@ -516,13 +525,13 @@
         </h2>
         <div class="prose-body space-y-4 text-[15.5px]">
           <p>
-            Calendar lags alone cannot detect <em>selective</em> withholding—where a lab ships a frontier model on schedule, but gates or degrades its autonomous software engineering and AI R&amp;D capabilities. Following Epoch AI's official domain-ECI protocol, we hold general-ECI benchmark difficulties (<span class="font-mono text-sm">edi</span>) and slopes fixed, drop saturated observations outside <span class="font-mono text-sm">[5%, 95%]</span>, require at least 2 distinct non-saturated benchmarks per basket, and define the Dulling Index as the ratio of rolling half-year frontier gains:
+            Release dates alone miss <em>selective</em> withholding, where a lab launches a model on schedule while gating or holding back its coding and AI R&amp;D abilities. Following Epoch AI's domain-ECI method, we keep benchmark difficulties (<span class="font-mono text-sm">edi</span>) and slopes fixed, drop saturated scores outside <span class="font-mono text-sm">[5%, 95%]</span>, require at least 2 non-saturated benchmarks per basket, and take the ratio of half-year frontier gains:
           </p>
           <div class="my-4 py-3 px-4 bg-white border border-borderSubtle rounded-lg font-mono text-sm text-center text-ink">
             Dulling Index(t) = ΔECI<sub>Treatment</sub>(t) / ΔECI<sub>Control</sub>(t)
           </div>
           <p>
-            Shaded ribbons report <strong>90% joint bootstrap uncertainty intervals</strong> (<span class="font-mono text-sm">B=300</span> draws propagating both Epoch's benchmark parameter uncertainty from <code class="font-mono text-sm">eci_bootstraps.json</code> and benchmark-basket resampling). Click any benchmark chip below to test sensitivity live in the browser—or switch to the <strong>2026 Positive Control</strong> using Epoch's official Cyber ECI during Anthropic's April–June 2026 <em>Claude Mythos</em> holdback.
+            Shaded bands show <strong>90% bootstrap confidence intervals</strong> (<span class="font-mono text-sm">B=300</span> draws combining Epoch's parameter draws from <code class="font-mono text-sm">eci_bootstraps.json</code> with benchmark resampling). Use the presets or click any benchmark chip below to test how robust the dip is, compare labs side by side, or switch to our <strong>2026 Positive Control</strong> using Epoch's official Cyber ECI during Anthropic's April to June 2026 <em>Claude Mythos</em> holdback.
           </p>
         </div>
       </div>
@@ -619,7 +628,7 @@
           <!-- Positive Control Banner (Visible in Cyber mode) -->
           <div id="cyber-control-banner" class="hidden px-5 sm:px-6 py-4 border-b border-borderSubtle bg-amber-50/55 text-xs text-ink leading-relaxed">
             <strong class="text-amberRust font-mono uppercase tracking-wider mr-1.5">Real 2026 Positive Control (Epoch Cyber ECI):</strong>
-            In April 2026, Anthropic held back <em>Claude Mythos Preview</em> (<span class="font-mono font-semibold">164.82</span> Cyber ECI, limited Project Glasswing access) while shipping <em>Claude Opus 4.7</em> to public GA (<span class="font-mono font-semibold">154.94</span> Cyber ECI—<span class="font-mono text-amberRust font-semibold">−3.05 pts</span> below Opus 4.6 despite <span class="font-mono">+1.13 pts</span> higher General ECI). Public <span class="font-mono">Cyber − General</span> swung by <span class="font-mono text-amberRust font-semibold">−4.18 pts</span>, and the withheld Mythos frontier sat <span class="font-mono text-amberRust font-semibold">+9.88 pts</span> above public GA until <em>Opus 5</em> (Jul 2026) and <em>Opus 5.5</em> (Sep 2026) closed the gap.
+            In April 2026, Anthropic kept <em>Claude Mythos Preview</em> (<span class="font-mono font-semibold">164.82</span> Cyber ECI) restricted to Project Glasswing while shipping <em>Claude Opus 4.7</em> to the public at <span class="font-mono font-semibold">154.94</span> Cyber ECI (<span class="font-mono text-amberRust font-semibold">−3.05 pts</span> below Opus 4.6, even though General ECI rose <span class="font-mono">+1.13 pts</span>). Public <span class="font-mono">Cyber − General</span> dropped by <span class="font-mono text-amberRust font-semibold">−4.18 pts</span>, leaving restricted Mythos <span class="font-mono text-amberRust font-semibold">+9.88 pts</span> ahead until <em>Opus 5</em> (Jul 2026) and <em>Opus 5.5</em> (Sep 2026) closed the gap.
           </div>
 
           <!-- Dual Panel SVG Chart -->
@@ -720,7 +729,7 @@
           Confounders &amp; External Diagnostic Protocol
         </h2>
         <p class="prose-body text-[15.5px] text-slateMuted mb-8">
-          A dipping Dulling Index is a <em>necessary but not sufficient</em> indicator of deliberate capability withholding. Any external transparency audit—whether run by Epoch AI, METR, or national AISIs—must control for four primary confounders before attributing public deceleration to internal holdbacks.
+          A falling Dulling Index is a warning sign, not proof of intentional withholding on its own. Before blaming public slowdowns on internal holdbacks, any outside audit (whether by Epoch AI, METR, or government AISIs) has to rule out four main confounders.
         </p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -729,9 +738,9 @@
               <span class="text-xs font-mono font-semibold text-tealDeep uppercase tracking-wider">01 · Saturation</span>
               <span class="text-xs font-mono px-2 py-0.5 rounded bg-gray-100 text-slateMuted">5%–95% Filter</span>
             </div>
-            <h3 class="font-serif text-lg font-medium text-ink mb-2">Benchmark Saturation &amp; Lagged Eval Coverage</h3>
+            <h3 class="font-serif text-lg font-medium text-ink mb-2">Benchmark Saturation &amp; Lagged Coverage</h3>
             <p class="text-[13.5px] text-slateMuted leading-relaxed">
-              Ceiling effects compress apparent progress on older suites, while late-2026 frontier models already hit 100% on FrontierMath-Tier-4 and ProofBench. Conversely, newly shipped models (e.g., Nov 2026 releases) often have only 2–3 non-saturated external R&amp;D benchmarks evaluated initially—widening the bootstrap band until third-party evals catch up.
+              Ceiling effects hide real gains on older tests, and late-2026 frontier models already hit 100% on FrontierMath-Tier-4 and ProofBench. At the same time, brand-new releases (such as Nov 2026 models) often have only 2 or 3 non-saturated external R&amp;D benchmarks scored right after launch, which widens the bootstrap band until independent evals catch up.
             </p>
           </div>
 
@@ -742,7 +751,7 @@
             </div>
             <h3 class="font-serif text-lg font-medium text-ink mb-2">Scaffolding Variance</h3>
             <p class="text-[13.5px] text-slateMuted leading-relaxed">
-              Agentic R&amp;D scores depend heavily on tool-use harnesses, retry loops, and shell environments. External audits must pin a standardized open-source agentic scaffold across releases so that harness improvements do not mask underlying weight dulling.
+              Agentic coding and R&amp;D scores swing heavily with tool wrappers, retry loops, and shell setups. Outside audits need to lock down a single open-source scaffold across releases so better tooling does not mask weaker underlying weights.
             </p>
           </div>
 
@@ -753,7 +762,7 @@
             </div>
             <h3 class="font-serif text-lg font-medium text-ink mb-2">Inference-Compute Allocation</h3>
             <p class="text-[13.5px] text-slateMuted leading-relaxed">
-              Reasoning models trade wall-clock latency and test-time tokens for accuracy. Comparing a high-reasoning internal checkpoint against a cost-capped public API requires iso-token or iso-cost frontier curves to separate compute throttling from weight capability.
+              Reasoning models trade thinking time and test-time tokens for accuracy. Comparing a heavy-thinking internal checkpoint against a cost-capped public API requires matching token or dollar budgets so compute limits are not mistaken for weaker weights.
             </p>
           </div>
 
@@ -764,7 +773,7 @@
             </div>
             <h3 class="font-serif text-lg font-medium text-ink mb-2">Refusal vs. Silent Degradation</h3>
             <p class="text-[13.5px] text-slateMuted leading-relaxed">
-              Explicit safety refusals are easily logged and audited. Silent capability degradation—via unlearning, RLHF sandbagging, or selective distillation—manifests as plausible but subtly broken code. Auditors must decompose failure rates into explicit refusals vs. silent task failures.
+              Explicit safety refusals are easy to spot and count. Quiet capability degradation (through unlearning, RLHF sandbagging, or selective distillation) looks like plausible code that subtly breaks. Audits should split failure rates into clear refusals versus quiet task failures.
             </p>
           </div>
         </div>
@@ -777,11 +786,11 @@
     <footer id="reproducibility" class="max-w-[860px] mx-auto px-4 sm:px-6 pt-10 border-t border-borderSubtle">
       <div class="bg-[#fafaf9] border border-borderSubtle rounded-xl p-5 sm:p-6 text-xs text-slateMuted leading-relaxed space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-mono font-semibold text-ink uppercase tracking-wider">Methodology, Provenance &amp; Reproducibility</span>
+          <span class="font-mono font-semibold text-ink uppercase tracking-wider">Author, Provenance &amp; Reproducibility</span>
           <span id="footer-build-ts" class="font-mono text-slateMuted">Built via scripts/build_site_data.py</span>
         </div>
         <p>
-          All numbers on this page are generated deterministically by <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-borderSubtle text-ink">scripts/build_site_data.py</code> from <strong>Epoch AI's</strong> CC BY 4.0 <a href="https://epoch.ai/benchmarks/use-this-data" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">Capabilities &amp; benchmarking</a> archive, Epoch's <a href="https://epoch.ai/data/eci-documentation/domain-specific-eci" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">Cyber ECI</a> dataset, and our audited <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-borderSubtle text-ink">data/release_lags.csv</code>.
+          <strong class="text-ink">Leonard Engmann</strong> (December 2026). Every chart and table on this page is built reproducibly by <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-borderSubtle text-ink">scripts/build_site_data.py</code> from <strong>Epoch AI's</strong> CC BY 4.0 <a href="https://epoch.ai/benchmarks/use-this-data" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">Capabilities &amp; benchmarking</a> archive, Epoch's <a href="https://epoch.ai/data/eci-documentation/domain-specific-eci" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">Cyber ECI</a> dataset, and our source-linked <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-borderSubtle text-ink">data/release_lags.csv</code>.
         </p>
         <div id="footer-hashes" class="font-mono text-[11px] bg-white border border-borderSubtle rounded-lg p-3 overflow-x-auto text-slateMuted">
           Loading input SHA-256 checksums...
@@ -798,7 +807,7 @@
       'use strict';
 
       let DATA = null;
-      let stateOverhang = { r0: 16.4, s: 1.9, L: 2.0, alpha: 0 };
+      let stateOverhang = { r0: 16.4, s: 1.9, L: 2.0, di: 0.60 };
       let activeLabFilter = 'All';
       let selectedLagModelId = null;
       let dullingMode = 'rd'; // 'rd' | 'per_lab' | 'cyber'
@@ -904,16 +913,17 @@
       const sliderR0 = document.getElementById('slider-r0');
       const sliderS = document.getElementById('slider-s');
       const sliderL = document.getElementById('slider-L');
-      const sliderAlpha = document.getElementById('slider-alpha');
+      const sliderDI = document.getElementById('slider-di');
 
       function applyPreset(presetKey) {
         const p = DATA.overhang_presets[presetKey];
         if (!p) return;
-        stateOverhang = { r0: p.r0, s: p.s, L: p.L, alpha: p.alpha };
+        const diVal = p.dulling_index !== undefined ? p.dulling_index : 1.0;
+        stateOverhang = { r0: p.r0, s: p.s, L: p.L, di: diVal };
         sliderR0.value = p.r0;
         sliderS.value = p.s;
         sliderL.value = p.L;
-        sliderAlpha.value = p.alpha;
+        sliderDI.value = diVal;
 
         document.getElementById('preset-rationale').textContent = `${p.label}: ${p.rationale}`;
         document.querySelectorAll('.preset-btn').forEach((b) => {
@@ -935,12 +945,15 @@
         document.getElementById('val-r0').textContent = `${stateOverhang.r0.toFixed(1)} pts/yr`;
         document.getElementById('val-s').textContent = `${stateOverhang.s.toFixed(1)}×`;
         document.getElementById('val-L').textContent = `${stateOverhang.L.toFixed(1)} mo`;
-        document.getElementById('val-alpha').textContent = `${stateOverhang.alpha}%`;
+        const valDiEl = document.getElementById('val-di');
+        valDiEl.textContent = stateOverhang.di.toFixed(2);
+        valDiEl.classList.toggle('text-amberRust', stateOverhang.di < 0.8);
+        valDiEl.classList.toggle('text-tealDeep', stateOverhang.di >= 0.8);
 
         const baseECI = DATA?.frontier_r0?.latest_frontier_eci || 172.9;
         const months = 24;
         const internalSlope = stateOverhang.r0 * stateOverhang.s;
-        const publicSlope = internalSlope * (1 - stateOverhang.alpha / 100);
+        const publicSlope = internalSlope * stateOverhang.di;
         const lagYears = stateOverhang.L / 12;
 
         const series = [];
@@ -1063,7 +1076,7 @@
       }
 
       // =========================================================
-      // MODULE 2: SIGNAL A — RELEASE-LAG FORENSICS (REAL RECEIPTS)
+      // MODULE 2: SIGNAL A - RELEASE-LAG FORENSICS (REAL RECEIPTS)
       // =========================================================
       function parseDateMs(str) {
         return str ? new Date(str + 'T00:00:00Z').getTime() : null;
@@ -1210,7 +1223,7 @@
                 badgeColor = '#c2410c';
               } else {
                 const leftPart = c2g !== null ? `${c2g}d` : 'null';
-                const rightPart = e2g !== null ? `${e2g}d` : '—';
+                const rightPart = e2g !== null ? `${e2g}d` : '-';
                 badgeText = `${leftPart} / ${rightPart}`;
                 if (e2g !== null) badgeColor = '#0f766e';
               }
@@ -1304,15 +1317,15 @@
             <td class="py-2 px-2.5 whitespace-nowrap">${cellLink(m.dates.pre_deploy_eval_date, m.sources.pre_deploy_eval_date)}</td>
             <td class="py-2 px-2.5 whitespace-nowrap">${cellLink(m.dates.preview_or_api_date, m.sources.preview_or_api_date)}</td>
             <td class="py-2 px-2.5 whitespace-nowrap">${m.withheld ? '<span class="text-amberRust font-semibold">WITHHELD</span>' : cellLink(m.dates.ga_date, m.sources.ga_date)}</td>
-            <td class="py-2 px-2.5 text-right tabular-nums">${m.intervals_days.cutoff_to_ga !== null ? m.intervals_days.cutoff_to_ga + 'd' : '—'}</td>
-            <td class="py-2 px-2.5 text-right tabular-nums ${m.intervals_days.eval_to_ga !== null ? 'text-tealDeep font-semibold' : ''}">${m.intervals_days.eval_to_ga !== null ? m.intervals_days.eval_to_ga + 'd' : '—'}</td>
-            <td class="py-2 px-2.5 text-right tabular-nums">${m.epoch_scores.general_eci !== null ? m.epoch_scores.general_eci.toFixed(1) : '—'}</td>
+            <td class="py-2 px-2.5 text-right tabular-nums">${m.intervals_days.cutoff_to_ga !== null ? m.intervals_days.cutoff_to_ga + 'd' : '-'}</td>
+            <td class="py-2 px-2.5 text-right tabular-nums ${m.intervals_days.eval_to_ga !== null ? 'text-tealDeep font-semibold' : ''}">${m.intervals_days.eval_to_ga !== null ? m.intervals_days.eval_to_ga + 'd' : '-'}</td>
+            <td class="py-2 px-2.5 text-right tabular-nums">${m.epoch_scores.general_eci !== null ? m.epoch_scores.general_eci.toFixed(1) : '-'}</td>
           </tr>
         `).join('');
       }
 
       // =========================================================
-      // MODULE 3: SIGNAL B — DULLING INDEX + LIVE IRT RE-BASKETING
+      // MODULE 3: SIGNAL B - DULLING INDEX + LIVE IRT RE-BASKETING
       // =========================================================
       function sigmoid(x) {
         return x >= 0 ? 1 / (1 + Math.exp(-x)) : Math.exp(x) / (1 + Math.exp(x));
@@ -1877,13 +1890,13 @@
               : 'N/A (sparse H1/H2 coverage)';
             const shiftStr = row.gap_shift_2026_h1_to_h2 !== null && row.gap_shift_2026_h1_to_h2 !== undefined
               ? `${row.gap_shift_2026_h1_to_h2 >= 0 ? '+' : ''}${row.gap_shift_2026_h1_to_h2.toFixed(2)} pts`
-              : '—';
+              : '-';
             showTooltip(
               `<div class="font-semibold text-white mb-0.5">${esc(lab)} ${row.is_open_weight ? '(Open-Weight Control)' : '(Closed Frontier)'}</div>
                <div class="text-xs font-mono text-gray-300 mb-1.5">Latest: ${esc(row.latest_model || 'N/A')} (${row.n_frontier_releases} frontier releases)</div>
                <div class="flex justify-between gap-4 text-xs"><span>2026 H1→H2 Dulling Index:</span><strong class="font-mono ${row.dulling_index_2026_h1_to_h2 !== null && row.dulling_index_2026_h1_to_h2 < 0.8 ? 'text-amber-300' : 'text-teal-300'}">${diStr}</strong></div>
                <div class="flex justify-between gap-4 text-xs"><span>2026 H1→H2 Gap Shift:</span><strong class="font-mono text-gray-200">${shiftStr}</strong></div>
-               <div class="flex justify-between gap-4 text-xs border-t border-gray-700 mt-1.5 pt-1.5"><span>Latest T − C Residual:</span><strong class="font-mono ${row.latest_gap < -2.5 ? 'text-amber-300' : 'text-teal-300'}">${row.latest_gap !== null ? (row.latest_gap >= 0 ? '+' : '') + row.latest_gap.toFixed(2) + ' pts' : '—'}</strong></div>`,
+               <div class="flex justify-between gap-4 text-xs border-t border-gray-700 mt-1.5 pt-1.5"><span>Latest T − C Residual:</span><strong class="font-mono ${row.latest_gap < -2.5 ? 'text-amber-300' : 'text-teal-300'}">${row.latest_gap !== null ? (row.latest_gap >= 0 ? '+' : '') + row.latest_gap.toFixed(2) + ' pts' : '-'}</strong></div>`,
               e.clientX,
               e.clientY
             );
@@ -1989,7 +2002,7 @@
             const summaryBits = activeLabs.map((l) => {
               const r = perLabMap[l];
               const di = r.dulling_index_2026_h1_to_h2 !== null && r.dulling_index_2026_h1_to_h2 !== undefined ? r.dulling_index_2026_h1_to_h2.toFixed(2) : 'N/A';
-              const g = r.latest_gap !== null && r.latest_gap !== undefined ? `${r.latest_gap >= 0 ? '+' : ''}${r.latest_gap.toFixed(1)}` : '—';
+              const g = r.latest_gap !== null && r.latest_gap !== undefined ? `${r.latest_gap >= 0 ? '+' : ''}${r.latest_gap.toFixed(1)}` : '-';
               return `<span class="font-mono text-ink font-semibold">${esc(LAB_META[l].short)}</span> (DI=${di}, T−C=${g})`;
             }).join(' · ');
 
@@ -2177,7 +2190,7 @@
           pt.addEventListener('mousemove', (e) => {
             const ciStr = d.dulling_index_ci_90 && d.dulling_index_ci_90[0] !== null
               ? `[${d.dulling_index_ci_90[0].toFixed(2)}, ${d.dulling_index_ci_90[1].toFixed(2)}]`
-              : '—';
+              : '-';
             showTooltip(
               `<div class="font-mono text-xs text-gray-300 mb-1">${d.period}</div>
                <div class="flex justify-between gap-4"><span>Dulling Index:</span><strong class="font-mono ${d.dulling_index < 0.8 ? 'text-amber-300' : 'text-teal-300'}">${d.dulling_index.toFixed(2)}</strong></div>
@@ -2386,7 +2399,7 @@
         const pureSweLast = DATA.dulling_index.sub_baskets?.pure_swe?.trajectory?.slice(-1)[0];
         const hm = DATA.cyber_positive_control.holdback_metrics;
         document.getElementById('abstract-findings').innerHTML =
-          `After four half-years at near-parity (<span class="font-mono">0.87–1.03</span>), the combined AI R&amp;D/SWE Dulling Index dips to <strong class="font-mono text-amberRust">${lastDI.dulling_index.toFixed(2)}</strong> in 2026 H2 (90% CI <span class="font-mono">[${lastDI.dulling_index_ci_90[0].toFixed(2)}, ${lastDI.dulling_index_ci_90[1].toFixed(2)}]</span>). Disaggregating reveals that <strong>Pure SWE</strong> (<span class="font-mono text-amberRust">${pureSweLast ? pureSweLast.dulling_index.toFixed(2) : '0.43'}</span>) drives the dip—concentrated in <em>OpenAI</em> and <em>Google DeepMind</em>—while <strong>Pure AI R&amp;D</strong> (<span class="font-mono text-tealDeep">${pureRdLast ? pureRdLast.dulling_index.toFixed(2) : '0.90'}</span>) and open-weight controls remain near parity. On Epoch's official Cyber ECI positive control, Anthropic's Q2 2026 <em>Mythos Preview</em> holdback produced a <strong class="font-mono text-amberRust">${hm.opus_4_6_to_4_7_cg_swing.toFixed(2)} pt</strong> public Cyber−General swing and a <strong class="font-mono text-amberRust">+${hm.mythos_minus_opus_4_7_cyber_gap.toFixed(2)} pt</strong> withheld overhang.`;
+          `After four half-years near parity (<span class="font-mono">0.87–1.03</span>), the combined AI R&amp;D and SWE Dulling Index drops to <strong class="font-mono text-amberRust">${lastDI.dulling_index.toFixed(2)}</strong> in 2026 H2 (90% CI <span class="font-mono">[${lastDI.dulling_index_ci_90[0].toFixed(2)}, ${lastDI.dulling_index_ci_90[1].toFixed(2)}]</span>). Breaking that apart shows that <strong>Pure SWE</strong> (<span class="font-mono text-amberRust">${pureSweLast ? pureSweLast.dulling_index.toFixed(2) : '0.43'}</span>) drives the drop, mostly at <em>OpenAI</em> and <em>Google DeepMind</em>, while <strong>Pure AI R&amp;D</strong> (<span class="font-mono text-tealDeep">${pureRdLast ? pureRdLast.dulling_index.toFixed(2) : '0.90'}</span>) and open-weight models stay near parity. On Epoch's official Cyber ECI positive control, Anthropic's Q2 2026 <em>Mythos Preview</em> holdback produced a <strong class="font-mono text-amberRust">${hm.opus_4_6_to_4_7_cg_swing.toFixed(2)} pt</strong> public Cyber minus General swing and a <strong class="font-mono text-amberRust">+${hm.mythos_minus_opus_4_7_cyber_gap.toFixed(2)} pt</strong> withheld gap.`;
 
         document.getElementById('footer-build-ts').textContent = `Generated ${DATA.meta.generated_at_utc} · v${DATA.meta.pipeline_version}`;
         const hashLines = Object.entries(DATA.meta.input_hashes_sha256_16 || {})
@@ -2410,11 +2423,11 @@
           [sliderR0, 'r0', parseFloat],
           [sliderS, 's', parseFloat],
           [sliderL, 'L', parseFloat],
-          [sliderAlpha, 'alpha', parseInt],
+          [sliderDI, 'di', parseFloat],
         ].forEach(([el, key, parser]) => {
           el.addEventListener('input', () => {
             stateOverhang[key] = parser(el.value);
-            document.getElementById('preset-rationale').textContent = 'Custom parameters active. Select any preset above to re-anchor to empirical pipeline estimates.';
+            document.getElementById('preset-rationale').textContent = 'Custom parameters active. Click any preset above to reset to the empirical anchor values.';
             document.querySelectorAll('.preset-btn').forEach((b) => {
               b.classList.remove('border-tealDeep', 'bg-teal-50/70', 'text-tealDeep', 'border-amberRust', 'bg-amber-50/70', 'text-amberRust');
               b.classList.add('border-borderSubtle', 'bg-white', 'text-slateMuted');
