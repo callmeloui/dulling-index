@@ -2,10 +2,26 @@
 
 **Outside-In Capability Transparency Under Recursive Self-Improvement**
 
-Reproducible data pipeline, interactive web publication, and working paper implementing two observable outside-in signals built on [Epoch AI's](https://epoch.ai/eci) Capabilities Index (ECI) infrastructure:
+By **Leonard Engmann**  
+Live Interactive Tracker: https://callmeloui.github.io/lame-duck-models/  
+5-Page Public Research Brief (PDF): https://callmeloui.github.io/lame-duck-models/paper.pdf
 
-1. **Release-Lag Forensics (`L(t)`)** — Source-linked training-cutoff, external pre-deployment evaluation, preview, and general-availability timestamps across 2024–2026 frontier models and open-weight controls (`data/release_lags.csv`).
-2. **The Dulling Index (`ΔECI_Treatment / ΔECI_Control`)** — Bootstrapped domain-specific ECI trajectories comparing AI R&D / Frontier SWE benchmarks against a General Reasoning / Math / Knowledge control basket, validated against Epoch AI's official **Cyber ECI** during Anthropic's Q2 2026 *Claude Mythos Preview* holdback.
+Reproducible data pipeline, live-updating interactive web publication, and 5-page public research brief implementing two observable outside-in signals built directly on [Epoch AI's](https://epoch.ai/eci) Capabilities Index (ECI) and Cyber ECI datasets:
+
+1. **Release-Lag Forensics (`L(t)`)**: Source-linked training-cutoff, pre-deployment evaluation, restricted preview, and general-availability timestamps across 34 frontier models and open-weight controls (`data/release_lags.csv`), including 2026 holdbacks and gated cyber previews (`Claude Mythos Preview`, `GPT-6.1 Astra`, `MiniMax M4`, `GPT-5.6 Sol`, `Gemini 4 Argon`, `Gemini 4 Carbon`).
+2. **The Dulling Index (`Delta ECI_Treatment / Delta ECI_Control`)**: Bootstrapped domain-specific ECI trajectories (`B=300`, 90% CI) comparing AI R&D and software engineering benchmarks against a general math/reasoning/science control basket, with one-click sub-basket disaggregation (`Pure AI R&D` vs. `Pure SWE`), a **Per-Lab Comparison** explorer, and a confirmed 2026 positive control on Epoch AI's official **Cyber ECI** during Anthropic's Q2 *Claude Mythos Preview* holdback.
+
+---
+
+## Live Weekly Auto-Refresh
+
+This repository is set up as a **living public tracker**. Every Monday at 14:00 UTC (and on manual trigger via GitHub Actions), `.github/workflows/refresh-data.yml` pulls fresh Epoch AI ECI and Cyber ECI archives, re-runs the full IRT + 300-draw joint bootstrap pipeline, regenerates `site/paper.pdf`, and redeploys GitHub Pages whenever new benchmark scores or models change the outputs.
+
+To refresh locally in one command:
+
+```bash
+bash scripts/refresh_epoch_data.sh
+```
 
 ---
 
@@ -13,47 +29,40 @@ Reproducible data pipeline, interactive web publication, and working paper imple
 
 ```text
 lame-duck-models/
+├── .github/workflows/
+│   ├── pages.yml                # Static GitHub Pages deploy on push to main
+│   └── refresh-data.yml         # Weekly automated Epoch AI pull + rebuild + redeploy
 ├── data/
-│   ├── CODING_RULES.md       # Strict coding protocol & null-handling rules for release_lags.csv
-│   ├── release_lags.csv      # 29 hand-coded, source-linked frontier & open-weight timestamps
-│   └── raw/                  # Official Epoch AI ECI & Cyber ECI CSVs (CC BY 4.0)
-│       ├── benchmark_data.zip
-│       ├── epoch_capabilities_index/
-│       └── cyber/
+│   ├── CODING_RULES.md          # Strict coding protocol & null-handling rules
+│   ├── release_lags.csv         # 34 source-linked frontier & open-weight model timelines
+│   └── raw/                     # Official Epoch AI ECI & Cyber ECI archives (CC BY 4.0)
 ├── scripts/
-│   └── build_site_data.py    # Pure Python 3.12 IRT/bootstrap pipeline -> site/data.json
+│   ├── build_site_data.py       # Pure Python 3.12 IRT/bootstrap pipeline -> site/data.json
+│   └── refresh_epoch_data.sh    # One-command Epoch download + rebuild + live diff
 ├── site/
-│   ├── index.html            # Interactive web publication (zero-backend static site)
-│   └── data.json             # Generated automatically by scripts/build_site_data.py
-└── paper/                    # 4–6 page LaTeX note + compiled PDF
+│   ├── index.html               # Zero-backend interactive web publication
+│   ├── data.json                # Auto-generated analytical payload
+│   └── paper.pdf                # Auto-generated 5-page public research brief
+├── paper/
+│   ├── build_brief_pdf.py       # Generates site/paper.pdf directly from site/data.json
+│   └── lame_duck_models_brief.pdf
+└── outreach/
+    └── LAUNCH_KIT.md            # Ready-to-post copy for LinkedIn, Substack, LessWrong, HN, X, Reddit
 ```
 
 ---
 
-## Reproducing `site/data.json`
+## Reproducing Locally
 
-`scripts/build_site_data.py` uses **Python 3.12 standard library only** (zero external dependencies).
+`scripts/build_site_data.py` uses **Python 3.12 standard library only** (zero external dependencies):
 
 ```bash
-# Refresh Epoch AI raw CSVs (optional — snapshot already included in data/raw/)
-curl -sL https://epoch.ai/data/benchmark_data.zip -o data/raw/benchmark_data.zip
-unzip -o data/raw/benchmark_data.zip -d data/raw/
-curl -sL https://epoch.ai/data/cyber/eci_scores.csv -o data/raw/cyber/eci_scores.csv
-curl -sL https://epoch.ai/data/cyber/edi_scores.csv -o data/raw/cyber/edi_scores.csv
-curl -sL https://epoch.ai/data/cyber/processed_data_for_eci.csv -o data/raw/cyber/processed_data_for_eci.csv
-
-# Run validation, domain-ECI refits, 300-draw joint bootstrap, and generate site/data.json
 python3 scripts/build_site_data.py
+python3 paper/build_brief_pdf.py   # requires google-chrome & poppler-utils
+python3 -m http.server -d site 8000
 ```
 
-### Methodological Guarantees
-- **No imputed dates**: Undisclosed training cutoffs, pre-deployment eval dates, and withheld GA dates are coded as explicit `null`s in `data/release_lags.csv` and validated by `build_site_data.py`.
-- **Epoch Domain-ECI parity**: Benchmark difficulties (`edi`) and slopes (`estimated_slope_scaled`) are held fixed from Epoch's general ECI fit; saturated scores outside `[0.05, 0.95]` are excluded prior to refitting; every domain score requires `>= 2` distinct non-saturated benchmarks.
-- **Joint uncertainty bands**: 90% confidence intervals (`[p5, p95]`) propagate both Epoch's benchmark parameter uncertainty (`eci_bootstraps.json`) and benchmark-basket resampling with replacement, accompanied by leave-one-benchmark-out sensitivity diagnostics.
+## License & Data Attribution
 
----
-
-## Data Attribution & License
-
-- Benchmark scores, ECI/EDI parameters, and Cyber ECI scores are sourced from **Epoch AI** ([Capabilities & benchmarking](https://epoch.ai/benchmarks/use-this-data), CC BY 4.0).
-- Pre-deployment evaluation dates cite primary reports from **METR** ([metr.org](https://metr.org)) and official lab system/model cards.
+- Benchmark data: [Epoch AI](https://epoch.ai/benchmarks/use-this-data), licensed under CC BY 4.0.
+- Code, release-lag forensics table, and public brief: MIT / CC BY 4.0.
