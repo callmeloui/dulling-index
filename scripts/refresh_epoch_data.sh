@@ -43,10 +43,11 @@ echo "[3/4] Running IRT + B=300 bootstrap pipeline (scripts/build_site_data.py).
 python3 "$ROOT_DIR/scripts/build_site_data.py"
 
 if command -v google-chrome >/dev/null 2>&1; then
-  echo "[4/4] Rebuilding 5-page public brief PDF (paper/build_brief_pdf.py)..."
+  echo "[4/4] Rebuilding 5-page public brief PDF and 1200x630 OpenGraph preview PNG..."
   python3 "$ROOT_DIR/paper/build_brief_pdf.py"
+  python3 "$ROOT_DIR/scripts/build_og_image.py"
 else
-  echo "[4/4] Skipping PDF rebuild (google-chrome not found on PATH)."
+  echo "[4/4] Skipping PDF and OG preview rebuild (google-chrome not found on PATH)."
 fi
 
 NEW_SUMMARY="$(python3 -c '
