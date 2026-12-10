@@ -1,6 +1,6 @@
-# Lame Duck Models
+# The Dulling Index
 
-**Live Tracker for the Public/Private AI Gap: Measuring Whether Frontier Labs Hold Back or Throttle Public Models, and by How Much**
+**Live Public/Private AI Gap Tracker: Are Frontier Labs Holding Back or Throttling Public Models, and by How Much?**
 
 By **Leonard Engmann**  
 Live Interactive Tracker: https://callmeloui.github.io/lame-duck-models/  

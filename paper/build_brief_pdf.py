@@ -485,7 +485,7 @@ def build_html(data: dict[str, Any]) -> str:
     def page_header() -> str:
         return """
         <div class="running-head">
-          <span>LAME DUCK MODELS · LIVE PUBLIC/PRIVATE AI GAP TRACKER</span>
+          <span>THE DULLING INDEX · LIVE PUBLIC/PRIVATE AI GAP TRACKER</span>
           <span>EPOCH ECI AUDIT · DEC 2026</span>
         </div>
         """
@@ -502,7 +502,7 @@ def build_html(data: dict[str, Any]) -> str:
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Lame Duck Models: Live Tracker for the Public/Private AI Gap - Leonard Engmann</title>
+<title>The Dulling Index: Are AI Labs Throttling Public Models, and by How Much? - Leonard Engmann</title>
 <style>
   @page {{
     size: letter;
@@ -855,8 +855,8 @@ def build_html(data: dict[str, Any]) -> str:
   <div class="content">
     <div class="masthead">
       <div class="kicker">Live Public/Private AI Gap Tracker · Public Brief · December 2026</div>
-      <h1>Lame Duck Models</h1>
-      <p class="subtitle">Tracking whether frontier AI labs hold back or throttle public models, and by how much, using live Epoch AI data.</p>
+      <h1>The Dulling Index</h1>
+      <p class="subtitle">Live public/private AI gap tracker: measuring whether frontier AI labs hold back or throttle public models, and by how much.</p>
       <div class="byline">
         <span>By <strong>Leonard Engmann</strong></span>
         <span>·</span>
@@ -893,7 +893,7 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="box-title">Executive Summary</div>
       <ul class="clean">
         <li><strong>The internal-external model gap is now front-page policy.</strong> Within the past three weeks, METR estimated a 1.9x internal R&amp;D speedup at Anthropic, OpenAI disclosed median researcher agent spend of $2,400/day, Anthropic paused broad frontier launches, Dwarkesh Patel proposed requiring 90 days of public deployment before recursive self-improvement (RSI), the NSA warned on AI code-breaking, and MiniMax delayed M4 open weights while dulling its public API.</li>
-        <li><strong>Even on-schedule releases leave outsiders blind.</strong> If public models ship with weaker coding or research abilities than internal checkpoints ("lame duck" models), public benchmarks can look flat right as internal capabilities surge ahead.</li>
+        <li><strong>Even on-schedule releases leave outsiders blind.</strong> If public models ship with weaker coding or research abilities than internal checkpoints (quietly dulled public weights), public benchmarks can look flat right as internal capabilities surge ahead.</li>
         <li><strong>We build an open, outside-in audit on Epoch AI's public data.</strong> Combining source-linked release-lag forensics across 34 models with a bootstrapped <em>Dulling Index</em> (public AI R&amp;D and SWE gains divided by general capability gains) lets anyone monitor divergence without insider access.</li>
         <li><strong>What the 2024 to 2026 data shows:</strong> The combined Dulling Index held near parity (0.87 to 1.03) for two years before dropping to <strong>0.60</strong> in 2026 H2. Disaggregating reveals the key nuance: <strong>pure ML research shows no dulling yet (0.90)</strong>, while <strong>software engineering benchmarks (0.43)</strong> drive the dip, concentrated at OpenAI and Google DeepMind rather than Anthropic or open-weight controls.</li>
       </ul>

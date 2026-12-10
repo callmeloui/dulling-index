@@ -257,9 +257,9 @@ def main() -> None:
   <div class="canvas">
     <div class="left">
       <div>
-        <div class="kicker"><span class="dot"></span>Live Public/Private AI Tracker · Weekly Refresh</div>
-        <h1>Lame Duck Models</h1>
-        <p class="sub">Tracking whether AI labs hold back or throttle public models, and by how much.</p>
+        <div class="kicker"><span class="dot"></span>Live Public/Private AI Gap Tracker · Weekly Refresh</div>
+        <h1>The Dulling Index</h1>
+        <p class="sub">Are AI labs holding back or throttling public models, and by how much?</p>
       </div>
       <div>
         <div class="stats">
