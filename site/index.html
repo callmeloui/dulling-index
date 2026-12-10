@@ -204,11 +204,11 @@
 
       <!-- Action Links Bar -->
       <div class="flex flex-wrap items-center gap-2.5 mb-7">
-        <a href="./paper.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-ink text-white text-xs font-medium hover:bg-steelBlue transition-colors">
+        <a id="btn-read-pdf-top" href="./paper.pdf" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-ink text-white text-xs font-medium hover:bg-steelBlue transition-colors">
           <span>Read 5-Page PDF</span>
           <span class="font-mono text-[11px] opacity-75">↗</span>
         </a>
-        <a href="https://github.com/callmeloui/dulling-index" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-borderSubtle bg-white text-ink text-xs font-medium hover:border-tealDeep hover:text-tealDeep transition-colors">
+        <a id="btn-github-top" href="https://github.com/callmeloui/dulling-index" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-borderSubtle bg-white text-ink text-xs font-medium hover:border-tealDeep hover:text-tealDeep transition-colors">
           <span>GitHub / Data</span>
           <span class="font-mono text-[11px] opacity-60">↗</span>
         </a>
@@ -2633,13 +2633,36 @@
           updateDullingExplorer();
         });
 
-        // Wire download buttons
-        const dlJson = () => downloadBlob('lame_duck_models_data.json', JSON.stringify(DATA, null, 2), 'application/json');
+        // Safe GoatCounter event helper (no-op if blocked)
+        const trackEvent = (path, title) => {
+          try {
+            if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+              window.goatcounter.count({ path, title, event: true });
+            }
+          } catch (_) {}
+        };
+
+        // Wire action & download buttons
+        const dlJson = () => {
+          trackEvent('event/download-json', 'Download data.json');
+          downloadBlob('dulling_index_data.json', JSON.stringify(DATA, null, 2), 'application/json');
+        };
+        const dlLags = () => {
+          trackEvent('event/download-release-lags-csv', 'Download release_lags.csv');
+          exportReleaseLagsCSV();
+        };
+        document.getElementById('btn-read-pdf-top')?.addEventListener('click', () => trackEvent('event/read-pdf', 'Read 5-Page PDF'));
+        document.getElementById('btn-github-top')?.addEventListener('click', () => trackEvent('event/open-github', 'Open GitHub Repo'));
         document.getElementById('btn-download-json-top').addEventListener('click', dlJson);
         document.getElementById('btn-download-json-fig').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); dlJson(); });
-        document.getElementById('btn-download-lags-top').addEventListener('click', exportReleaseLagsCSV);
-        document.getElementById('btn-download-lags-fig').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); exportReleaseLagsCSV(); });
-        document.getElementById('btn-download-dulling-csv').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); exportDullingScoresCSV(); });
+        document.getElementById('btn-download-lags-top').addEventListener('click', dlLags);
+        document.getElementById('btn-download-lags-fig').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); dlLags(); });
+        document.getElementById('btn-download-dulling-csv').addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          trackEvent('event/download-dulling-csv', 'Download dulling_scores.csv');
+          exportDullingScoresCSV();
+        });
 
         // Initial render
         applyPreset('late2026');
@@ -2662,5 +2685,7 @@
       });
     })();
   </script>
+  <script data-goatcounter="https://louiluiloui.goatcounter.com/count"
+          async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
