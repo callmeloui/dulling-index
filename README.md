@@ -1,6 +1,6 @@
 # Lame Duck Models
 
-**Outside-In Capability Transparency Under Recursive Self-Improvement**
+**Live Tracker for the Public/Private AI Gap: Measuring Whether Frontier Labs Hold Back or Throttle Public Models, and by How Much**
 
 By **Leonard Engmann**  
 Live Interactive Tracker: https://callmeloui.github.io/lame-duck-models/  

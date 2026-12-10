@@ -485,8 +485,8 @@ def build_html(data: dict[str, Any]) -> str:
     def page_header() -> str:
         return """
         <div class="running-head">
-          <span>LAME DUCK MODELS · PUBLIC RESEARCH BRIEF</span>
-          <span>EPOCH ECI TRANSPARENCY AUDIT · DEC 2026</span>
+          <span>LAME DUCK MODELS · LIVE PUBLIC/PRIVATE AI GAP TRACKER</span>
+          <span>EPOCH ECI AUDIT · DEC 2026</span>
         </div>
         """
 
@@ -502,7 +502,7 @@ def build_html(data: dict[str, Any]) -> str:
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Lame Duck Models: Outside-In Capability Transparency Brief - Leonard Engmann</title>
+<title>Lame Duck Models: Live Tracker for the Public/Private AI Gap - Leonard Engmann</title>
 <style>
   @page {{
     size: letter;
@@ -854,9 +854,9 @@ def build_html(data: dict[str, Any]) -> str:
 <section class="page">
   <div class="content">
     <div class="masthead">
-      <div class="kicker">Public Research Brief · Outside-In Capability Transparency · December 2026</div>
+      <div class="kicker">Live Public/Private AI Gap Tracker · Public Brief · December 2026</div>
       <h1>Lame Duck Models</h1>
-      <p class="subtitle">How to spot internal capability overhang and selective model dulling from public data as AI labs speed up their own research.</p>
+      <p class="subtitle">Tracking whether frontier AI labs hold back or throttle public models, and by how much, using live Epoch AI data.</p>
       <div class="byline">
         <span>By <strong>Leonard Engmann</strong></span>
         <span>·</span>
