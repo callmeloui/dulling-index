@@ -3,8 +3,8 @@
 **Live Public/Private AI Gap Tracker: Are Frontier Labs Holding Back or Throttling Public Models, and by How Much?**
 
 By **Leonard Engmann**  
-Live Interactive Tracker: https://callmeloui.github.io/lame-duck-models/  
-5-Page Public Research Brief (PDF): https://callmeloui.github.io/lame-duck-models/paper.pdf
+Live Interactive Tracker: https://callmeloui.github.io/dulling-index/  
+5-Page Public Research Brief (PDF): https://callmeloui.github.io/dulling-index/paper.pdf
 
 Reproducible data pipeline, live-updating interactive web publication, and 5-page public research brief implementing two observable outside-in signals built directly on [Epoch AI's](https://epoch.ai/eci) Capabilities Index (ECI) and Cyber ECI datasets:
 
@@ -28,7 +28,7 @@ bash scripts/refresh_epoch_data.sh
 ## Repository Structure
 
 ```text
-lame-duck-models/
+dulling-index/
 ├── .github/workflows/
 │   ├── pages.yml                # Static GitHub Pages deploy on push to main
 │   └── refresh-data.yml         # Weekly automated Epoch AI pull + rebuild + redeploy

@@ -493,7 +493,7 @@ def build_html(data: dict[str, Any]) -> str:
     def page_footer(page_num: int) -> str:
         return f"""
         <div class="running-foot">
-          <span>Leonard Engmann · December 2026 · callmeloui.github.io/lame-duck-models</span>
+          <span>Leonard Engmann · December 2026 · callmeloui.github.io/dulling-index</span>
           <span>Page {page_num} of 5</span>
         </div>
         """
@@ -862,7 +862,7 @@ def build_html(data: dict[str, Any]) -> str:
         <span>·</span>
         <span>Snapshot: December 9, 2026</span>
         <span>·</span>
-        <a href="https://callmeloui.github.io/lame-duck-models/">Interactive Tool: callmeloui.github.io/lame-duck-models</a>
+        <a href="https://callmeloui.github.io/dulling-index/">Interactive Tool: callmeloui.github.io/dulling-index</a>
       </div>
     </div>
 
@@ -1177,7 +1177,7 @@ def build_html(data: dict[str, Any]) -> str:
       <ul class="clean" style="font-size: 7.9pt; line-height: 1.35;">
         <li><strong>Standardized system-card timestamps:</strong> Publish training completion, pre-deployment eval start, and GA dates for every frontier model (29 of 34 audited models omit the eval date today).</li>
         <li><strong>Fixed-harness, iso-compute public SWE &amp; AI R&amp;D evals:</strong> Run a stable open scaffold across releases at matched token budgets, removing scaffolding noise and launch-week sparsity.</li>
-        <li><strong>Continuous per-lab Dulling Index dashboards:</strong> As Tim Hua noted on Dwarkesh Patel's 90-day RSI proposal, public API safeguards can still hide internal behavior. Weekly per-lab tracking on <strong>callmeloui.github.io/lame-duck-models</strong> (pure Python, CC BY 4.0 Epoch data, v{esc(data["meta"]["pipeline_version"])}) keeps the signal public even when insider audits are delayed.</li>
+        <li><strong>Continuous per-lab Dulling Index dashboards:</strong> As Tim Hua noted on Dwarkesh Patel's 90-day RSI proposal, public API safeguards can still hide internal behavior. Weekly per-lab tracking on <strong>callmeloui.github.io/dulling-index</strong> (pure Python, CC BY 4.0 Epoch data, v{esc(data["meta"]["pipeline_version"])}) keeps the signal public even when insider audits are delayed.</li>
       </ul>
     </div>
 

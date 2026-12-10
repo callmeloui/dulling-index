@@ -1,9 +1,9 @@
 # The Dulling Index: Launch & Living Distribution Kit
 
 **Author:** Leonard Engmann  
-**Live Interactive Tracker:** https://callmeloui.github.io/lame-duck-models/  
-**5-Page Public Brief (PDF):** https://callmeloui.github.io/lame-duck-models/paper.pdf  
-**GitHub Repo & Data:** https://github.com/callmeloui/lame-duck-models  
+**Live Interactive Tracker:** https://callmeloui.github.io/dulling-index/  
+**5-Page Public Brief (PDF):** https://callmeloui.github.io/dulling-index/paper.pdf  
+**GitHub Repo & Data:** https://github.com/callmeloui/dulling-index  
 **Auto-Refresh Cadence:** Weekly every Monday at 14:00 UTC via GitHub Actions (`.github/workflows/refresh-data.yml`)
 
 > **Core Positioning Rule:** Pitch **The Dulling Index** as a **live, falsifiable tracker for the public/private AI gap**, not an accusation against any lab. Right now the data is more interesting and credible than any rumor: Pure AI R&D (`0.90`) shows no throttling yet, Pure SWE (`0.43`) drives the late-2026 dip, and the drop shows up at OpenAI and Google DeepMind rather than Anthropic or open-weight controls. Letting the next 30 to 60 days of fresh Epoch evals settle the question is what makes people bookmark and cite it.
@@ -32,9 +32,9 @@ Live interactive tracker, 5-page PDF brief, and open Python code in the first co
 
 **First Comment:**
 
-Live tracker (auto-updates weekly from Epoch AI): https://callmeloui.github.io/lame-duck-models/
-5-page PDF brief: https://callmeloui.github.io/lame-duck-models/paper.pdf
-Reproducible Python code & source-linked dataset: https://github.com/callmeloui/lame-duck-models
+Live tracker (auto-updates weekly from Epoch AI): https://callmeloui.github.io/dulling-index/
+5-page PDF brief: https://callmeloui.github.io/dulling-index/paper.pdf
+Reproducible Python code & source-linked dataset: https://github.com/callmeloui/dulling-index
 
 ---
 
@@ -54,9 +54,9 @@ That raises a practical question for outsiders: **even when a lab releases a mod
 
 I built **The Dulling Index**, a reproducible, live-updating outside-in tracker directly on Epoch AI's public ECI and Cyber ECI datasets to test this continuously:
 
-- **Interactive live tracker (auto-refreshes weekly from Epoch AI):** https://callmeloui.github.io/lame-duck-models/
-- **5-page illustrated PDF brief:** https://callmeloui.github.io/lame-duck-models/paper.pdf
-- **Zero-dependency Python pipeline & CSVs:** https://github.com/callmeloui/lame-duck-models
+- **Interactive live tracker (auto-refreshes weekly from Epoch AI):** https://callmeloui.github.io/dulling-index/
+- **5-page illustrated PDF brief:** https://callmeloui.github.io/dulling-index/paper.pdf
+- **Zero-dependency Python pipeline & CSVs:** https://github.com/callmeloui/dulling-index
 
 ### Signal 1: Release-Lag Forensics (34 Audited Models)
 
@@ -100,7 +100,7 @@ Feedback, redteaming, and PRs adding verified release timestamps to `data/releas
 ## 3. Hacker News (`Show HN`)
 
 **Title:** `Show HN: The Dulling Index - Live tracker for the public/private AI gap`  
-**URL:** `https://callmeloui.github.io/lame-duck-models/`
+**URL:** `https://callmeloui.github.io/dulling-index/`
 
 **First Comment (Post immediately after submission):**
 
@@ -115,7 +115,7 @@ A few things you can play with in the browser:
 
 Honest caveat: the 2026 H2 combined 90% CI is `[0.32, 1.01]`, barely touching parity because mid-Nov models still have sparse external SWE evals. The main reason I set up weekly auto-refreshing is to see whether the OpenAI (-7.0) and DeepMind (-7.5) SWE residuals close or stick over the next 60 days.
 
-Code & raw CSVs: https://github.com/callmeloui/lame-duck-models
+Code & raw CSVs: https://github.com/callmeloui/dulling-index
 
 ---
 
@@ -127,7 +127,7 @@ Everyone is guessing whether AI labs are holding back or throttling public model
 I built **The Dulling Index**, a live public/private AI gap tracker on Epoch AI's ECI data (auto-refreshes weekly), to test it with numbers instead of vibes.
 
 The results flipped my expectations. Thread (1/6):  
-https://callmeloui.github.io/lame-duck-models/
+https://callmeloui.github.io/dulling-index/
 
 **Post 2 (The 2026 Holdback Pattern):**  
 First, release holdbacks went industry-wide in 2026. Auditing 34 source-linked timelines:
@@ -167,9 +167,9 @@ Important caveat: mid-Nov models still have sparse external SWE evals, which is 
 
 Because the repo auto-refreshes weekly from Epoch AI, the next 60 days will show whether OpenAI and DeepMind's SWE lag closes or sticks.
 
-Live tracker: https://callmeloui.github.io/lame-duck-models/
-5-page PDF brief: https://callmeloui.github.io/lame-duck-models/paper.pdf
-GitHub: https://github.com/callmeloui/lame-duck-models (6/6)
+Live tracker: https://callmeloui.github.io/dulling-index/
+5-page PDF brief: https://callmeloui.github.io/dulling-index/paper.pdf
+GitHub: https://github.com/callmeloui/dulling-index (6/6)
 
 ---
 
@@ -181,7 +181,7 @@ GitHub: https://github.com/callmeloui/lame-duck-models (6/6)
 **Body:**  
 With MiniMax delaying M4 open weights this week (and DeepSeek briefly posting a policy saying it might withhold future frontier weights), I wanted to see how open-weight models actually compare to closed US labs on R&D and coding benchmarks relative to general reasoning.
 
-Built **The Dulling Index**, an open, weekly-updating tracker on Epoch AI's ECI data: https://callmeloui.github.io/lame-duck-models/ (5-page PDF: https://callmeloui.github.io/lame-duck-models/paper.pdf, repo: https://github.com/callmeloui/lame-duck-models).
+Built **The Dulling Index**, an open, weekly-updating tracker on Epoch AI's ECI data: https://callmeloui.github.io/dulling-index/ (5-page PDF: https://callmeloui.github.io/dulling-index/paper.pdf, repo: https://github.com/callmeloui/dulling-index).
 
 Looking at within-lab `Treatment (AI R&D + SWE) minus Control (Math/Reasoning/Science)` residuals on non-saturated `[5%, 95%]` scores:
 - `DeepSeek V4.1 Flash`: `+4.18` (2026 H1->H2 Dulling Index: `2.52`)
@@ -196,7 +196,7 @@ Caveat: November releases still have sparse SWE eval coverage (`Fable 5.2` only 
 **Title:** [P] The Dulling Index: Fixed-EDI IRT refitting + 300-draw joint bootstrap to track selective capability throttling on Epoch AI's ECI (zero-dependency Python + live web tool)
 
 **Body:**  
-Sharing **The Dulling Index**, a reproducible empirical tracker built on Epoch AI's public ECI and Cyber ECI datasets (CC BY 4.0): https://callmeloui.github.io/lame-duck-models/ (repo: https://github.com/callmeloui/lame-duck-models, 5-page brief PDF: https://callmeloui.github.io/lame-duck-models/paper.pdf).
+Sharing **The Dulling Index**, a reproducible empirical tracker built on Epoch AI's public ECI and Cyber ECI datasets (CC BY 4.0): https://callmeloui.github.io/dulling-index/ (repo: https://github.com/callmeloui/dulling-index, 5-page brief PDF: https://callmeloui.github.io/dulling-index/paper.pdf).
 
 Methodology:
 - Holds Epoch's official general-ECI benchmark difficulties (`edi`) and slopes fixed.
@@ -214,7 +214,7 @@ Key empirical takeaway: 2026 H2 combined DI is `0.60 [0.32, 1.01]`, cleanly sepa
 **Subject:** Built The Dulling Index: a live per-lab capability-gap tracker on Epoch ECI + Cyber ECI
 
 Hi Epoch team,  
-I built **The Dulling Index**, an open, weekly-refreshing tracker directly on your public ECI, `eci_bootstraps.json`, and Cyber ECI datasets to measure potential public/private capability gaps and selective domain throttling across labs (following your fixed-EDI, 5%-95% saturation protocol): https://callmeloui.github.io/lame-duck-models/ (5-page brief: https://callmeloui.github.io/lame-duck-models/paper.pdf).  
+I built **The Dulling Index**, an open, weekly-refreshing tracker directly on your public ECI, `eci_bootstraps.json`, and Cyber ECI datasets to measure potential public/private capability gaps and selective domain throttling across labs (following your fixed-EDI, 5%-95% saturation protocol): https://callmeloui.github.io/dulling-index/ (5-page brief: https://callmeloui.github.io/dulling-index/paper.pdf).  
 One fun validation: your Cyber ECI cleanly detects Anthropic's Q2 Mythos holdback within-lab (`DI = -2.70`, `+9.88` gap) even though the industry-wide average masks it completely.  
 Would love any quick feedback or redteaming if anyone on the benchmarking team takes a look!  
 Best,  
@@ -224,7 +224,7 @@ Leonard Engmann
 **Subject:** The Dulling Index: live public/private AI gap tracker on Epoch ECI (for the Dwarkesh / Amodei debate)
 
 Hi Zvi,  
-Following last week's Amodei / Dwarkesh / METR 1.9x threads, I built **The Dulling Index**, an open, weekly-updating tracker on Epoch AI's ECI + Cyber ECI data plus 34 source-linked 2024-2026 model timelines (including GPT-6.1 Astra, Mythos, Fairwind previews, and MiniMax M4): https://callmeloui.github.io/lame-duck-models/ (5-page PDF: https://callmeloui.github.io/lame-duck-models/paper.pdf).  
+Following last week's Amodei / Dwarkesh / METR 1.9x threads, I built **The Dulling Index**, an open, weekly-updating tracker on Epoch AI's ECI + Cyber ECI data plus 34 source-linked 2024-2026 model timelines (including GPT-6.1 Astra, Mythos, Fairwind previews, and MiniMax M4): https://callmeloui.github.io/dulling-index/ (5-page PDF: https://callmeloui.github.io/dulling-index/paper.pdf).  
 Main surprise: Pure AI R&D (`0.90`) shows no throttling yet; Pure SWE (`0.43`) drives the 2026 H2 dip, concentrated at OpenAI (`-7.0`) and DeepMind (`-7.5`) rather than Anthropic (`+1.1`) or DeepSeek (`+4.2`).  
 Passing along in case it is useful for your weekly roundup!  
 Best,  
@@ -234,7 +234,7 @@ Leonard Engmann
 **Subject:** The Dulling Index: live tracker for 2026 holdbacks (incl. MiniMax M4) + per-lab SWE/R&D throttling
 
 Hi [Name],  
-With MiniMax holding back M4 open weights this week after GPT-6.1 Astra, Mythos, and Google's Fairwind previews, I built **The Dulling Index**, a live, reproducible tracker on Epoch AI's ECI data comparing closed US labs against DeepSeek and Qwen: https://callmeloui.github.io/lame-duck-models/ (5-page brief: https://callmeloui.github.io/lame-duck-models/paper.pdf).  
+With MiniMax holding back M4 open weights this week after GPT-6.1 Astra, Mythos, and Google's Fairwind previews, I built **The Dulling Index**, a live, reproducible tracker on Epoch AI's ECI data comparing closed US labs against DeepSeek and Qwen: https://callmeloui.github.io/dulling-index/ (5-page brief: https://callmeloui.github.io/dulling-index/paper.pdf).  
 Right now open-weight leaders (`DeepSeek V4.1 Flash +4.2`, `Qwen4-Max +1.1`) sit positive while OpenAI (`-7.0`) and DeepMind (`-7.5`) dip sharply on SWE benchmarks, and the repo auto-refreshes weekly so we can see if that gap closes as more evals land.  
 Sharing in case it fits an upcoming issue.  
 Best,  
