@@ -94,6 +94,6 @@ Right now, competitive withholding is showing up in **access gating and runtime 
 
 **[The Dulling Index](https://callmeloui.github.io/dulling-index/)** refreshes every Monday from Epoch AI's public archive (all code and CSVs on [GitHub](https://github.com/callmeloui/dulling-index)). Over the next 30 to 60 days, as independent SWE evaluations arrive for *Fable 5.2*, *GPT-6.2 Astra*, and *Gemini 4 Neon*, we will see whether the late-2026 coding dip heals or sticks.
 
-Whether recursive self-improvement is genuinely right around the corner or just the best IPO pitch in Silicon Valley, frontier labs have every reason to keep outsiders guessing about what sits behind closed doors. The only real antidote is an independent scoreboard that updates whether they like it or not.
+If RSI is real, labs win by hiding their best models from rivals. If RSI is mostly fundraising theater, labs still win by pretending those models exist behind the curtain. Either way, trusting self-reported breakthroughs is a bad bet when you can measure the gap from the outside.
 
 *Interactive tracker (toggle MirrorCode or re-basket any of Epoch's 57 benchmarks live):* *[callmeloui.github.io/dulling-index](https://callmeloui.github.io/dulling-index/)* *· 5-page PDF brief:* *[paper.pdf](https://callmeloui.github.io/dulling-index/paper.pdf)* *· Code & data:* *[github.com/callmeloui/dulling-index](https://github.com/callmeloui/dulling-index)*
