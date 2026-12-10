@@ -173,38 +173,95 @@ GitHub: https://github.com/callmeloui/dulling-index (6/6)
 
 ---
 
-## 5. Reddit Posts
+## 5. Reddit Posts (Native Tone, Tied Directly to Dec 2026 Debates)
 
-### A. `r/LocalLLaMA`
-**Title:** Open-weight models (DeepSeek, Qwen) still outpace their general ECI on coding/R&D, while OpenAI and DeepMind just plunged -7 pts in late 2026 (The Dulling Index, live Epoch ECI tracker)
+> **Reddit Rule of Thumb:** Don't crosspost the exact same text across subs. Space them out over 2 to 3 days and lead with the debate that specific subreddit is already arguing about. Calling out your own `MirrorCode` caveat upfront earns way more trust than hiding it.
 
-**Body:**  
-With MiniMax delaying M4 open weights this week (and DeepSeek briefly posting a policy saying it might withhold future frontier weights), I wanted to see how open-weight models actually compare to closed US labs on R&D and coding benchmarks relative to general reasoning.
-
-Built **The Dulling Index**, an open, weekly-updating tracker on Epoch AI's ECI data: https://callmeloui.github.io/dulling-index/ (5-page PDF: https://callmeloui.github.io/dulling-index/paper.pdf, repo: https://github.com/callmeloui/dulling-index).
-
-Looking at within-lab `Treatment (AI R&D + SWE) minus Control (Math/Reasoning/Science)` residuals on non-saturated `[5%, 95%]` scores:
-- `DeepSeek V4.1 Flash`: `+4.18` (2026 H1->H2 Dulling Index: `2.52`)
-- `Qwen4-Max`: `+1.09` (`DI: 1.32`)
-- `Claude Fable 5.2`: `+1.06` (`DI: 0.83`)
-- `GPT-6.2 Astra`: `-6.95` (`DI: 0.74`)
-- `Gemini 4 Neon`: `-7.46` (`DI: 0.73`)
-
-Caveat: November releases still have sparse SWE eval coverage (`Fable 5.2` only has 1 SWE score in Epoch's Dec 9 snapshot), so this could partially be eval lag. The tracker refreshes every Monday from Epoch AI so we can see if open weights keep their coding edge or if MiniMax M4 marks a turning point.
-
-### B. `r/MachineLearning`
-**Title:** [P] The Dulling Index: Fixed-EDI IRT refitting + 300-draw joint bootstrap to track selective capability throttling on Epoch AI's ECI (zero-dependency Python + live web tool)
+### A. `r/ClaudeAI` or `r/ClaudeCode` *(Best fit for the sabotage / LiveNerf debate)*
+**Title:** LiveNerf checks if Claude gets nerfed after launch. I checked Epoch AI's data for whether labs ship models already throttled on Day 0 (and the per-lab numbers surprised me)
 
 **Body:**  
-Sharing **The Dulling Index**, a reproducible empirical tracker built on Epoch AI's public ECI and Cyber ECI datasets (CC BY 4.0): https://callmeloui.github.io/dulling-index/ (repo: https://github.com/callmeloui/dulling-index, 5-page brief PDF: https://callmeloui.github.io/dulling-index/paper.pdf).
+Between June's Fable 5 silent-rerouting controversy and last week's threads accusing Claude of sabotaging AI research projects, a lot of people here assume Anthropic is quietly handicapping public models compared to what they run internally.
 
-Methodology:
-- Holds Epoch's official general-ECI benchmark difficulties (`edi`) and slopes fixed.
-- Strictly filters out saturated observations outside `[0.05, 0.95]` before fitting and requires `>= 2` distinct non-saturated benchmarks per basket.
-- Propagates both Epoch's parameter draws (`eci_bootstraps.json`) and benchmark-basket resampling (`B=300`, 90% CIs).
-- Validated on a confirmed 2026 positive control (Anthropic's Q2 Mythos Preview Cyber ECI holdback: `-2.70` within-lab DI, `+9.88` withheld overhang, completely masked in industry-wide averages).
+Trackers like LiveNerf (76 days of Opus 5.5, no post-launch nerf detected) and MarginLab are great for checking Day 1 vs. Day 60 drift, but they cannot tell you if a model shipped already weakened on Day 0.
 
-Key empirical takeaway: 2026 H2 combined DI is `0.60 [0.32, 1.01]`, cleanly separating into Pure AI R&D (`0.90 [0.74, 1.47]`, no dulling) vs. Pure SWE (`0.43 [0.35, 1.22]`), concentrated in OpenAI and Google DeepMind's Nov 2026 releases. Feedback on the IRT refit, basket definitions, or confounders is welcome.
+So I built a weekly-updating tracker directly on Epoch AI's ECI data (**The Dulling Index**) to compare every lab's AI R&D and coding benchmarks against its own general math/reasoning baseline: https://callmeloui.github.io/dulling-index/
+
+Honestly, I expected Anthropic to look the worst. The actual numbers flipped that:
+
+- **Pure ML research shows no throttling yet (`0.90`, parity is `1.00`).** On PostTrainBench, WeirdML, and METR Time Horizons, public frontier models are still tracking their general capability.
+- **Software engineering is where the drop sits (`0.43`)**, pulling the combined 2026 H2 score to `0.60` (`90% CI [0.32, 1.01]`).
+- **Per lab, Anthropic is actually positive (`Claude Fable 5.2: +1.1`), right alongside DeepSeek (`+4.2`) and Qwen (`+1.1`).** The steep late-2026 drops are at **OpenAI (`GPT-6.2 Astra: -7.0`)** and **DeepMind (`Gemini 4 Neon: -7.5`)**.
+- **Does the method actually catch a real Anthropic holdback?** Yes. When you run it on Epoch's official Cyber ECI for Anthropic's Q2 Mythos holdback, public `Opus 4.6 -> 4.7` trips hard (`-2.70` local DI, `+9.88` pt hidden Mythos gap).
+
+Big caveat before anyone overreacts to the `0.43` SWE number: digging into the raw scores, roughly half of it is a year-long `MirrorCode` split (Anthropic crushes it by +9 to +11 pts, OpenAI/DeepMind trail it all year; dropping `MirrorCode` lifts the combined index from `0.60` to `0.80`) plus `Fable 5.2` only having 1 SWE eval in Epoch's snapshot so far. The other half is a real coding lag on `FrontierCode` and `Gemini 4 Neon`.
+
+You can click individual benchmarks on or off in the browser to test it yourself, and it auto-refreshes every Monday from Epoch AI. Curious what people using Fable 5.2 / GPT-6.2 / Gemini 4 Neon daily think: does that match your real-world coding experience, or is Epoch just behind on evals?
+
+---
+
+### B. `r/LocalLLaMA` *(Best fit for the MiniMax M4 / open-weight holdback debate)*
+**Title:** With MiniMax holding back M4 weights and closed US labs gating previews, I checked Epoch's data on whether closed APIs are actually lagging open weights on coding/R&D
+
+**Body:**  
+Rough week for open weights. MiniMax delayed M4 weights while shipping a cyber-attenuated API, DeepSeek briefly floated holding back future weights, and on the US side we have now had 3 outright flagship holdbacks/cancellations in 2026 (`Claude Mythos`, `GPT-6.1 Astra`, `MiniMax M4`) plus three 13-day gated cyber previews (`GPT-5.6 Sol`, `Gemini 4 Argon`, `Gemini 4 Carbon`).
+
+Everyone is arguing over whether closed US labs are starting to throttle public coding and R&D capabilities to keep an internal edge. Instead of vibes, I built a live tracker on Epoch AI's ECI data (**The Dulling Index**) that compares each lab's AI R&D + SWE benchmarks against its own general math/reasoning score: https://callmeloui.github.io/dulling-index/
+
+What stood out when comparing open-weight controls against closed US labs:
+
+- **Open-weight leaders are punching above their general ECI on coding/R&D:** `DeepSeek V4.1 Flash` sits at `+4.2` (`DI 2.52`) and `Qwen4-Max` at `+1.1` (`DI 1.32`).
+- **Closed US labs split sharply in Nov 2026:** `Anthropic` (`Fable 5.2`) stays positive at `+1.1`, while `OpenAI` (`GPT-6.2 Astra`, `-7.0`) and `DeepMind` (`Gemini 4 Neon`, `-7.5`) plunged below their own general reasoning curves.
+- **Why the overall SWE score dropped to `0.43`:** About half is benchmark mix (`MirrorCode` heavily favors Anthropic while OpenAI/DeepMind have trailed it all year, and `Fable 5.2` only has 1 SWE score so far so it gets dropped under the `>=2` rule). Even without `MirrorCode`, though, `FrontierCode` lagged general ECI by `-2.5` to `-4.6` pts across all three US labs in Sep to Oct, and `Gemini 4 Neon` trails on every coding/R&D eval it has.
+
+It refreshes automatically every Monday from Epoch AI (zero-backend site + pure Python repo: https://github.com/callmeloui/dulling-index). Do you think open-weight coding models are genuinely catching up on unthrottled weights, or is MiniMax M4 the start of Chinese labs pulling back too?
+
+---
+
+### C. `r/singularity` *(Best fit for the Amodei / Dwarkesh 90-day RSI / METR 1.9x debate)*
+**Title:** Everyone is debating the public/private AI gap after Amodei's pause and Dwarkesh's 90-day RSI rule. I built a live tracker on Epoch AI data to see if public models are actually being throttled yet
+
+**Body:**  
+The last three weeks basically turned the public/private AI gap into the main story in AI:
+
+- METR estimated a `1.9x` internal AI R&D speedup at Anthropic (higher than public system cards because unreleased checkpoints were excluded).
+- OpenAI reported median researcher agent spend hitting `$2,400/day` internally.
+- Dario Amodei delayed Anthropic's next pretraining run by 6+ weeks.
+- Dwarkesh Patel proposed requiring 90 days of public deployment before labs can use a model for recursive self-improvement (and Tim Hua immediately pointed out the loophole: public APIs can still be safeguarded or throttled differently from internal models).
+- Meanwhile, 2026 saw 3 flagship holdbacks/cancellations (`Claude Mythos`, `GPT-6.1 Astra`, `MiniMax M4`) and three 13-day cyber-gated previews (`GPT-5.6 Sol`, `Gemini 4 Argon`, `Gemini 4 Carbon`).
+
+So I built **The Dulling Index** (https://callmeloui.github.io/dulling-index/), a live weekly tracker on Epoch AI's data that tests a simple outside-in question: are public models starting to fall behind their own general math/reasoning curve on AI R&D and software engineering?
+
+Current snapshot (Dec 2026):
+1. **No visible throttling on pure AI R&D yet (`0.90`, where `1.00` = parity).** On ML research benchmarks (`PostTrainBench`, `WeirdML`, `METR Time Horizons`), public models are still keeping pace.
+2. **Software engineering dipped hard (`0.43`),** pulling the combined 2026 H2 index to `0.60` (`90% CI [0.32, 1.01]`).
+3. **Why SWE dropped:** Roughly half is eval coverage and `MirrorCode` lab bias (dropping `MirrorCode` moves the combined index back to `0.80`), and half is a real coding lag at OpenAI (`-7.0`) and DeepMind (`-7.5`) while Anthropic (`+1.1`), DeepSeek (`+4.2`), and Qwen (`+1.1`) stay positive.
+4. **Proof the detector works:** Tested on Epoch's official Cyber ECI during Anthropic's Q2 Mythos holdback, the per-lab metric fires cleanly (`-2.70` local DI, `+9.88` pt withheld gap).
+
+Because November releases still have sparse external coding evals, the next 30 to 60 days of weekly Epoch refreshes will tell us whether this dip heals or sticks. There is also a 5-page illustrated PDF summary on the site if you prefer reading it offline. Would love to hear how people think outsiders can verify the gap if labs keep holding back checkpoints.
+
+---
+
+### D. `r/MachineLearning` *(Technical, zero-hype `[P]` post)*
+**Title:** [P] The Dulling Index: Outside-in IRT refitting on Epoch ECI to detect selective domain withholding (plus a 2026 Cyber ECI positive control & MirrorCode ablation)
+
+**Body:**  
+With growing concern over internal-vs.-public model gaps (e.g., METR's Nov 2026 audit, Dwarkesh Patel's 90-day deployment proposal, and Tim Hua's critique that safeguarded public APIs can diverge from internal weights), I put together a reproducible, weekly-updating outside-in audit on Epoch AI's public ECI and Cyber ECI archives (CC BY 4.0):
+
+- Live workbench: https://callmeloui.github.io/dulling-index/
+- 5-page brief (PDF): https://callmeloui.github.io/dulling-index/paper.pdf
+- Zero-dependency Python 3.12 pipeline & CSVs: https://github.com/callmeloui/dulling-index
+
+**Method:**
+- Follows Epoch's domain-ECI protocol: fixes benchmark difficulties (`edi`) and slopes from the general ECI fit, filters saturated observations outside `[0.05, 0.95]`, requires `>= 2` non-saturated benchmarks per basket, and computes `DI(t) = Delta ECI_Treatment / Delta ECI_Control`.
+- Jointly bootstraps Epoch's `eci_bootstraps.json` draws with benchmark resampling (`B=300`, 90% CIs).
+- **Positive control:** On Epoch's official Cyber ECI during Anthropic's Q2 2026 *Mythos Preview* holdback, public `Opus 4.6 -> 4.7` yields a within-lab `DI = -2.70` (`-3.05` Cyber vs. `+1.13` General; `+9.88` pt withheld gap). Notably, the industry-wide Cyber DI misses this holdback (`1.67` in 2026 H1) because OpenAI shipped `GPT-5.5` freely, showing why per-lab tracking is necessary.
+
+**Current 2026 H2 findings & ablations:**
+- Combined AI R&D + SWE DI is `0.60 [0.32, 1.01]` (`T - C = -4.45`), splitting cleanly into **Pure AI R&D (`0.90 [0.74, 1.47]`, `+0.91`)** vs. **Pure SWE (`0.43 [0.35, 1.22]`, `-5.37`)**.
+- **Important ablation:** Leave-one-out shows `MirrorCode` explains roughly half the drop (Anthropic scores `+9` to `+11` pts above General ECI on `MirrorCode` all year while OpenAI/DeepMind trail by `-5` to `-12` pts; dropping `MirrorCode` raises 2026 H2 combined DI from `0.60` to `0.80`), compounded by `Claude Fable 5.2` currently having only `n=1` SWE benchmark in Epoch's snapshot. Even without `MirrorCode`, a residual `-2.5` to `-4.6` pt lag remains on `FrontierCode` and `Gemini 4 Neon`.
+
+Would appreciate critique on the fixed-EDI refit, potential scaffolding/compute confounders, or better non-saturated SWE/R&D controls to add as the pipeline auto-refreshes weekly.
 
 ---
 
