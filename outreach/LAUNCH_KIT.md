@@ -14,19 +14,19 @@
 
 > **Posting Tip:** Works either as a **link post** (it now pulls the custom 1200x630 chart preview card automatically; run https://www.linkedin.com/post-inspector/ once if LinkedIn cached the old card) or as a **Document Post** uploading `site/paper.pdf` with the tracker URL in the first comment.
 
-**Post Body (~180 words):**
+**Post Body (~190 words):**
 
-Everyone in AI is guessing whether frontier labs are holding back or throttling public models while running stronger checkpoints internally.
+Everyone in AI is debating whether frontier labs are holding back or throttling public models (especially after June's Claude Fable 5 silent-rerouting controversy and last week's new sabotage threads).
 
-**TL;DR:** I built **The Dulling Index**, a live public/private AI gap tracker on Epoch AI's data (auto-refreshes weekly). Right now, pure ML research shows no throttling yet (`0.90`), while software engineering dropped sharply (`0.43`), concentrated at OpenAI and DeepMind rather than Anthropic or open-weight models.
+**TL;DR:** Trackers like LiveNerf and MarginLab test whether a model degrades *after* launch (Day 1 vs. Day 60). I built **The Dulling Index** on Epoch AI's data to test the missing half: whether public models ship weaker on **Day 0** relative to general capability. Right now, pure ML research shows no throttling yet (`0.90`), while software engineering dropped sharply (`0.43`).
 
 What the 2024 to 2026 numbers show today:
 - **Holdbacks went industry-wide in 2026:** 3 flagship models withheld or canceled (`Claude Mythos`, `GPT-6.1 Astra`, `MiniMax M4`) plus 3 more behind 13-day cyber previews.
-- **Combined Dulling Index** held near `1.00` for two years, then dipped to `0.60` in 2026 H2 (`90% CI [0.32, 1.01]`).
-- **Per-lab plot twist:** `DeepSeek (+4.2)`, `Qwen (+1.1)`, and `Anthropic (+1.1)` sit above parity. The steep drop is at `OpenAI (-7.0)` and `Google DeepMind (-7.5)`.
+- **Why SWE dropped to 0.43:** Roughly half measurement effect (`MirrorCode` lab bias + `Claude Fable 5.2` waiting on its 2nd SWE eval; dropping `MirrorCode` lifts the combined index from `0.60` to `0.80`) and half genuine coding lag (`FrontierCode` and `Gemini 4 Neon` still trail general reasoning).
+- **Per-lab plot twist:** `DeepSeek (+4.2)`, `Qwen (+1.1)`, and `Anthropic (+1.1)` sit above parity; the drop is at `OpenAI (-7.0)` and `DeepMind (-7.5)`.
 - **Sanity check:** Tested on Epoch's Cyber ECI, the metric cleanly caught Anthropic's Q2 Mythos holdback (`-2.70` local DI, `+9.88` pt hidden gap).
 
-Mid-November releases still have sparse external SWE evals, so the next 30 to 60 days of weekly refreshes will tell us if this dip is eval lag or a real, lasting gap.
+It auto-refreshes every Monday from Epoch AI so the next 30 to 60 days will settle whether the SWE dip is eval lag or a lasting gap.
 
 Live interactive tracker, 5-page PDF brief, and open Python code in the first comment.
 

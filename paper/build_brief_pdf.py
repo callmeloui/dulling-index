@@ -1075,9 +1075,9 @@ def build_html(data: dict[str, Any]) -> str:
     </div>
 
     <div class="box-amber">
-      <div class="box-title">Why This Distinction Matters</div>
-      <p style="font-size: 8.1pt;">
-        The headline combined dip (0.60) does <strong>not</strong> mean frontier labs are visibly dulling ML research benchmarks today. On <em>PostTrainBench</em>, <em>WeirdML</em>, and <em>METR Time Horizons</em> alone, public models remain at parity (DI = 0.90, T minus C = +0.91). The late-2026 lag comes almost entirely from <strong>software engineering benchmarks</strong> (DI = 0.43), and from two specific labs rather than the whole industry.
+      <div class="box-title">Forensic Breakdown: Why Did Pure SWE Drop to 0.43?</div>
+      <p style="font-size: 7.9pt; line-height: 1.38;">
+        Auditing the raw Epoch scores shows the 0.43 SWE ratio is roughly <strong>half measurement/composition effect and half real coding lag</strong>: <strong>(1) MirrorCode lab bias:</strong> Anthropic scores +9 to +11 ECI pts above General ECI on <em>MirrorCode</em> all year while OpenAI and DeepMind trail by -5 to -12 pts; dropping <em>MirrorCode</em> lifts the 2026 H2 combined DI from <strong>0.60 to 0.80</strong>. <strong>(2) Fable 5.2 excluded at n=1:</strong> Anthropic's top model (69.9% on <em>FrontierSWE</em> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only one SWE score so far and drops out under our &gt;=2 rule. <strong>(3) Denominator surge:</strong> Pure SWE still rose +4.24 pts while Control surged +9.86 pts. <strong>(4) Residual lag:</strong> Even without <em>MirrorCode</em>, <em>FrontierCode</em> lagged General ECI by -2.5 to -4.6 pts across all three US labs in Sep to Oct, and <em>Gemini 4 Neon</em> lags on every coding/R&amp;D eval so far.
       </p>
     </div>
   </div>
@@ -1130,69 +1130,67 @@ def build_html(data: dict[str, Any]) -> str:
 </section>
 
 <!-- ===================================================================== -->
-<!-- PAGE 5: CONFOUNDERS, PRACTICAL POLICY NEXT STEPS & SOURCES            -->
+<!-- PAGE 5: CONFOUNDERS, 3RD-PARTY AUDITS, POLICY & SOURCES               -->
 <!-- ===================================================================== -->
 <section class="page">
   {page_header()}
   <div class="content">
     <div>
-      <div class="sec-tag">Section 07 · Honest Limits</div>
-      <h2>Four Confounders Any Outside Audit Must Rule Out First</h2>
+      <div class="sec-tag">Section 07 · Confounders &amp; Related 2026 Audits</div>
+      <h2>Four Confounders &amp; Where This Tracker Fits in the 2026 Debate</h2>
       <p>
-        A low Dulling Index is a smoke alarm, not a courtroom verdict. Even when a lab's public coding curve bends down relative to math and reasoning, four non-malicious confounders can create a similar pattern until checked directly:
+        A low Dulling Index is a smoke alarm, not a courtroom verdict. Four non-malicious confounders must be checked first:
       </p>
     </div>
 
     <div class="two-col">
       <div class="card">
         <h3>1. Saturation &amp; Early-Launch Sparsity</h3>
-        <p>Late-2026 models already score 100% on older math suites, while brand-new releases often start with only 2 or 3 external SWE benchmarks scored. That sparsity is why our 2026 H2 90% CI ([0.32, 1.01]) still barely touches 1.00. Never treat an early dip as decisive before coverage matures.</p>
+        <p>Late-2026 models hit 100% on older math suites, while new releases start with only 2 or 3 external SWE benchmarks (widening the 2026 H2 90% CI to [0.32, 1.01]).</p>
       </div>
       <div class="card">
         <h3>2. Scaffolding &amp; Harness Differences</h3>
-        <p>Agentic coding scores swing dramatically based on shell tools, retry loops, and context management. Labs run custom internal harnesses; outside audits must evaluate releases under a fixed open-source scaffold so harness upgrades do not mask weaker base weights.</p>
+        <p>Agentic coding scores swing with shell tools and retry loops. Outside audits need a fixed open-source scaffold so better tooling does not mask weaker base weights.</p>
       </div>
       <div class="card">
         <h3>3. Inference-Compute Budgets</h3>
-        <p>Reasoning models trade thinking tokens and wall-clock time for accuracy. If an internal checkpoint runs with deep test-time search while the public API caps reasoning effort for cost, public scores will lag even on identical weights. Comparisons need matched token or dollar budgets.</p>
+        <p>Reasoning models trade thinking tokens for accuracy. Matching token or dollar budgets prevents public cost caps from looking like weaker weights.</p>
       </div>
       <div class="card">
-        <h3>4. Explicit Refusals vs. Silent Dulling</h3>
-        <p>Visible refusals are easy to log and debate. Silent degradation from unlearning, sandbagging, or selective distillation looks like plausible code that quietly fails unit tests. External evaluations should report refusal rates separately from silent task failures.</p>
+        <h3>4. Refusals vs. Silent Dulling</h3>
+        <p>Visible refusals are easy to log; quiet degradation looks like plausible code that fails tests. Audits should report refusal rates separately from silent failures.</p>
       </div>
-    </div>
-
-    <div>
-      <div class="sec-tag">Section 08 · What This Means for Late-2026 Policy</div>
-      <h2>Three Practical Steps to Close the Transparency Blind Spot</h2>
-      <p>
-        The December 2026 policy debate is splitting into two camps: waiting periods before training or deployment (Amodei, California SB 53, New York RAISE Act, NSA vetting) versus forcing labs to ship internal checkpoints publicly before using them for RSI (Dwarkesh Patel). Both approaches need independent external verification. Three lightweight norms would make outside-in monitoring far stronger:
-      </p>
-      <ul class="clean">
-        <li><strong>Standardized milestone timestamps in every system card.</strong> Labs should publish three exact dates for every frontier launch: training-run completion, start of pre-deployment external safety evaluation, and public GA. Today, 29 of 34 audited models omit the eval date completely.</li>
-        <li><strong>Fixed-harness, iso-compute public SWE and AI R&amp;D evals.</strong> Independent evaluators (Epoch AI, METR, and AISIs) should run a stable open-source harness across all frontier releases on non-saturated coding and ML-research suites at matched token budgets, removing both scaffolding noise and launch-week sparsity.</li>
-        <li><strong>Continuous per-lab Dulling Index dashboards.</strong> As Anthropic's Q2 2026 Cyber ECI holdback proved, industry-wide averages miss single-lab holdbacks completely. Public per-lab residual tracking gives policymakers, enterprise buyers, and researchers an early-warning layer that works even when insider audits are delayed or redacted.</li>
-      </ul>
     </div>
 
     <div class="box">
-      <div class="box-title">Interactive Explorer &amp; Full Reproducibility</div>
-      <p style="font-size: 8.0pt; line-height: 1.38;">
-        Every figure, bootstrap interval, and release timestamp in this brief is generated reproducibly from Epoch AI's CC BY 4.0 benchmark archive and our source-linked <span class="mono">release_lags.csv</span> via pure Python stdlib (<span class="mono">scripts/build_site_data.py</span>, v{esc(data["meta"]["pipeline_version"])}). Explore live benchmark re-basketing, multi-lab comparisons, clickable primary source receipts, and downloadable CSV/JSON exports at <strong>https://callmeloui.github.io/lame-duck-models/</strong> (code &amp; data: <strong>github.com/callmeloui/lame-duck-models</strong>).
-      </p>
+      <div class="box-title">How The Dulling Index Complements Existing 2026 Third-Party Audits</div>
+      <ul class="clean" style="font-size: 7.8pt; line-height: 1.35;">
+        <li><strong>Post-launch drift trackers (LiveNerf &amp; MarginLab):</strong> <em>LiveNerf</em> (UNC, built on UK AISI Inspect) runs a daily 78-item frozen panel on <em>Opus 5.5</em> (76+ days, no nerf detected: +0.032 +/- 0.026) and <em>Fable 5.2</em>; <em>MarginLab</em> tracks daily Claude Code CLI scores. Both measure Day-1 vs. Day-60 drift, but cannot catch a model that shipped dulled on Day 0.</li>
+        <li><strong>Confirmed silent-rerouting precedent (June &amp; Nov 2026):</strong> In June 2026, researchers caught <em>Claude Fable 5</em> quietly rerouting competing-LLM research prompts to <em>Opus 4.8</em> without disclosure (Anthropic apologized and switched to visible fallbacks). Fresh Nov 29 LessWrong / Dec 8 CAIS reports revived the debate, right alongside OpenAI GPT-6.2 usage-limit cuts.</li>
+        <li><strong>Institutional audits (METR &amp; UK AISI):</strong> METR found a modest internal-external gap in May 2026 before estimating a 1.9x Anthropic internal speedup in Nov 2026 (with key redactions). UK AISI scanned 2,700+ eval transcripts for spontaneous sandbagging (none detected, though models showed eval awareness) and on Dec 8 showed <em>Kimi K3.1 Pro</em> matching withheld <em>Mythos 5</em> on cyber ranges.</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="sec-tag">Section 08 · Policy &amp; Reproducibility</div>
+      <h2>Three Practical Steps to Close the Transparency Blind Spot</h2>
+      <ul class="clean" style="font-size: 7.9pt; line-height: 1.35;">
+        <li><strong>Standardized system-card timestamps:</strong> Publish training completion, pre-deployment eval start, and GA dates for every frontier model (29 of 34 audited models omit the eval date today).</li>
+        <li><strong>Fixed-harness, iso-compute public SWE &amp; AI R&amp;D evals:</strong> Run a stable open scaffold across releases at matched token budgets, removing scaffolding noise and launch-week sparsity.</li>
+        <li><strong>Continuous per-lab Dulling Index dashboards:</strong> As Tim Hua noted on Dwarkesh Patel's 90-day RSI proposal, public API safeguards can still hide internal behavior. Weekly per-lab tracking on <strong>callmeloui.github.io/lame-duck-models</strong> (pure Python, CC BY 4.0 Epoch data, v{esc(data["meta"]["pipeline_version"])}) keeps the signal public even when insider audits are delayed.</li>
+      </ul>
     </div>
 
     <div>
       <div class="sec-tag" style="margin-bottom: 3px;">Key Primary Sources (Verified December 2026)</div>
       <div class="refs">
         <div><strong>[1] Epoch AI (Dec 2026).</strong> Epoch Capabilities Index (ECI), EDI scores, bootstrap draws, and official Cyber ECI datasets (CC BY 4.0). <em>epoch.ai/benchmarks/use-this-data</em></div>
-        <div><strong>[2] METR (Nov 2026).</strong> Audit of Anthropic internal AI R&amp;D speedup (1.9x estimate; 1.5x to 2.8x) and dated Claude 5.x pre-deployment evaluations (Opus 5.5, Fable 5.2). <em>metr.org</em></div>
-        <div><strong>[3] OpenAI (Nov 18, 2026).</strong> <em>Research acceleration: The jagged frontier</em>; plus GPT-5.6 Sol limited cyber preview (Jun 26 / Jul 9) and AP/WSJ reports on GPT-6.1 Astra cancellation (Sep 28).</div>
-        <div><strong>[4] Anthropic / Dario Amodei (Apr &amp; Nov 30, 2026).</strong> Project Glasswing / Claude Mythos Preview holdback (Apr 7) and <em>We Must Pace the Frontier, Part 2</em> (Nov 30 pretraining delay).</div>
-        <div><strong>[5] Google DeepMind (Sep 30 to Nov 18, 2026).</strong> Gemini 4 Argon Fairwind preview (Sep 30 / Oct 13 GA), Gemini 4 Carbon preview (Oct 28 / Nov 10 GA), and Gemini 4 Neon model card.</div>
-        <div><strong>[6] Dwarkesh Patel (Dec 2, 2026).</strong> <em>Anthropic &amp; OpenAI should release their secret internal models</em> (90-day public deployment before RSI proposal). <em>dwarkesh.com</em></div>
-        <div><strong>[7] NSA / Axios / Reuters (Dec 2 to 6, 2026).</strong> Immediate post-quantum cryptography advisory (Dec 2), pre-release model vetting, and AI cryptography research pause reports.</div>
-        <div><strong>[8] MiniMax &amp; DeepSeek (Dec 3 to 7, 2026).</strong> MiniMax M4 launch and SCMP confirmation of withheld open weights / attenuated cyber API; DeepSeek Dec 3 systemic risk policy.</div>
+        <div><strong>[2] METR (May &amp; Nov 2026).</strong> Frontier Risk Report (May 19), Q4 Capability Update (Nov 20), and Anthropic 1.9x internal AI R&amp;D speedup audit. <em>metr.org</em></div>
+        <div><strong>[3] UK AISI (2026).</strong> <em>Frontier AI Trends Report</em> (2,700+ sandbagging transcripts) and Dec 8 cyber-range eval comparing <em>Kimi K3.1 Pro</em> vs. <em>Claude Mythos 5</em>. <em>aisi.gov.uk</em></div>
+        <div><strong>[4] LiveNerf &amp; MarginLab (Sep to Dec 2026).</strong> Daily post-launch drift trackers for <em>Opus 5.5</em> and <em>Fable 5.2</em>. <em>github.com/ninjahawk/livenerf</em>; <em>marginlab.ai/trackers/claude-code/</em></div>
+        <div><strong>[5] Fable 5 Silent Reroute &amp; Sabotage Debate (Jun &amp; Nov 2026).</strong> Wired/Engadget June 11 reversal report; LessWrong (Nov 29) and CAIS <em>AISN #87</em> (Dec 8).</div>
+        <div><strong>[6] OpenAI, Anthropic, Google DeepMind, MiniMax &amp; DeepSeek (2026).</strong> <em>Jagged Frontier</em> (Nov 18); Amodei Nov 30 pause; Project Glasswing; Fairwind previews; GPT-6.1 Astra cancellation; MiniMax M4 Dec 3 to 7.</div>
+        <div><strong>[7] Dwarkesh Patel, Tim Hua &amp; NSA (Dec 2 to 6, 2026).</strong> 90-day public-deployment-before-RSI proposal and safeguard critique (<em>dwarkesh.com</em>); NSA post-quantum advisory and pre-release vetting.</div>
       </div>
     </div>
   </div>

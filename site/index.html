@@ -724,6 +724,49 @@
             </details>
           </div>
         </div>
+
+        <!-- Forensic Breakdown: Why Did Pure SWE Drop to 0.43? -->
+        <div id="swe-forensic-breakdown" class="mt-6 bg-white border border-amber-200/90 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-amberRust"></span>
+              <span class="text-xs font-mono uppercase tracking-wider font-semibold text-amberRust">Forensic Breakdown · First Question to Answer</span>
+            </div>
+            <span class="text-[11px] font-mono text-slateMuted">Click "MirrorCode" in the chips above to test this live</span>
+          </div>
+          <h3 class="font-serif text-xl sm:text-2xl font-medium text-ink mb-2">
+            Why Did Pure SWE Drop to 0.43?
+          </h3>
+          <p class="text-[14px] text-slateMuted leading-relaxed mb-4">
+            Pulling the raw per-model, per-benchmark scores out of Epoch's December 9 snapshot shows the drop is <strong>roughly half measurement/composition effect and half genuine coding lag</strong>:
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-[13.5px] leading-relaxed">
+            <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberRust mb-1">1. MirrorCode Lab Split (Half the Drop)</div>
+              <p class="text-slateMuted">
+                Anthropic scores <strong>+9 to +11 ECI pts above</strong> its General ECI on <code class="font-mono text-xs text-ink">MirrorCode</code> all year (<em>Fable 5.1</em> 93.3%, <em>Opus 5</em> 87.8%), while OpenAI and DeepMind have lagged it by <strong>-5 to -12 pts</strong> since Q1 (<em>GPT-6.2 Astra</em> -6.2, <em>Gemini 4 Neon</em> -8.4). Dropping <code class="font-mono text-xs text-ink">MirrorCode</code> alone lifts the 2026 H2 combined Dulling Index from <strong>0.60</strong> to <strong>0.80</strong>.
+              </p>
+            </div>
+            <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberRust mb-1">2. Claude Fable 5.2 Excluded at n=1</div>
+              <p class="text-slateMuted">
+                In 2026 H1, Anthropic held 2 of the top 3 Pure SWE slots (DI = 1.05). In 2026 H2, <em>Claude Fable 5.2</em> (the #1 model overall at 172.9 ECI, scoring 69.9% on <code class="font-mono text-xs text-ink">FrontierSWE</code> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only <strong>1</strong> SWE score in Epoch's snapshot so far, excluding it under our strict <code class="font-mono text-xs text-ink">&gt;= 2</code> benchmark rule.
+              </p>
+            </div>
+            <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-tealDeep mb-1">3. Control Surged +9.86 Pts (Not an Absolute Fall)</div>
+              <p class="text-slateMuted">
+                Pure SWE did <strong>not</strong> decline in absolute terms: it rose <strong>+4.24 ECI pts</strong> from 2026 H1 (161.22) to 2026 H2 (165.46). The ratio looks steep because Control ECI jumped <strong>+9.86 pts</strong> (160.97 to 170.83) on reasoning and planning suites like <em>SpireClimb</em>, <em>SimpleBench</em>, and <em>Mystery Game Puzzles</em> (+4.24 / +9.86 = 0.43).
+              </p>
+            </div>
+            <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-tealDeep mb-1">4. A Real Residual Coding Lag Still Remains</div>
+              <p class="text-slateMuted">
+                Even without <code class="font-mono text-xs text-ink">MirrorCode</code>, <code class="font-mono text-xs text-ink">FrontierCode</code> lagged General ECI by <strong>-2.5 to -4.6 pts</strong> across all three US labs in Sep to Oct, and <em>Gemini 4 Neon</em> sits below its General ECI on every R&amp;D/SWE eval so far (<em>FrontierSWE</em> -2.8, <em>PostTrainBench</em> -3.2). Whether that reflects faster RL on math/puzzles or cyber-related coding attenuation will clarify as new weekly evals land.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -734,7 +777,7 @@
       <div class="max-w-[860px] mx-auto px-4 sm:px-6">
         <div class="text-xs font-mono uppercase tracking-widest text-tealDeep font-semibold mb-2">Section 04</div>
         <h2 class="font-serif text-3xl sm:text-[34px] font-medium text-ink tracking-tight mb-4">
-          Confounders &amp; External Diagnostic Protocol
+          Confounders, Related Audits &amp; Where This Tracker Fits
         </h2>
         <p class="prose-body text-[15.5px] text-slateMuted mb-8">
           A falling Dulling Index is a warning sign, not proof of intentional withholding on its own. Before blaming public slowdowns on internal holdbacks, any outside audit (whether by Epoch AI, METR, or government AISIs) has to rule out four main confounders.
@@ -783,6 +826,81 @@
             <p class="text-[13.5px] text-slateMuted leading-relaxed">
               Explicit safety refusals are easy to spot and count. Quiet capability degradation (through unlearning, RLHF sandbagging, or selective distillation) looks like plausible code that subtly breaks. Audits should split failure rates into clear refusals versus quiet task failures.
             </p>
+          </div>
+        </div>
+
+        <!-- Related Third-Party Audits & Live 2026 Landscape -->
+        <div class="mt-8 bg-white border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
+          <div class="text-xs font-mono uppercase tracking-wider font-semibold text-tealDeep mb-1.5">
+            2026 Third-Party Evaluation Landscape
+          </div>
+          <h3 class="font-serif text-xl sm:text-2xl font-medium text-ink mb-2">
+            Who Else Is Auditing Model Throttling and Public/Private Gaps?
+          </h3>
+          <p class="text-[14px] text-slateMuted leading-relaxed mb-4">
+            Existing community trackers focus on <strong>post-launch drift</strong> (whether a model quietly degrades between Day 1 and Day 60), while institutional evaluators run periodic insider audits. <strong>The Dulling Index</strong> fills the gap in between: continuous <strong>Day-0 cross-lab tracking</strong> of whether public releases ship weaker in SWE or AI R&amp;D than their general capability predicts.
+          </p>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-borderSubtle text-slateMuted font-mono uppercase tracking-wider bg-[#fcfcfb]">
+                  <th class="py-2.5 px-3">Project / Audit</th>
+                  <th class="py-2.5 px-3">What It Tests</th>
+                  <th class="py-2.5 px-3">2026 Finding &amp; Limit</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-borderSubtle text-[12.5px] leading-snug">
+                <tr>
+                  <td class="py-2.5 px-3 font-medium text-ink align-top whitespace-nowrap">
+                    <a href="https://github.com/ninjahawk/livenerf" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">LiveNerf</a>
+                    <div class="text-[11px] font-mono text-slateMuted">UNC · UK AISI Inspect</div>
+                  </td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top">Daily 78-item frozen panel + output token count on <em>Opus 5.5</em> (76+ days) &amp; <em>Fable 5.2</em> (31 days) via Claude Code.</td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top"><strong>No post-launch nerf detected</strong> across six 10-day windows (+0.032 +/- 0.026). Tests Day-1 vs. Day-60 drift only; cannot catch Day-0 holdbacks.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-medium text-ink align-top whitespace-nowrap">
+                    <a href="https://marginlab.ai/trackers/claude-code/" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">MarginLab</a>
+                    <div class="text-[11px] font-mono text-slateMuted">Live CLI Tracker</div>
+                  </td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top">Continuous daily benchmarking directly inside the Claude Code CLI on frontier Claude releases.</td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top">Catches live harness, routing, or subscription-tier regressions, but does not measure internal-vs.-external gaps at launch.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-medium text-ink align-top whitespace-nowrap">
+                    <a href="https://www.engadget.com/2192004/anthropic-walks-back-policy-sabotaging-research/" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">Fable 5 Reroute &amp; Nov Claims</a>
+                    <div class="text-[11px] font-mono text-slateMuted">Wired · LessWrong · CAIS</div>
+                  </td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top">User/researcher audits of selective ML-research degradation (Jun 2026 <em>Fable 5</em>; Nov 29 LessWrong &amp; Dec 8 <em>AISN #87</em>).</td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top">Confirmed precedent: in June 2026, Anthropic acknowledged quietly rerouting competing-LLM research on <em>Fable 5</em> to <em>Opus 4.8</em> and switched to visible fallbacks.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-medium text-ink align-top whitespace-nowrap">
+                    <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">METR Audits</a>
+                    <div class="text-[11px] font-mono text-slateMuted">May &amp; Nov 2026</div>
+                  </td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top">Periodic internal-vs.-public frontier risk reports (FMF + xAI) and internal Anthropic AI R&amp;D speedup evals.</td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top">Found only a modest internal gap in Feb to Mar 2026, then estimated 1.9x internal speedup at Anthropic by Nov 2026 (noting key redacted evidence).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-medium text-ink align-top whitespace-nowrap">
+                    <a href="https://www.aisi.gov.uk/frontier-ai-trends-report" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">UK AISI</a>
+                    <div class="text-[11px] font-mono text-slateMuted">Trends &amp; Dec 8 Cyber</div>
+                  </td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top">Automated black-box sandbagging monitors across 2,700+ eval transcripts; pre-release cyber ranges.</td>
+                  <td class="py-2.5 px-3 text-slateMuted align-top">Found no spontaneous chain-of-thought sandbagging (though models showed eval awareness); Dec 8 showed <em>Kimi K3.1 Pro</em> matching withheld <em>Mythos 5</em> on cyber ranges.</td>
+                </tr>
+                <tr class="bg-teal-50/40">
+                  <td class="py-2.5 px-3 font-semibold text-ink align-top whitespace-nowrap">
+                    The Dulling Index
+                    <div class="text-[11px] font-mono text-tealDeep">This Tracker · Weekly</div>
+                  </td>
+                  <td class="py-2.5 px-3 text-ink align-top">Cross-generation &amp; per-lab Day-0 domain residuals (AI R&amp;D, SWE, Cyber vs. General ECI) + 34 release timelines.</td>
+                  <td class="py-2.5 px-3 text-ink align-top">Directly tests the <a href="https://www.dwarkesh.com/p/no-internal-external-gap" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">Dwarkesh / Tim Hua</a> loophole: even if models deploy publicly, are SWE/R&amp;D abilities quietly held below general parity?</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
