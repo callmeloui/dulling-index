@@ -342,20 +342,44 @@
 
       <!-- Technical Research Summary Box -->
       <div class="bg-white border border-borderSubtle rounded-xl p-5 sm:p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-        <div class="text-xs font-mono uppercase tracking-widest text-slateMuted font-semibold mb-2.5">
-          Research Summary
+        <div class="text-xs font-mono uppercase tracking-widest text-tealDeep font-semibold mb-1.5">
+          Research Summary · Why This Matters Right Now
         </div>
+        <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink mb-4">
+          How This Tracker Connects to Dwarkesh Patel's RSI Proposal and the Nerfing Debate
+        </h2>
+
+        <!-- Two-Column Debate Context -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-5">
+          <div class="bg-[#fcfcfb] border border-borderSubtle rounded-lg p-4">
+            <div class="text-[11px] font-mono uppercase tracking-wider font-semibold text-tealDeep mb-1.5">1. The RSI Debate (Dwarkesh &amp; Tim Hua)</div>
+            <p class="text-[13.5px] text-slateMuted leading-relaxed">
+              On December 2, <a href="https://www.dwarkesh.com/p/no-internal-external-gap" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">Dwarkesh Patel</a> proposed a simple rule: labs should not use a secret internal model to build its successor until the public has had that model for 90 days. As researcher Tim Hua noted right away, though, there is a clear loophole: even if a lab ships on schedule, extra API guardrails, routing, or selective capability limits on coding and AI research still leave the public testing a weaker system than the one running inside the lab.
+            </p>
+          </div>
+          <div class="bg-[#fcfcfb] border border-borderSubtle rounded-lg p-4">
+            <div class="text-[11px] font-mono uppercase tracking-wider font-semibold text-amberRust mb-1.5">2. The Nerfing Debate (Day 0 vs. Day 60)</div>
+            <p class="text-[13.5px] text-slateMuted leading-relaxed">
+              Community monitors like <a href="https://github.com/ninjahawk/livenerf" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">LiveNerf</a> and <a href="https://marginlab.ai/trackers/claude-code/" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">MarginLab</a> test whether a model degrades <em>after</em> launch (Day 1 vs. Day 60) and have found no post-launch nerf on <em>Opus 5.5</em> so far. What post-launch monitors cannot catch is a model that ships already dulled on <strong>Day 0</strong> (or quietly reroutes ML-research prompts, as happened with <em>Claude Fable 5</em> in June). This tracker fills that Day-0 gap across labs (<a href="#eval-landscape" class="text-tealDeep underline underline-offset-2">full audit comparison ↓</a>).
+            </p>
+          </div>
+        </div>
+
         <div class="prose-body space-y-3.5 text-[15px]">
           <p>
-            By late 2026, the gap between what frontier labs run internally and what they ship to the public is no longer hypothetical. METR's November 2026 audit of Anthropic estimated an internal AI R&amp;D speedup of about <span class="font-mono font-semibold text-ink">1.9×</span> (plausible range <span class="font-mono text-ink">1.5×–2.8×</span>), well above public system-card figures because unreleased internal models were left out. On December 10, Anthropic disclosed an active internal pre-release checkpoint (<em>Model 7</em>) that crossed its 2× Automated AI R&amp;D threshold (~2.17×) and has not been publicly released yet.
+            The stakes are no longer theoretical. METR's November 2026 audit of Anthropic estimated an internal AI R&amp;D speedup of about <span class="font-mono font-semibold text-ink">1.9×</span> (plausible range <span class="font-mono text-ink">1.5×–2.8×</span>), well above public system-card numbers because unreleased internal checkpoints were left out. On December 10, Anthropic disclosed an active internal pre-release model (<em>Model 7</em>) that crossed its 2× Automated AI R&amp;D threshold (~2.17× slope) and has not been publicly released yet.
           </p>
           <p>
-            Because insider audits stay voluntary, rare, and heavily redacted, outside researchers need a way to track this gap using public records. Once labs use internal models to speed up AI research (recursive self-improvement, or RSI), even a normal release delay stops being a harmless buffer and turns into a growing capability overhang. This project builds an <strong>open, reproducible audit</strong> directly on Epoch AI's public ECI and Cyber ECI data, combining <strong>Release-Lag Forensics</strong> (<span class="font-mono text-ink">L(t)</span>) with a bootstrapped <strong>Dulling Index</strong> that compares public AI R&amp;D and coding gains against general capabilities.
+            Because insider audits remain voluntary, rare, and heavily redacted, outsiders need an independent check built purely on public records. Once internal models speed up AI research, even a normal release delay stops being a harmless buffer and turns into a growing capability overhang. This page builds an <strong>open, weekly audit</strong> on Epoch AI's public ECI and Cyber ECI archives, pairing <strong>Release-Lag Forensics</strong> (<span class="font-mono text-ink">L(t)</span>) with a bootstrapped <strong>Dulling Index</strong> that compares public AI R&amp;D and coding progress against general math and reasoning gains.
           </p>
           <p class="pt-1 text-[14px] text-ink bg-[#fafaf9] border border-borderSubtle rounded-lg p-3.5">
             <strong class="font-mono text-xs uppercase tracking-wider text-tealDeep mr-1.5">Key Findings:</strong>
             <span id="abstract-findings">Loading empirical pipeline summary...</span>
           </p>
+          <div class="pt-1 text-xs font-mono text-slateMuted flex flex-wrap items-center justify-between gap-2">
+            <span>Want the incentive argument behind why near-RSI labs may throttle competition?</span>
+            <a href="https://leonardengmann.substack.com/p/if-labs-think-rsi-is-close-they-have" target="_blank" rel="noopener" class="text-tealDeep font-semibold hover:underline underline-offset-2">Read the companion Substack essay ↗</a>
+          </div>
         </div>
       </div>
     </section>
@@ -960,7 +984,7 @@
         </div>
 
         <!-- Related Third-Party Audits & Live 2026 Landscape -->
-        <div class="mt-8 bg-white border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
+        <div id="eval-landscape" class="scroll-mt-20 mt-8 bg-white border border-borderSubtle rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
           <div class="text-xs font-mono uppercase tracking-wider font-semibold text-tealDeep mb-1.5">
             2026 Third-Party Evaluation Landscape
           </div>
