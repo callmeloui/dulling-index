@@ -391,14 +391,14 @@
       <div class="max-w-[860px] mx-auto px-4 sm:px-6 mb-7">
         <div class="text-xs font-mono uppercase tracking-widest text-tealDeep font-semibold mb-2">Section 01</div>
         <h2 class="font-serif text-3xl sm:text-[34px] font-medium text-ink tracking-tight mb-4">
-          Why a Fixed Release Lag Breaks Under RSI
+          Why a Fixed Release Lag Breaks Under RSI (Linear vs. Compounding)
         </h2>
         <div class="prose-body space-y-4 text-[15.5px]">
           <p>
-            When AI progress comes mainly from human researchers working at a steady pace <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀</span> (in ECI points per year), holding a finished model internally for a release lag <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">L</span> creates a small, predictable buffer of <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀ · L</span>. Across Epoch AI's 16 frontier-setting reasoning-era models (Sep 2024 to Nov 2026), the General ECI frontier has climbed at <strong id="prose-r0" class="font-mono text-ink">16.2 pts/yr</strong>.
+            When AI progress comes mainly from human engineers working at a steady pace <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀</span> (in ECI points per year), holding a finished model internally for a release lag <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">L</span> creates a small, predictable buffer of <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀ · L</span>. Across Epoch AI's 16 record-setting reasoning-era models (Sep 2024 to Nov 2026), the public General ECI frontier climbed at <strong id="prose-r0" class="font-mono text-ink">16.2 pts/yr</strong>. Under METR's November 2026 audit (<span class="font-mono text-sm bg-teal-50 text-tealDeep font-semibold px-1.5 py-0.5 rounded">1.9×</span> internal speedup), that same lag already stretches to <span class="font-mono text-sm bg-teal-50 text-tealDeep font-semibold px-1.5 py-0.5 rounded">Gap ≈ r₀ · s · L</span>.
           </p>
           <p>
-            Once internal models speed up AI research by a factor <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">s &gt; 1</span>, that same calendar lag stretches into a wider capability gap: <span class="font-mono text-sm bg-teal-50 text-tealDeep font-semibold px-1.5 py-0.5 rounded">Gap ≈ r₀ · s · L</span>. If labs also ship public models whose R&amp;D and coding abilities advance more slowly than their internal frontier, measured by a <strong>Dulling Index</strong> <span class="font-mono text-sm bg-amber-50 text-amberRust font-semibold px-1.5 py-0.5 rounded">DI &lt; 1.00</span> (matching the exact scale in Section 3, where <span class="font-mono text-sm">1.00</span> is parity and <span id="prose-headline-di" class="font-mono text-sm">0.58</span> is our live 2026 H2 headline), public progress can look like it is slowing down right as the internal frontier pulls away.
+            What happens if recursive self-improvement (RSI) is already compounding? Anthropic's December 10 <em>Model 7</em> Risk Report measured a <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">2.17×</span> internal capability slope since late 2025, and its companion economics paper models an internal frontier that bends <strong>exponentially upward</strong> if speedup grows year over year. When compounding internal speed collides with <strong>growing release lags</strong> (longer safety evaluations, cooling-off periods, or vetting delays) and <strong>public dulling</strong> (<span class="font-mono text-sm bg-amber-50 text-amberRust font-semibold px-1.5 py-0.5 rounded">DI &lt; 1.00</span>, where <span class="font-mono text-sm">1.00</span> is parity and <span id="prose-headline-di" class="font-mono text-sm">0.58</span> is our live 2026 H2 headline), public progress can look steady or sluggish right as private capabilities take off.
           </p>
         </div>
       </div>
@@ -409,8 +409,8 @@
           <!-- Figure Header -->
           <div class="px-5 sm:px-6 py-4 border-b border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#fafaf9]">
             <div>
-              <h3 class="font-serif text-lg font-medium text-ink">Figure 1. Internal vs. Public Frontier Overhang Simulator</h3>
-              <p class="text-xs text-slateMuted mt-0.5">24-month projection starting from the late-2026 frontier (<span id="fig1-base-eci" class="font-mono">ECI 172.4</span>). Default anchored to live Section 3 Dulling Index.</p>
+              <h3 class="font-serif text-lg font-medium text-ink">Figure 1. Observed Epoch Frontier &amp; 24-Month Overhang Simulator</h3>
+              <p class="text-xs text-slateMuted mt-0.5">Real 2024–2026 Epoch ECI frontier (<span id="fig1-base-eci" class="font-mono">ECI 172.4</span>) projected through Dec 2028. Toggle METR 1.9× linear vs. Model 7 compounding RSI.</p>
             </div>
             <!-- Preset Buttons -->
             <div class="flex flex-wrap gap-1.5" id="overhang-presets">
@@ -418,13 +418,13 @@
                 Pre-RSI Baseline
               </button>
               <button data-preset="late2026" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-tealDeep bg-teal-50/70 text-tealDeep transition-colors">
-                Late-2026 (Headline · DI=0.58)
+                METR 1.9× (Headline · DI=0.58)
               </button>
               <button data-preset="late2026_upper" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-tealDeep hover:text-tealDeep transition-colors">
-                Late-2026 (Pure Lag · L=5.7m)
+                METR 1.9× (Pure Lag · L=5.7m)
               </button>
-              <button data-preset="highrsi" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-amberRust hover:text-amberRust transition-colors">
-                High-RSI Stress Test
+              <button data-preset="model7_rsi" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-amberRust hover:text-amberRust transition-colors">
+                Model 7 RSI (Compounding)
               </button>
             </div>
           </div>
@@ -432,18 +432,18 @@
           <!-- Plain-English Chart Guide -->
           <div class="px-5 sm:px-6 py-2.5 border-b border-borderSubtle bg-white text-xs text-slateMuted leading-relaxed">
             <strong class="font-mono text-ink uppercase tracking-wider mr-1.5">Plain English:</strong>
-            The <strong class="text-tealDeep">green line</strong> is how smart a lab's private AI gets if it speeds up its own research. The <strong class="text-steelBlue">dashed line</strong> is what the public gets. The <strong class="text-amberRust">shaded orange band</strong> is how far behind the public falls over 2 years. Drag the sliders to test your own assumptions.
+            Left of the divider shows <strong>real historical AI scores</strong> (2024 to Dec 2026). Right of it projects two years forward: the <strong class="text-tealDeep">green curve</strong> is private lab AI (straight at steady METR 1.9×, or bending up exponentially under <em>Model 7 RSI</em>), the <strong class="text-steelBlue">dashed line</strong> is what reaches the public, and the <strong class="text-amberRust">orange band</strong> is the hidden gap.
           </div>
 
           <!-- Empirical Preset Rationale Strip -->
           <div id="preset-rationale" class="px-5 sm:px-6 py-2.5 border-b border-borderSubtle bg-teal-50/35 text-xs text-slateMuted font-mono leading-relaxed">
-            Default anchor: reasoning-era frontier pace (16.2 pts/yr), METR Nov 2026 speedup (1.9×), 2.0-month internal lead, and live 2026 H2 Dulling Index (0.58).
+            METR Nov 2026 anchor: reasoning-era pace (16.2 pts/yr), steady 1.9× internal speedup, 2.0-month internal lead, and live 2026 H2 Dulling Index (0.58).
           </div>
 
           <!-- KPI Strip -->
           <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-borderSubtle border-b border-borderSubtle bg-white">
             <div class="p-4 sm:px-5">
-              <div class="text-xs font-mono uppercase tracking-wider text-slateMuted">ECI Overhang (t=24m)</div>
+              <div class="text-xs font-mono uppercase tracking-wider text-slateMuted">ECI Overhang (Dec 2028)</div>
               <div id="kpi-overhang" class="text-2xl font-mono font-semibold text-amberRust tabular-nums mt-1">--</div>
               <div class="text-xs text-slateMuted mt-0.5">Internal minus Public ECI</div>
             </div>
@@ -458,59 +458,90 @@
               <div class="text-xs text-slateMuted mt-0.5">~5 ECI pts ≈ 2× METR horizon</div>
             </div>
             <div class="p-4 sm:px-5">
-              <div class="text-xs font-mono uppercase tracking-wider text-slateMuted">Public / Internal Slope</div>
+              <div class="text-xs font-mono uppercase tracking-wider text-slateMuted">End Pace (Pub / Int)</div>
               <div id="kpi-slopes" class="text-xl sm:text-2xl font-mono font-semibold text-steelBlue tabular-nums mt-1">--</div>
-              <div class="text-xs text-slateMuted mt-0.5">ECI pts/yr</div>
+              <div id="kpi-slopes-sub" class="text-xs text-slateMuted mt-0.5">ECI pts/yr at Mo 24</div>
             </div>
           </div>
 
           <!-- Controls + SVG Chart Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-12">
             <!-- Left Controls Panel -->
-            <div class="lg:col-span-4 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-borderSubtle bg-[#fcfcfb] space-y-5">
+            <div class="lg:col-span-4 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-borderSubtle bg-[#fcfcfb] space-y-4">
               <div>
-                <div class="flex justify-between items-baseline mb-1.5">
-                  <label for="slider-r0" class="text-xs font-medium text-ink">Baseline Progress Rate (<span class="font-mono">r₀</span>)</label>
+                <div class="flex justify-between items-baseline mb-1">
+                  <label for="slider-r0" class="text-xs font-medium text-ink">Baseline Pace (<span class="font-mono">r₀</span>)</label>
                   <span id="val-r0" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">16.2 pts/yr</span>
                 </div>
                 <input id="slider-r0" type="range" min="6" max="26" step="0.2" value="16.2" />
-                <div class="flex justify-between text-xs font-mono text-slateMuted mt-1">
+                <div class="flex justify-between text-[11px] font-mono text-slateMuted mt-0.5">
                   <span>6 pts/yr</span>
                   <span>26 pts/yr</span>
                 </div>
               </div>
 
-              <div>
-                <div class="flex justify-between items-baseline mb-1.5">
-                  <label for="slider-s" class="text-xs font-medium text-ink">Internal RSI Multiplier (<span class="font-mono">s</span>)</label>
-                  <span id="val-s" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">1.9×</span>
+              <div class="pt-2 border-t border-borderSubtle/70 space-y-3">
+                <div>
+                  <div class="flex justify-between items-baseline mb-1">
+                    <label for="slider-s" class="text-xs font-medium text-ink">Starting RSI Speedup (<span class="font-mono">s₀</span>)</label>
+                    <span id="val-s" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">1.9×</span>
+                  </div>
+                  <input id="slider-s" type="range" min="1.0" max="4.0" step="0.1" value="1.9" />
+                  <div class="flex justify-between text-[11px] font-mono text-slateMuted mt-0.5">
+                    <span>1.0× (No RSI)</span>
+                    <span>1.9× METR</span>
+                    <span>4.0×</span>
+                  </div>
                 </div>
-                <input id="slider-s" type="range" min="1.0" max="4.0" step="0.1" value="1.9" />
-                <div class="flex justify-between text-xs font-mono text-slateMuted mt-1">
-                  <span>1.0× (No RSI)</span>
-                  <span>4.0×</span>
+
+                <div>
+                  <div class="flex justify-between items-baseline mb-1">
+                    <label for="slider-g" class="text-xs font-medium text-ink">RSI Compounding (<span class="font-mono">g</span>)</label>
+                    <span id="val-g" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">0%/yr (Linear)</span>
+                  </div>
+                  <input id="slider-g" type="range" min="0" max="60" step="5" value="0" />
+                  <div class="flex justify-between text-[11px] font-mono text-slateMuted mt-0.5">
+                    <span>0% (Linear)</span>
+                    <span>+35% Model 7</span>
+                    <span>+60%/yr</span>
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <div class="flex justify-between items-baseline mb-1.5">
-                  <label for="slider-L" class="text-xs font-medium text-ink">Calendar Release Lag (<span class="font-mono">L</span>)</label>
-                  <span id="val-L" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">2.0 mo</span>
+              <div class="pt-2 border-t border-borderSubtle/70 space-y-3">
+                <div>
+                  <div class="flex justify-between items-baseline mb-1">
+                    <label for="slider-L" class="text-xs font-medium text-ink">Starting Release Lag (<span class="font-mono">L₀</span>)</label>
+                    <span id="val-L" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">2.0 mo</span>
+                  </div>
+                  <input id="slider-L" type="range" min="0.5" max="12.0" step="0.1" value="2.0" />
+                  <div class="flex justify-between text-[11px] font-mono text-slateMuted mt-0.5">
+                    <span>0.5 mo</span>
+                    <span>12.0 mo</span>
+                  </div>
                 </div>
-                <input id="slider-L" type="range" min="0.5" max="12.0" step="0.1" value="2.0" />
-                <div class="flex justify-between text-xs font-mono text-slateMuted mt-1">
-                  <span>0.5 mo</span>
-                  <span>12.0 mo</span>
+
+                <div>
+                  <div class="flex justify-between items-baseline mb-1">
+                    <label for="slider-lag-growth" class="text-xs font-medium text-ink">Annual Lag Growth (<span class="font-mono">ΔL</span>)</label>
+                    <span id="val-lag-growth" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">+0.0 mo/yr</span>
+                  </div>
+                  <input id="slider-lag-growth" type="range" min="0.0" max="3.0" step="0.1" value="0.0" />
+                  <div class="flex justify-between text-[11px] font-mono text-slateMuted mt-0.5">
+                    <span>Fixed Lag</span>
+                    <span>+1.5 mo/yr</span>
+                    <span>+3.0 mo/yr</span>
+                  </div>
                 </div>
               </div>
 
               <div class="pt-2 border-t border-borderSubtle">
-                <div class="flex justify-between items-baseline mb-1.5">
+                <div class="flex justify-between items-baseline mb-1">
                   <label for="slider-di" class="text-xs font-medium text-ink">Public Dulling Index (<span class="font-mono">DI</span>)</label>
                   <span id="val-di" class="text-xs font-mono font-semibold text-amberRust tabular-nums">0.58</span>
                 </div>
                 <input id="slider-di" type="range" min="0.40" max="1.00" step="0.01" value="0.58" />
-                <div class="flex justify-between text-xs font-mono text-slateMuted mt-1">
+                <div class="flex justify-between text-[11px] font-mono text-slateMuted mt-0.5">
                   <span>0.40 (Heavy)</span>
                   <span id="slider-di-anchor-lbl" class="text-amberRust">0.58 (26 H2)</span>
                   <span>1.00 (Parity)</span>
@@ -524,6 +555,10 @@
             <!-- Right SVG Chart -->
             <div class="lg:col-span-8 p-4 sm:p-6 flex flex-col justify-between min-w-0">
               <div class="flex flex-wrap items-center gap-4 text-xs mb-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-3 h-0.5 bg-slate-500 inline-block"></span>
+                  <span class="font-medium text-slateMuted">Observed Epoch Frontier</span>
+                </div>
                 <div class="flex items-center gap-1.5">
                   <span class="w-3 h-0.5 bg-tealDeep inline-block"></span>
                   <span class="font-medium text-ink">Internal Frontier (ECI)</span>
@@ -543,7 +578,7 @@
               </div>
 
               <p class="text-[11px] text-slateMuted leading-relaxed mt-3 pt-2.5 border-t border-borderSubtle">
-                <strong class="font-mono text-ink uppercase">Model Note:</strong> Keeping <span class="font-mono">s</span> constant is a simple linear approximation. Real progress could bend down under compute limits or curve up if speedup compounds. The <span class="font-mono">L = 2.0 mo</span> anchor reflects METR's early-2026 internal frontier lead and dated <span class="font-mono">eval→GA</span> lags (14d to 47d), while the Pure Lag preset uses the 2026 closed median <span class="font-mono">cutoff→GA</span> as an upper bound (which also includes training pipeline time).
+                <strong class="font-mono text-ink uppercase">Model Note:</strong> Internal progress follows <span class="font-mono">dI/dt = r₀ · s₀ · (1 + g)<sup>t</sup></span>, starting ahead of today's public frontier by the existing lag <span class="font-mono">L₀</span> (so internal models like <em>Model 7</em> sit ahead at t=0, while public GA connects seamlessly to Epoch's latest score). Public releases reflect lagged internal gains scaled by <span class="font-mono">DI</span>, with lag <span class="font-mono">L(t) = L₀ + ΔL·t</span>. Compute bottlenecks could flatten exponential curves; steeper RSI feedback could bend them higher.
               </p>
             </div>
           </div>
@@ -1087,7 +1122,7 @@
       'use strict';
 
       let DATA = null;
-      let stateOverhang = { r0: 16.4, s: 1.9, L: 2.0, di: 0.60 };
+      let stateOverhang = { r0: 16.2, s: 1.9, g: 0, L: 2.0, lagGrowth: 0.0, di: 0.58 };
       let activeLabFilter = 'All';
       let selectedLagModelId = null;
       let dullingMode = 'rd'; // 'rd' | 'per_lab' | 'cyber'
@@ -1188,32 +1223,39 @@
       }
 
       // =========================================================
-      // MODULE 1: OVERHANG SIMULATOR (LOCKED TO EMPIRICAL DATA)
+      // MODULE 1: OVERHANG SIMULATOR (HISTORICAL + COMPOUNDING RSI)
       // =========================================================
       const sliderR0 = document.getElementById('slider-r0');
       const sliderS = document.getElementById('slider-s');
+      const sliderG = document.getElementById('slider-g');
       const sliderL = document.getElementById('slider-L');
+      const sliderLagGrowth = document.getElementById('slider-lag-growth');
       const sliderDI = document.getElementById('slider-di');
 
       function applyPreset(presetKey) {
         const p = DATA.overhang_presets[presetKey];
         if (!p) return;
         const diVal = p.dulling_index !== undefined ? p.dulling_index : 1.0;
-        stateOverhang = { r0: p.r0, s: p.s, L: p.L, di: diVal };
+        const gVal = p.g !== undefined ? p.g : 0;
+        const lgVal = p.lag_growth !== undefined ? p.lag_growth : 0.0;
+        stateOverhang = { r0: p.r0, s: p.s, g: gVal, L: p.L, lagGrowth: lgVal, di: diVal };
         sliderR0.value = p.r0;
         sliderS.value = p.s;
+        sliderG.value = gVal;
         sliderL.value = p.L;
+        sliderLagGrowth.value = lgVal;
         sliderDI.value = diVal;
 
         document.getElementById('preset-rationale').textContent = `${p.label}: ${p.rationale}`;
+        const isAmberPreset = presetKey === 'model7_rsi';
         document.querySelectorAll('.preset-btn').forEach((b) => {
           const active = b.dataset.preset === presetKey;
-          b.classList.toggle('border-tealDeep', active && presetKey !== 'highrsi');
-          b.classList.toggle('bg-teal-50/70', active && presetKey !== 'highrsi');
-          b.classList.toggle('text-tealDeep', active && presetKey !== 'highrsi');
-          b.classList.toggle('border-amberRust', active && presetKey === 'highrsi');
-          b.classList.toggle('bg-amber-50/70', active && presetKey === 'highrsi');
-          b.classList.toggle('text-amberRust', active && presetKey === 'highrsi');
+          b.classList.toggle('border-tealDeep', active && !isAmberPreset);
+          b.classList.toggle('bg-teal-50/70', active && !isAmberPreset);
+          b.classList.toggle('text-tealDeep', active && !isAmberPreset);
+          b.classList.toggle('border-amberRust', active && isAmberPreset);
+          b.classList.toggle('bg-amber-50/70', active && isAmberPreset);
+          b.classList.toggle('text-amberRust', active && isAmberPreset);
           b.classList.toggle('border-borderSubtle', !active);
           b.classList.toggle('bg-white', !active);
           b.classList.toggle('text-slateMuted', !active);
@@ -1221,29 +1263,74 @@
         updateOverhangUI();
       }
 
+      function evalInternalCurve(tauYr, baseECI, r0, s0, gFrac, L0yr) {
+        const i0 = baseECI + r0 * s0 * L0yr;
+        if (tauYr <= 0 || gFrac <= 1e-6) {
+          return i0 + r0 * s0 * tauYr;
+        }
+        return i0 + r0 * s0 * (Math.pow(1 + gFrac, tauYr) - 1) / Math.log(1 + gFrac);
+      }
+
+      function formatHorizonRatio(h) {
+        if (h >= 1e6) return '>1M×';
+        if (h >= 1e4) return `${(h / 1000).toFixed(0)}k×`;
+        if (h >= 1000) return `${(h / 1000).toFixed(1)}k×`;
+        if (h >= 100) return `${h.toFixed(0)}×`;
+        return `${h.toFixed(1)}×`;
+      }
+
+      function monthOffsetLabel(m) {
+        const d = new Date(Date.UTC(2026, 11 + m, 15));
+        const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()];
+        return `${mon} ${d.getUTCFullYear()}`;
+      }
+
       function updateOverhangUI() {
         document.getElementById('val-r0').textContent = `${stateOverhang.r0.toFixed(1)} pts/yr`;
         document.getElementById('val-s').textContent = `${stateOverhang.s.toFixed(1)}×`;
+        const valGEl = document.getElementById('val-g');
+        valGEl.textContent = stateOverhang.g > 0 ? `+${stateOverhang.g.toFixed(0)}%/yr (Exp)` : '0%/yr (Linear)';
+        valGEl.classList.toggle('text-amberRust', stateOverhang.g >= 25);
+        valGEl.classList.toggle('text-tealDeep', stateOverhang.g < 25);
         document.getElementById('val-L').textContent = `${stateOverhang.L.toFixed(1)} mo`;
+        const valLgEl = document.getElementById('val-lag-growth');
+        valLgEl.textContent = `+${stateOverhang.lagGrowth.toFixed(1)} mo/yr`;
+        valLgEl.classList.toggle('text-amberRust', stateOverhang.lagGrowth >= 1.0);
+        valLgEl.classList.toggle('text-tealDeep', stateOverhang.lagGrowth < 1.0);
         const valDiEl = document.getElementById('val-di');
         valDiEl.textContent = stateOverhang.di.toFixed(2);
         valDiEl.classList.toggle('text-amberRust', stateOverhang.di < 0.8);
         valDiEl.classList.toggle('text-tealDeep', stateOverhang.di >= 0.8);
 
-        const baseECI = DATA?.frontier_r0?.latest_frontier_eci || 172.9;
+        const baseECI = DATA?.frontier_r0?.latest_frontier_eci || 172.35;
         const months = 24;
-        const internalSlope = stateOverhang.r0 * stateOverhang.s;
-        const publicSlope = internalSlope * stateOverhang.di;
-        const lagYears = stateOverhang.L / 12;
+        const gFrac = stateOverhang.g / 100;
+        const L0yr = stateOverhang.L / 12;
+        const lagRateYr = stateOverhang.lagGrowth / 12;
 
         const series = [];
         for (let m = 0; m <= months; m++) {
           const tYears = m / 12;
-          const internalECI = baseECI + internalSlope * tYears;
-          const effPubYears = Math.max(0, tYears - lagYears);
-          const publicECI = baseECI + publicSlope * effPubYears - (tYears < lagYears ? (lagYears - tYears) * stateOverhang.r0 * 0.4 : 0);
-          const clampedPublic = Math.min(internalECI, publicECI);
-          series.push({ m, internal: internalECI, public: clampedPublic, gap: internalECI - clampedPublic });
+          const lagMo = stateOverhang.L + stateOverhang.lagGrowth * tYears;
+          const tauYr = tYears - lagMo / 12;
+          const internalECI = evalInternalCurve(tYears, baseECI, stateOverhang.r0, stateOverhang.s, gFrac, L0yr);
+          const laggedECI = evalInternalCurve(tauYr, baseECI, stateOverhang.r0, stateOverhang.s, gFrac, L0yr);
+          const publicECI = Math.min(internalECI, baseECI + stateOverhang.di * (laggedECI - baseECI));
+          const sAtT = stateOverhang.s * Math.pow(1 + gFrac, tYears);
+          const vInt = stateOverhang.r0 * sAtT;
+          const sAtTau = tauYr > 0 ? stateOverhang.s * Math.pow(1 + gFrac, tauYr) : stateOverhang.s;
+          const vPub = stateOverhang.di * Math.max(0, 1 - lagRateYr) * stateOverhang.r0 * sAtTau;
+          series.push({
+            m,
+            tYears,
+            internal: internalECI,
+            public: publicECI,
+            gap: internalECI - publicECI,
+            sAtT,
+            lagMo,
+            vInt,
+            vPub,
+          });
         }
 
         const finalPt = series[series.length - 1];
@@ -1253,67 +1340,144 @@
 
         document.getElementById('kpi-overhang').textContent = `+${overhangPts.toFixed(1)} pts`;
         document.getElementById('kpi-timegap').textContent = `${effectiveTimeGapMonths.toFixed(1)} mo`;
-        document.getElementById('kpi-horizon').textContent = horizonRatio >= 1000 ? `${(horizonRatio / 1000).toFixed(1)}k×` : horizonRatio >= 100 ? `${horizonRatio.toFixed(0)}×` : `${horizonRatio.toFixed(1)}×`;
-        document.getElementById('kpi-slopes').textContent = `${publicSlope.toFixed(1)} / ${internalSlope.toFixed(1)}`;
+        document.getElementById('kpi-horizon').textContent = formatHorizonRatio(horizonRatio);
+        document.getElementById('kpi-slopes').textContent = `${finalPt.vPub.toFixed(1)} / ${finalPt.vInt.toFixed(1)}`;
+        const subEl = document.getElementById('kpi-slopes-sub');
+        if (subEl) {
+          subEl.textContent = stateOverhang.g > 0
+            ? `ECI pts/yr · s(24m) = ${finalPt.sAtT.toFixed(1)}×, L = ${finalPt.lagMo.toFixed(1)}m`
+            : `ECI pts/yr · L(24m) = ${finalPt.lagMo.toFixed(1)}m`;
+        }
 
         renderOverhangChart(series, baseECI);
       }
 
       function renderOverhangChart(series, baseECI) {
         const container = document.getElementById('overhang-chart-container');
-        const width = 620;
-        const height = 315;
-        const margin = { top: 18, right: 24, bottom: 40, left: 52 };
+        const width = 650;
+        const height = 344;
+        const margin = { top: 26, right: 26, bottom: 42, left: 52 };
         const innerW = width - margin.left - margin.right;
         const innerH = height - margin.top - margin.bottom;
 
-        const minY = Math.floor((Math.min(...series.map((d) => d.public), baseECI - 5)) / 10) * 10;
-        const maxVal = Math.max(...series.map((d) => d.internal), baseECI + 40);
-        const maxY = Math.ceil(maxVal / 10) * 10 + 5;
+        const histPts = (DATA?.frontier_r0?.frontier_points || []).filter((p) => p.t_yr >= 2024.65);
+        const t0Yr = 2026.95; // Dec 2026 anchor
+        const minX = 2024.65; // Sep 2024 reasoning-era start
+        const maxX = t0Yr + 2.0; // Dec 2028
 
-        const xScale = (m) => margin.left + (m / 24) * innerW;
+        const histVals = histPts.map((p) => p.eci);
+        const rawMinY = Math.min(...histVals, ...series.map((d) => d.public), 130);
+        const minY = Math.floor((rawMinY - 4) / 10) * 10;
+        const rawMaxY = Math.max(...series.map((d) => d.internal), baseECI + 55);
+        const computedMaxY = Math.ceil((rawMaxY + 10) / 20) * 20;
+        const maxY = (stateOverhang.g > 0 && rawMaxY >= 260) ? Math.max(computedMaxY, 320) : computedMaxY;
+
+        const xYear = (yr) => margin.left + ((yr - minX) / (maxX - minX)) * innerW;
         const yScale = (v) => margin.top + innerH - ((v - minY) / (maxY - minY)) * innerH;
+        const xToday = xYear(t0Yr);
 
-        const internalPath = series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(d.m).toFixed(1)} ${yScale(d.internal).toFixed(1)}`).join(' ');
-        const publicPath = series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xScale(d.m).toFixed(1)} ${yScale(d.public).toFixed(1)}`).join(' ');
-        const areaTop = series.map((d) => `${xScale(d.m).toFixed(1)},${yScale(d.internal).toFixed(1)}`).join(' ');
-        const areaBottom = [...series].reverse().map((d) => `${xScale(d.m).toFixed(1)},${yScale(d.public).toFixed(1)}`).join(' ');
+        // Build historical path ending smoothly at (t0Yr, baseECI)
+        const histCoords = histPts.map((p) => ({ x: xYear(p.t_yr), y: yScale(p.eci), ...p }));
+        const histLinePts = histCoords.length
+          ? [...histCoords.map((p) => [p.x, p.y]), [xToday, yScale(baseECI)]]
+          : [];
+        const histPath = histLinePts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`).join(' ');
+
+        const internalPath = series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xYear(t0Yr + d.tYears).toFixed(1)} ${yScale(d.internal).toFixed(1)}`).join(' ');
+        const publicPath = series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xYear(t0Yr + d.tYears).toFixed(1)} ${yScale(d.public).toFixed(1)}`).join(' ');
+        const areaTop = series.map((d) => `${xYear(t0Yr + d.tYears).toFixed(1)},${yScale(d.internal).toFixed(1)}`).join(' ');
+        const areaBottom = [...series].reverse().map((d) => `${xYear(t0Yr + d.tYears).toFixed(1)},${yScale(d.public).toFixed(1)}`).join(' ');
 
         const yTicks = [];
         const span = maxY - minY;
-        const stepY = span > 120 ? 30 : span > 70 ? 20 : 15;
+        const stepY = span > 170 ? 40 : span > 110 ? 30 : 20;
         for (let y = minY; y <= maxY; y += stepY) yTicks.push(y);
-        const xTicks = [0, 6, 12, 18, 24];
+
+        const xTicks = [
+          { yr: 2025.0, label: 'Jan 25' },
+          { yr: 2026.0, label: 'Jan 26' },
+          { yr: t0Yr, label: 'Dec 26' },
+          { yr: t0Yr + 1.0, label: 'Dec 27' },
+          { yr: t0Yr + 2.0, label: 'Dec 28' },
+        ];
+
+        const show300Line = maxY >= 310 && 300 < maxY;
+        const lastPt = series[series.length - 1];
+        const firstPt = series[0];
 
         container.innerHTML = `
-          <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[340px] h-auto overflow-visible select-none">
+          <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[360px] h-auto overflow-visible select-none">
+            <!-- Observed Historical Region Tint -->
+            <rect x="${margin.left}" y="${margin.top}" width="${xToday - margin.left}" height="${innerH}" fill="#f8fafc" />
+            <text x="${(margin.left + xToday) / 2}" y="${margin.top - 9}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">OBSERVED EPOCH FRONTIER</text>
+            <text x="${(xToday + width - margin.right) / 2}" y="${margin.top - 9}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#0f766e">${stateOverhang.g > 0 ? '24-MO PROJECTION (COMPOUNDING RSI)' : '24-MO PROJECTION (LINEAR RSI)'}</text>
+
             ${yTicks.map((y) => `
               <line x1="${margin.left}" y1="${yScale(y)}" x2="${width - margin.right}" y2="${yScale(y)}" stroke="#e5e7eb" stroke-dasharray="2,3" />
-              <text x="${margin.left - 8}" y="${yScale(y) + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#6b7280">${y}</text>
+              <text x="${margin.left - 8}" y="${yScale(y) + 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#6b7280">${y}</text>
             `).join('')}
+
+            ${show300Line ? `
+              <line x1="${xToday}" y1="${yScale(300)}" x2="${width - margin.right}" y2="${yScale(300)}" stroke="#c2410c" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.65" />
+              <text x="${xToday + 6}" y="${yScale(300) - 5}" text-anchor="start" font-family="JetBrains Mono, monospace" font-size="9" fill="#c2410c" paint-order="stroke" stroke="#ffffff" stroke-width="3">Anthropic Dec 10 RSI Paper ~300 Zone</text>
+            ` : ''}
+
+            <!-- Today Divider -->
+            <line x1="${xToday}" y1="${margin.top}" x2="${xToday}" y2="${margin.top + innerH}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />
 
             <line x1="${margin.left}" y1="${margin.top + innerH}" x2="${width - margin.right}" y2="${margin.top + innerH}" stroke="#d1d5db" />
-            ${xTicks.map((m) => `
-              <line x1="${xScale(m)}" y1="${margin.top + innerH}" x2="${xScale(m)}" y2="${margin.top + innerH + 5}" stroke="#9ca3af" />
-              <text x="${xScale(m)}" y="${margin.top + innerH + 20}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#6b7280">Mo ${m}</text>
+            ${xTicks.map((t) => `
+              <line x1="${xYear(t.yr)}" y1="${margin.top + innerH}" x2="${xYear(t.yr)}" y2="${margin.top + innerH + 5}" stroke="#9ca3af" />
+              <text x="${xYear(t.yr)}" y="${margin.top + innerH + 20}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="${t.yr === t0Yr ? '600' : '400'}" fill="${t.yr === t0Yr ? '#111827' : '#6b7280'}">${t.label}</text>
             `).join('')}
 
-            <text x="14" y="${margin.top + innerH / 2}" text-anchor="middle" transform="rotate(-90 14 ${margin.top + innerH / 2})" font-family="JetBrains Mono, monospace" font-size="11" fill="#6b7280">ECI Score</text>
+            <text x="14" y="${margin.top + innerH / 2}" text-anchor="middle" transform="rotate(-90 14 ${margin.top + innerH / 2})" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#6b7280">ECI Score</text>
 
+            <!-- Observed Epoch Frontier Curve + Points -->
+            ${histPath ? `<path d="${histPath}" fill="none" stroke="#64748b" stroke-width="2" />` : ''}
+            ${histCoords.map((p, idx) => `
+              <circle class="hist-frontier-dot" data-idx="${idx}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#475569" stroke="#ffffff" stroke-width="1" style="cursor: pointer;" />
+            `).join('')}
+
+            <!-- Implied Today Internal Lead Segment -->
+            ${firstPt.gap > 0.5 ? `
+              <line x1="${xToday}" y1="${yScale(firstPt.public)}" x2="${xToday}" y2="${yScale(firstPt.internal)}" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="2,2" />
+            ` : ''}
+
+            <!-- Overhang Area & Projected Curves -->
             <polygon points="${areaTop} ${areaBottom}" fill="#c2410c" fill-opacity="0.12" />
             <path d="${publicPath}" fill="none" stroke="#334155" stroke-width="2.2" stroke-dasharray="5,4" />
             <path d="${internalPath}" fill="none" stroke="#0f766e" stroke-width="2.6" />
 
-            <circle cx="${xScale(24)}" cy="${yScale(series[24].internal)}" r="4" fill="#0f766e" />
-            <circle cx="${xScale(24)}" cy="${yScale(series[24].public)}" r="4" fill="#334155" />
+            <!-- End-of-horizon Callout Markers -->
+            <circle cx="${xToday}" cy="${yScale(firstPt.internal)}" r="3.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.2" />
+            <circle cx="${xYear(maxX)}" cy="${yScale(lastPt.internal)}" r="4.2" fill="#0f766e" stroke="#ffffff" stroke-width="1.2" />
+            <circle cx="${xYear(maxX)}" cy="${yScale(lastPt.public)}" r="4.2" fill="#334155" stroke="#ffffff" stroke-width="1.2" />
+            <text x="${xYear(maxX) - 6}" y="${yScale(lastPt.internal) - 8}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0f766e" paint-order="stroke" stroke="#ffffff" stroke-width="3">${lastPt.internal.toFixed(0)}</text>
+            <text x="${xYear(maxX) - 6}" y="${yScale(lastPt.public) + 15}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#334155" paint-order="stroke" stroke="#ffffff" stroke-width="3">${lastPt.public.toFixed(0)}</text>
 
             <line id="ov-hover-line" x1="0" y1="${margin.top}" x2="0" y2="${margin.top + innerH}" stroke="#9ca3af" stroke-width="1" stroke-dasharray="3,3" opacity="0" />
             <circle id="ov-hover-int" cx="0" cy="0" r="4.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5" opacity="0" />
             <circle id="ov-hover-pub" cx="0" cy="0" r="4.5" fill="#334155" stroke="#ffffff" stroke-width="1.5" opacity="0" />
 
-            <rect id="ov-hover-rect" x="${margin.left}" y="${margin.top}" width="${innerW}" height="${innerH}" fill="transparent" style="cursor: crosshair;" />
+            <rect id="ov-hover-rect" x="${xToday}" y="${margin.top}" width="${width - margin.right - xToday}" height="${innerH}" fill="transparent" style="cursor: crosshair;" />
           </svg>
         `;
+
+        // Historical dot hover tooltips
+        container.querySelectorAll('.hist-frontier-dot').forEach((dot) => {
+          const p = histCoords[parseInt(dot.dataset.idx, 10)];
+          dot.addEventListener('mousemove', (e) => {
+            showTooltip(
+              `<div class="font-semibold text-white mb-0.5">${esc(p.model)}</div>
+               <div class="text-[11px] font-mono text-gray-300">Observed Epoch Frontier · ${esc(p.date)}</div>
+               <div class="flex justify-between gap-4 mt-1"><span>General ECI:</span><strong class="font-mono text-teal-300">${p.eci.toFixed(2)}</strong></div>`,
+              e.clientX,
+              e.clientY
+            );
+          });
+          dot.addEventListener('mouseleave', hideTooltip);
+        });
 
         const hoverRect = document.getElementById('ov-hover-rect');
         const hoverLine = document.getElementById('ov-hover-line');
@@ -1325,7 +1489,7 @@
           const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
           const m = Math.round(relX * 24);
           const pt = series[m];
-          const cx = xScale(m);
+          const cx = xYear(t0Yr + pt.tYears);
           hoverLine.setAttribute('x1', cx);
           hoverLine.setAttribute('x2', cx);
           hoverLine.setAttribute('opacity', '1');
@@ -1338,10 +1502,12 @@
 
           const hX = Math.pow(2, pt.gap / 5);
           showTooltip(
-            `<div class="font-mono text-xs text-gray-300 mb-1">Month ${m}</div>
+            `<div class="font-mono text-xs text-gray-300 mb-1">${monthOffsetLabel(m)} (Mo ${m})</div>
              <div class="flex justify-between gap-4"><span>Internal ECI:</span><strong class="font-mono text-teal-300">${pt.internal.toFixed(1)}</strong></div>
-             <div class="flex justify-between gap-4"><span>Public ECI:</span><strong class="font-mono text-gray-200">${pt.public.toFixed(1)}</strong></div>
-             <div class="flex justify-between gap-4 border-t border-gray-700 mt-1.5 pt-1.5"><span>Overhang:</span><strong class="font-mono text-amber-300">+${pt.gap.toFixed(1)} pts (${hX >= 100 ? hX.toFixed(0) : hX.toFixed(1)}×)</strong></div>`,
+             <div class="flex justify-between gap-4 text-[11px] text-gray-400"><span>RSI Speedup s(t):</span><span class="font-mono">${pt.sAtT.toFixed(2)}× (${pt.vInt.toFixed(1)} pts/yr)</span></div>
+             <div class="flex justify-between gap-4 mt-1"><span>Public ECI:</span><strong class="font-mono text-gray-200">${pt.public.toFixed(1)}</strong></div>
+             <div class="flex justify-between gap-4 text-[11px] text-gray-400"><span>Active Lag L(t):</span><span class="font-mono">${pt.lagMo.toFixed(1)} mo</span></div>
+             <div class="flex justify-between gap-4 border-t border-gray-700 mt-1.5 pt-1.5"><span>Overhang:</span><strong class="font-mono text-amber-300">+${pt.gap.toFixed(1)} pts (${formatHorizonRatio(hX)})</strong></div>`,
             e.clientX,
             e.clientY
           );
@@ -2908,11 +3074,11 @@
         // Sync dynamic preset labels from data.json
         const headPresetBtn = document.querySelector('.preset-btn[data-preset="late2026"]');
         if (headPresetBtn && DATA.overhang_presets?.late2026) {
-          headPresetBtn.textContent = `Late-2026 (Headline · DI=${DATA.overhang_presets.late2026.dulling_index.toFixed(2)})`;
+          headPresetBtn.textContent = `METR 1.9× (Headline · DI=${DATA.overhang_presets.late2026.dulling_index.toFixed(2)})`;
         }
         const upperPresetBtn = document.querySelector('.preset-btn[data-preset="late2026_upper"]');
         if (upperPresetBtn && DATA.overhang_presets?.late2026_upper) {
-          upperPresetBtn.textContent = `Late-2026 (Pure Lag · L=${DATA.overhang_presets.late2026_upper.L.toFixed(1)}m)`;
+          upperPresetBtn.textContent = `METR 1.9× (Pure Lag · L=${DATA.overhang_presets.late2026_upper.L.toFixed(1)}m)`;
         }
 
         // Update filter button counts
@@ -2933,7 +3099,9 @@
         [
           [sliderR0, 'r0', parseFloat],
           [sliderS, 's', parseFloat],
+          [sliderG, 'g', parseFloat],
           [sliderL, 'L', parseFloat],
+          [sliderLagGrowth, 'lagGrowth', parseFloat],
           [sliderDI, 'di', parseFloat],
         ].forEach(([el, key, parser]) => {
           el.addEventListener('input', () => {

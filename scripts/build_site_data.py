@@ -449,6 +449,11 @@ def compute_frontier_slope_r0(gen_eci_map: dict[str, dict[str, Any]]) -> dict[st
         "window_start": "2024-09-01",
         "latest_frontier_model": frontier[-1][2] if frontier else None,
         "latest_frontier_eci": round(frontier[-1][1], 2) if frontier else None,
+        "latest_frontier_date": frontier[-1][3] if frontier else None,
+        "frontier_points": [
+            {"model": p[2], "date": p[3], "t_yr": round(p[0], 4), "eci": round(p[1], 2)}
+            for p in frontier
+        ],
     }
 
 
@@ -1107,46 +1112,54 @@ def main() -> int:
             "label": "Pre-RSI Baseline",
             "r0": 12.0,
             "s": 1.0,
+            "g": 0,
             "L": 1.5,
+            "lag_growth": 0.0,
             "dulling_index": 1.00,
             "rationale": (
-                "Pre-RSI baseline: 12.0 ECI pts/yr human-driven pace (s = 1.0x), 1.5-month release buffer, "
-                "and Dulling Index = 1.00 (public releases keep full parity with internal progress)."
+                "Pre-RSI baseline: 12.0 ECI pts/yr human-driven pace (s = 1.0x, 0%/yr compounding), "
+                "fixed 1.5-month release buffer, and Dulling Index = 1.00 (full public parity)."
             ),
         },
         "late2026": {
-            "label": "Late-2026 (Headline · L=2.0m)",
+            "label": f"METR 1.9x (Headline · DI={headline_di:.2f})",
             "r0": emp_r0,
             "s": 1.9,
+            "g": 0,
             "L": 2.0,
+            "lag_growth": 0.0,
             "dulling_index": headline_di,
             "rationale": (
-                f"Default anchor: reasoning-era frontier pace ({emp_r0} pts/yr), METR Nov 2026 speedup (1.9x), "
-                f"conservative 2.0-month internal lead (aligned with METR early-2026 findings and Claude Fable 5.2 "
-                f"eval->GA = 47d), and our live 2026 H2 combined Dulling Index ({headline_di:.2f} from Section 3)."
+                f"METR Nov 2026 anchor: reasoning-era pace ({emp_r0} pts/yr), steady 1.9x internal speedup (0%/yr compounding), "
+                f"2.0-month internal lead (aligned with METR early-2026 findings and Claude Fable 5.2 eval->GA = 47d), "
+                f"and our live 2026 H2 Dulling Index ({headline_di:.2f} from Section 3)."
             ),
         },
         "late2026_upper": {
-            "label": f"Late-2026 (Pure Lag · L={round(med_c2g_2026_mo, 1):.1f}m)",
+            "label": f"METR 1.9x (Pure Lag · L={round(med_c2g_2026_mo, 1):.1f}m)",
             "r0": emp_r0,
             "s": 1.9,
+            "g": 0,
             "L": round(med_c2g_2026_mo, 1),
+            "lag_growth": 0.0,
             "dulling_index": 1.00,
             "rationale": (
-                f"Pure lag upper bound at parity (Dulling Index = 1.00): uses 2026 closed-frontier median "
-                f"cutoff->GA ({med_c2g_2026_mo:.2f} mo). Note that cutoff->GA includes pre-training and post-training "
-                f"pipeline time, so it overstates pure finished-checkpoint holdback."
+                f"Pure calendar-lag upper bound at parity (Dulling Index = 1.00, 0%/yr compounding): uses 2026 closed-frontier median "
+                f"cutoff->GA ({med_c2g_2026_mo:.2f} mo). Cutoff->GA includes training pipeline time, so it overstates pure checkpoint holdback."
             ),
         },
-        "highrsi": {
-            "label": "High-RSI Stress Test",
+        "model7_rsi": {
+            "label": "Model 7 RSI (Compounding)",
             "r0": emp_r0,
-            "s": 3.0,
-            "L": 3.0,
+            "s": 2.2,
+            "g": 35,
+            "L": 2.5,
+            "lag_growth": 1.5,
             "dulling_index": headline_di,
             "rationale": (
-                f"Stress test: 3.0x internal R&D speedup, 3.0-month checkpoint lag, and sustained "
-                f"Dulling Index = {headline_di:.2f} on public R&D and coding capabilities."
+                f"Anthropic Dec 10 Model 7 / RSI paper scenario: starts at Anthropic's measured 2.2x post-Oct-2025 pace (2.17x), "
+                f"compounds exponentially (+35%/yr, reaching ~4.0x and ~278 ECI by late 2028), stretches release lag (+1.5 mo/yr "
+                f"from 2.5m to 5.5m under heavier vetting/pauses), and applies our live Dulling Index ({headline_di:.2f}). Slide DI to 1.00 to isolate pure compounding + growing lag."
             ),
         },
     }

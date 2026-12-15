@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
+import math
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -33,90 +34,153 @@ def parse_date_num(date_str: str) -> float:
     return dt.date.fromisoformat(date_str).toordinal()
 
 
+def eval_internal_curve(tau_yr: float, base_eci: float, r0: float, s0: float, g_frac: float, l0_yr: float) -> float:
+    i0 = base_eci + r0 * s0 * l0_yr
+    if tau_yr <= 0.0 or g_frac <= 1e-6:
+        return i0 + r0 * s0 * tau_yr
+    return i0 + r0 * s0 * (math.pow(1.0 + g_frac, tau_yr) - 1.0) / math.log(1.0 + g_frac)
+
+
+def sim_overhang_preset(p: dict[str, Any], base_eci: float, months: int = 24) -> list[dict[str, float]]:
+    r0 = float(p["r0"])
+    s0 = float(p["s"])
+    g_frac = float(p.get("g", 0.0)) / 100.0
+    l0 = float(p["L"])
+    lag_growth = float(p.get("lag_growth", 0.0))
+    di = float(p.get("dulling_index", 1.0))
+    l0_yr = l0 / 12.0
+    pts: list[dict[str, float]] = []
+    for m in range(months + 1):
+        t = m / 12.0
+        lag_mo = l0 + lag_growth * t
+        tau = t - lag_mo / 12.0
+        i_eci = eval_internal_curve(t, base_eci, r0, s0, g_frac, l0_yr)
+        lagged = eval_internal_curve(tau, base_eci, r0, s0, g_frac, l0_yr)
+        p_eci = min(i_eci, base_eci + di * (lagged - base_eci))
+        s_at_t = s0 * math.pow(1.0 + g_frac, t)
+        pts.append({
+            "m": float(m),
+            "t": t,
+            "internal": i_eci,
+            "public": p_eci,
+            "gap": i_eci - p_eci,
+            "s": s_at_t,
+            "lag_mo": lag_mo,
+        })
+    return pts
+
+
 # ---------------------------------------------------------------------------
 # Vector SVG Generators (Directly from site/data.json)
 # ---------------------------------------------------------------------------
 
 def svg_figure1_overhang(data: dict[str, Any]) -> str:
     base_eci = float(data["frontier_r0"]["latest_frontier_eci"])
+    hist_pts = [p for p in data["frontier_r0"].get("frontier_points", []) if float(p["t_yr"]) >= 2024.65]
     presets = data["overhang_presets"]
     p_head = presets["late2026"]
-    p_lag = presets["late2026_upper"]
+    p_m7 = presets["model7_rsi"]
     p_base = presets["baseline"]
 
-    def sim(r0: float, s: float, L: float, di: float):
-        pts = []
-        int_slope = r0 * s
-        pub_slope = int_slope * di
-        lag_yr = L / 12.0
-        for m in range(25):
-            t = m / 12.0
-            i_eci = base_eci + int_slope * t
-            eff = max(0.0, t - lag_yr)
-            p_eci = base_eci + pub_slope * eff - (
-                (lag_yr - t) * r0 * 0.4 if t < lag_yr else 0.0
-            )
-            p_eci = min(i_eci, p_eci)
-            pts.append((m, i_eci, p_eci, i_eci - p_eci))
-        return pts
+    s_head = sim_overhang_preset(p_head, base_eci)
+    s_m7 = sim_overhang_preset(p_m7, base_eci)
+    s_base = sim_overhang_preset(p_base, base_eci)
 
-    s_head = sim(p_head["r0"], p_head["s"], p_head["L"], p_head["dulling_index"])
-    s_lag = sim(p_lag["r0"], p_lag["s"], p_lag["L"], p_lag["dulling_index"])
-    s_base = sim(p_base["r0"], p_base["s"], p_base["L"], p_base["dulling_index"])
-
-    w, h = 680, 184
-    ml, mr, mt, mb = 42, 152, 12, 24
+    w, h = 680, 190
+    ml, mr, mt, mb = 38, 166, 16, 24
     iw, ih = w - ml - mr, h - mt - mb
 
-    min_y, max_y = 165.0, 240.0
-    xs = lambda m: ml + (m / 24.0) * iw
-    ys = lambda v: mt + ih - ((v - min_y) / (max_y - min_y)) * ih
+    t0_yr = 2026.95
+    min_x, max_x = 2024.65, t0_yr + 2.0
+    min_y = 125.0
+    raw_max_y = max(s_m7[-1]["internal"], s_head[-1]["internal"], 290.0)
+    max_y = max(315.0, math.ceil((raw_max_y + 12.0) / 20.0) * 20.0)
 
-    def path_of(series, idx):
+    xyr = lambda yr: ml + ((yr - min_x) / (max_x - min_x)) * iw
+    ys = lambda v: mt + ih - ((v - min_y) / (max_y - min_y)) * ih
+    x_today = xyr(t0_yr)
+    x_end = xyr(max_x)
+
+    def path_of(series, key):
         return " ".join(
-            f"{'M' if k == 0 else 'L'} {xs(pt[0]):.1f} {ys(pt[idx]):.1f}"
+            f"{'M' if k == 0 else 'L'} {xyr(t0_yr + pt['t']):.1f} {ys(pt[key]):.1f}"
             for k, pt in enumerate(series)
         )
 
-    area_top = " ".join(f"{xs(pt[0]):.1f},{ys(pt[1]):.1f}" for pt in s_head)
-    area_bot = " ".join(f"{xs(pt[0]):.1f},{ys(pt[2]):.1f}" for pt in reversed(s_head))
+    hist_coords = [(xyr(float(p["t_yr"])), ys(float(p["eci"]))) for p in hist_pts]
+    hist_line_pts = hist_coords + [(x_today, ys(base_eci))] if hist_coords else []
+    hist_path = " ".join(f"{'M' if k == 0 else 'L'} {x:.1f} {y:.1f}" for k, (x, y) in enumerate(hist_line_pts))
 
-    end_int = s_head[-1][1]
-    end_pub_lag = s_lag[-1][2]
-    end_pub_head = s_head[-1][2]
-    end_base_pub = s_base[-1][2]
-    gap_head = s_head[-1][3]
-    gap_lag = s_lag[-1][3]
+    area_top = " ".join(f"{xyr(t0_yr + pt['t']):.1f},{ys(pt['internal']):.1f}" for pt in s_m7)
+    area_bot = " ".join(f"{xyr(t0_yr + pt['t']):.1f},{ys(pt['public']):.1f}" for pt in reversed(s_m7))
+
+    end_m7_int = s_m7[-1]["internal"]
+    end_m7_pub = s_m7[-1]["public"]
+    end_head_int = s_head[-1]["internal"]
+    end_head_pub = s_head[-1]["public"]
+    end_base_pub = s_base[-1]["public"]
+
+    y_ticks = [140, 180, 220, 260, 300]
+    x_ticks = [(2025.0, "Jan 25"), (2026.0, "Jan 26"), (t0_yr, "Dec 26"), (t0_yr + 1.0, "Dec 27"), (t0_yr + 2.0, "Dec 28")]
+
+    # Clean non-overlapping right-side label Y positions with leader lines
+    lbl_y_m7_int = max(mt + 16.0, ys(end_m7_int))
+    lbl_y_hd_int = max(lbl_y_m7_int + 28.0, ys(end_head_int))
+    lbl_y_m7_pub = max(lbl_y_hd_int + 27.0, ys(end_m7_pub) + 4.0)
+    lbl_y_hd_pub = max(lbl_y_m7_pub + 27.0, ys(end_head_pub) + 22.0)
 
     parts = [
         f'<svg viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">',
+        f'<rect x="{ml}" y="{mt}" width="{x_today - ml:.1f}" height="{ih}" fill="#f8fafc"/>',
+        f'<text x="{(ml + x_today) / 2:.1f}" y="{mt - 4}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.2" fill="#64748b">OBSERVED EPOCH FRONTIER</text>',
+        f'<text x="{(x_today + x_end) / 2:.1f}" y="{mt - 4}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.2" fill="#0f766e">24-MONTH PROJECTION (LINEAR vs COMPOUNDING RSI)</text>',
         *[
-            f'<line x1="{ml}" y1="{ys(y):.1f}" x2="{w - mr}" y2="{ys(y):.1f}" stroke="#e5e7eb" stroke-dasharray="2,3" stroke-width="0.85"/>'
-            f'<text x="{ml - 6}" y="{ys(y) + 3:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="8.5" fill="#6b7280">{y}</text>'
-            for y in [170, 185, 200, 215, 230]
+            f'<line x1="{ml}" y1="{ys(y):.1f}" x2="{x_end:.1f}" y2="{ys(y):.1f}" stroke="#e5e7eb" stroke-dasharray="2,3" stroke-width="0.8"/>'
+            f'<text x="{ml - 5}" y="{ys(y) + 2.8:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="8.0" fill="#6b7280">{y}</text>'
+            for y in y_ticks
         ],
-        f'<line x1="{ml}" y1="{mt + ih}" x2="{w - mr}" y2="{mt + ih}" stroke="#cbd5e1" stroke-width="1"/>',
+        f'<line x1="{x_today:.1f}" y1="{ys(300):.1f}" x2="{x_end:.1f}" y2="{ys(300):.1f}" stroke="#c2410c" stroke-width="0.95" stroke-dasharray="3,2.5" stroke-opacity="0.65"/>',
+        f'<text x="{x_today + 5:.1f}" y="{ys(300) - 3.5:.1f}" font-family="Liberation Mono, monospace" font-size="7.2" fill="#c2410c">Anthropic Dec 10 RSI Paper ~300 Zone</text>',
+        f'<line x1="{x_today:.1f}" y1="{mt}" x2="{x_today:.1f}" y2="{mt + ih}" stroke="#94a3b8" stroke-width="1.05" stroke-dasharray="3,2.5"/>',
+        f'<line x1="{ml}" y1="{mt + ih}" x2="{x_end:.1f}" y2="{mt + ih}" stroke="#cbd5e1" stroke-width="1"/>',
         *[
-            f'<text x="{xs(m):.1f}" y="{mt + ih + 14}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="8.5" fill="#6b7280">Mo {m}</text>'
-            for m in [0, 6, 12, 18, 24]
+            f'<text x="{xyr(yr):.1f}" y="{mt + ih + 13}" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="8.0" font-weight="{"700" if yr == t0_yr else "400"}" fill="{"#111827" if yr == t0_yr else "#6b7280"}">{lbl}</text>'
+            for yr, lbl in x_ticks
         ],
-        f'<polygon points="{area_top} {area_bot}" fill="#c2410c" fill-opacity="0.11"/>',
-        f'<path d="{path_of(s_base, 2)}" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="2,3"/>',
-        f'<path d="{path_of(s_lag, 2)}" fill="none" stroke="#334155" stroke-width="1.75" stroke-dasharray="5,3"/>',
-        f'<path d="{path_of(s_head, 2)}" fill="none" stroke="#c2410c" stroke-width="2.1"/>',
-        f'<path d="{path_of(s_head, 1)}" fill="none" stroke="#0f766e" stroke-width="2.3"/>',
-        f'<circle cx="{xs(24):.1f}" cy="{ys(end_int):.1f}" r="3.2" fill="#0f766e"/>',
-        f'<circle cx="{xs(24):.1f}" cy="{ys(end_pub_lag):.1f}" r="3.0" fill="#334155"/>',
-        f'<circle cx="{xs(24):.1f}" cy="{ys(end_pub_head):.1f}" r="3.2" fill="#c2410c"/>',
-        f'<circle cx="{xs(24):.1f}" cy="{ys(end_base_pub):.1f}" r="2.5" fill="#9ca3af"/>',
-        f'<line x1="{xs(24) + 5:.1f}" y1="{ys(end_int):.1f}" x2="{xs(24) + 5:.1f}" y2="{ys(end_pub_head):.1f}" stroke="#c2410c" stroke-width="1.1" stroke-dasharray="2,2"/>',
-        f'<text x="{w - mr + 11}" y="{ys(end_int) + 3:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.8" font-weight="700" fill="#0f766e">Internal (1.9x RSI)</text>',
-        f'<text x="{w - mr + 11}" y="{ys(end_pub_lag) + 1:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.4" font-weight="600" fill="#334155">Pure Lag (L={p_lag["L"]:.1f}m, DI=1.00)</text>',
-        f'<text x="{w - mr + 11}" y="{ys(end_pub_lag) + 10.5:.1f}" font-family="Liberation Mono, monospace" font-size="7.8" fill="#4b5563">Overhang +{gap_lag:.1f} pts</text>',
-        f'<text x="{w - mr + 11}" y="{ys(end_pub_head) + 0.5:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.4" font-weight="700" fill="#c2410c">Headline (L={p_head["L"]:.1f}m, DI={p_head["dulling_index"]:.2f})</text>',
-        f'<text x="{w - mr + 11}" y="{ys(end_pub_head) + 10:.1f}" font-family="Liberation Mono, monospace" font-size="7.8" fill="#c2410c">Overhang +{gap_head:.1f} pts</text>',
-        f'<text x="{w - mr + 11}" y="{ys(end_base_pub) + 7:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.0" fill="#6b7280">Pre-RSI Baseline (1.0x)</text>',
-        f'<text x="11" y="{mt + ih / 2:.1f}" text-anchor="middle" transform="rotate(-90 11 {mt + ih / 2:.1f})" font-family="Liberation Mono, monospace" font-size="8.2" fill="#6b7280">ECI Score</text>',
+        # Observed historical frontier
+        f'<path d="{hist_path}" fill="none" stroke="#64748b" stroke-width="1.65"/>' if hist_path else "",
+        *[
+            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="2.2" fill="#475569" stroke="#ffffff" stroke-width="0.6"/>'
+            for cx, cy in hist_coords
+        ],
+        # Compounding RSI overhang band & curves
+        f'<polygon points="{area_top} {area_bot}" fill="#c2410c" fill-opacity="0.10"/>',
+        f'<path d="{path_of(s_base, "public")}" fill="none" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="2,2.5"/>',
+        f'<text x="{x_end - 4:.1f}" y="{ys(end_base_pub) + 11.5:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="7.1" fill="#6b7280">Pre-RSI 1.0x ({end_base_pub:.0f})</text>',
+        f'<path d="{path_of(s_head, "public")}" fill="none" stroke="#334155" stroke-width="1.65" stroke-dasharray="4,2.5"/>',
+        f'<path d="{path_of(s_m7, "public")}" fill="none" stroke="#c2410c" stroke-width="2.0"/>',
+        f'<path d="{path_of(s_head, "internal")}" fill="none" stroke="#0f766e" stroke-width="1.65" stroke-dasharray="4,2.5"/>',
+        f'<path d="{path_of(s_m7, "internal")}" fill="none" stroke="#0f766e" stroke-width="2.35"/>',
+        # End dots
+        f'<circle cx="{x_end:.1f}" cy="{ys(end_m7_int):.1f}" r="3.1" fill="#0f766e"/>',
+        f'<circle cx="{x_end:.1f}" cy="{ys(end_head_int):.1f}" r="2.7" fill="#0f766e"/>',
+        f'<circle cx="{x_end:.1f}" cy="{ys(end_m7_pub):.1f}" r="3.1" fill="#c2410c"/>',
+        f'<circle cx="{x_end:.1f}" cy="{ys(end_head_pub):.1f}" r="2.7" fill="#334155"/>',
+        # Subtle leader lines to cleanly spaced right-margin callouts
+        f'<line x1="{x_end + 3:.1f}" y1="{ys(end_m7_int):.1f}" x2="{x_end + 9:.1f}" y2="{lbl_y_m7_int:.1f}" stroke="#0f766e" stroke-width="0.8"/>',
+        f'<line x1="{x_end + 3:.1f}" y1="{ys(end_head_int):.1f}" x2="{x_end + 9:.1f}" y2="{lbl_y_hd_int:.1f}" stroke="#0f766e" stroke-width="0.8" stroke-dasharray="2,2"/>',
+        f'<line x1="{x_end + 3:.1f}" y1="{ys(end_m7_pub):.1f}" x2="{x_end + 9:.1f}" y2="{lbl_y_m7_pub:.1f}" stroke="#c2410c" stroke-width="0.8"/>',
+        f'<line x1="{x_end + 3:.1f}" y1="{ys(end_head_pub):.1f}" x2="{x_end + 9:.1f}" y2="{lbl_y_hd_pub:.1f}" stroke="#334155" stroke-width="0.8" stroke-dasharray="2,2"/>',
+        # Right-margin labels
+        f'<text x="{x_end + 12:.1f}" y="{lbl_y_m7_int - 1:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.2" font-weight="700" fill="#0f766e">Model 7 Internal ({p_m7["s"]:.1f}x to {s_m7[-1]["s"]:.1f}x)</text>',
+        f'<text x="{x_end + 12:.1f}" y="{lbl_y_m7_int + 8.5:.1f}" font-family="Liberation Mono, monospace" font-size="7.4" fill="#0f766e">ECI {end_m7_int:.0f} (+{int(p_m7["g"])}%/yr Exp)</text>',
+        f'<text x="{x_end + 12:.1f}" y="{lbl_y_hd_int - 1:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.0" font-weight="700" fill="#0f766e">METR 1.9x Internal (Linear)</text>',
+        f'<text x="{x_end + 12:.1f}" y="{lbl_y_hd_int + 8.5:.1f}" font-family="Liberation Mono, monospace" font-size="7.4" fill="#4b5563">ECI {end_head_int:.0f} (0%/yr)</text>',
+        f'<text x="{x_end + 12:.1f}" y="{lbl_y_m7_pub - 1:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.0" font-weight="700" fill="#c2410c">Model 7 Public (L {p_m7["L"]:.1f} to {s_m7[-1]["lag_mo"]:.1f}m)</text>',
+        f'<text x="{x_end + 12:.1f}" y="{lbl_y_m7_pub + 8.5:.1f}" font-family="Liberation Mono, monospace" font-size="7.4" fill="#c2410c">Overhang +{s_m7[-1]["gap"]:.1f} pts (DI={p_m7["dulling_index"]:.2f})</text>',
+        f'<text x="{x_end + 12:.1f}" y="{lbl_y_hd_pub - 1:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.0" font-weight="700" fill="#334155">METR 1.9x Public (L={p_head["L"]:.1f}m)</text>',
+        f'<text x="{x_end + 12:.1f}" y="{lbl_y_hd_pub + 8.5:.1f}" font-family="Liberation Mono, monospace" font-size="7.4" fill="#4b5563">Overhang +{s_head[-1]["gap"]:.1f} pts (DI={p_head["dulling_index"]:.2f})</text>',
+        f'<text x="10" y="{mt + ih / 2:.1f}" text-anchor="middle" transform="rotate(-90 10 {mt + ih / 2:.1f})" font-family="Liberation Mono, monospace" font-size="8.0" fill="#6b7280">ECI Score</text>',
         "</svg>",
     ]
     return "\n".join(parts)
@@ -472,16 +536,15 @@ def build_html(data: dict[str, Any]) -> str:
     presets = data["overhang_presets"]
     p_head = presets["late2026"]
     p_lag = presets["late2026_upper"]
-    def _gap_24m(p: dict[str, Any]) -> float:
-        int_slope = p["r0"] * p["s"]
-        pub_slope = int_slope * p["dulling_index"]
-        lag_yr = p["L"] / 12.0
-        i_eci = base_eci + int_slope * 2.0
-        p_eci = min(i_eci, base_eci + pub_slope * max(0.0, 2.0 - lag_yr))
-        return i_eci - p_eci
-    gap_head = _gap_24m(p_head)
-    gap_lag = _gap_24m(p_lag)
+    p_m7 = presets["model7_rsi"]
+    s_head_24 = sim_overhang_preset(p_head, base_eci)[-1]
+    s_lag_24 = sim_overhang_preset(p_lag, base_eci)[-1]
+    s_m7_24 = sim_overhang_preset(p_m7, base_eci)[-1]
+    gap_head = s_head_24["gap"]
+    gap_lag = s_lag_24["gap"]
+    gap_m7 = s_m7_24["gap"]
     eff_mo_head = (gap_head / p_head["r0"]) * 12.0
+    eff_mo_m7 = (gap_m7 / p_m7["r0"]) * 12.0
     loo_rows = data["dulling_index"]["leave_one_out_2026_h2"]
     loo_treat = [r["dulling_index_2026_h2"] for r in loo_rows if r["basket"] == "treatment"]
     loo_min, loo_max = min(loo_treat), max(loo_treat)
@@ -968,20 +1031,20 @@ def build_html(data: dict[str, Any]) -> str:
   <div class="content">
     <div>
       <div class="sec-tag">Section 02 · The Overhang Mechanism</div>
-      <h2>Why a Normal Release Lag Breaks Under Recursive Self-Improvement</h2>
+      <h2>Why Release Lags Break Under Linear and Compounding RSI</h2>
       <p>
-        When human engineers drive AI progress at a baseline pace <span class="mono">r0</span> (in Epoch Capabilities Index points per year), holding a finished model internally for a calendar lag <span class="mono">L</span> creates a small, predictable buffer of <span class="mono">r0 * L</span>. Across Epoch AI's 16 frontier-setting reasoning-era models (September 2024 to November 2026), the public General ECI frontier climbed at <strong>{r0:.1f} points per year</strong>.
+        Across Epoch AI's 16 frontier-setting reasoning-era models (September 2024 to November 2026), the public General ECI frontier climbed steadily at <strong>{r0:.1f} points per year</strong>. When human engineers drive progress at pace <span class="mono">r0</span>, holding a checkpoint internally for a calendar lag <span class="mono">L</span> creates a small, bounded buffer of <span class="mono">r0 * L</span>.
       </p>
       <p>
-        Once internal models speed up research by a factor <span class="mono">s &gt; 1</span>, that same calendar lag stretches into a wider capability gap: <span class="mono">Gap ≈ r0 * s * L</span>. If public releases also advance more slowly than internal checkpoints on R&amp;D and coding tasks, captured by a <strong>Dulling Index</strong> <span class="mono">DI &lt; 1.00</span> (matching Section 4, where <span class="mono">1.00</span> is parity and <span class="mono">{p_head["dulling_index"]:.2f}</span> is our live 2026 H2 headline), the overhang stops staying fixed and widens every quarter.
+        Once internal models accelerate R&amp;D by a factor <span class="mono">s(t) &gt; 1</span> (METR's 1.9x audit, or Anthropic's Dec 10 Model 7 crossing 2x and compounding at rate <span class="mono">g</span>), the internal curve bends upward. Pair that speedup with a lengthening release lag <span class="mono">L(t)</span> (heavier NSA/safety vetting or pauses) and public dulling (<span class="mono">DI &lt; 1.00</span>), and the public/private overhang compounds rapidly instead of staying fixed.
       </p>
     </div>
 
     <div class="fig-card">
-      <div class="fig-title">Figure 1. 24-Month Internal vs. Public Overhang Projections (From Late-2026 Frontier, ECI {base_eci:.1f})</div>
+      <div class="fig-title">Figure 1. Observed Epoch Frontier (2024 to 2026) and 24-Month RSI Overhang Scenarios (Anchor: ECI {base_eci:.1f})</div>
       {svg_figure1_overhang(data)}
       <div class="fig-cap">
-        <strong>Reading the curves:</strong> Under a constant 1.9x RSI speedup, a pure calendar lag at parity (L = {p_lag["L"]:.1f} mo, DI = 1.00) produces a steady +{gap_lag:.1f} ECI overhang. Pairing a conservative 2.0-month internal lead with a sustained Dulling Index of {p_head["dulling_index"]:.2f} pushes the 24-month overhang to <strong>+{gap_head:.1f} ECI points</strong> (roughly {eff_mo_head:.1f} months of baseline progress). Keeping s constant is a linear approximation; compute limits could flatten the curve, while compounding speedup could steepen it.
+        <strong>Reading the curves:</strong> Left shows the 16 real Epoch frontier models through late 2026. Right compares two scenarios from today's frontier: (1) a steady <strong>METR 1.9x</strong> linear speedup with L = {p_head["L"]:.1f} mo and DI = {p_head["dulling_index"]:.2f} (<strong>+{gap_head:.1f} pts</strong> overhang, {eff_mo_head:.1f} baseline months; pure lag L={p_lag["L"]:.1f}m at DI=1.00 gives +{gap_lag:.1f} pts), and (2) an exponential <strong>Model 7 RSI</strong> path (2.2x to {s_m7_24["s"]:.1f}x at +{int(p_m7["g"])}%/yr, lag stretching {p_m7["L"]:.1f} to {s_m7_24["lag_mo"]:.1f} mo, DI={p_m7["dulling_index"]:.2f}) that opens a <strong>+{gap_m7:.1f} pt</strong> overhang ({eff_mo_m7:.1f} baseline months) near Anthropic's ~300 RSI paper zone. Compute limits could flatten this curve; stronger feedback could steepen it.
       </div>
     </div>
 

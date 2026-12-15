@@ -1,7 +1,7 @@
 {
   "meta": {
     "author": "Leonard Engmann",
-    "generated_at_utc": "2026-12-15T15:54:44Z",
+    "generated_at_utc": "2026-12-15T22:22:19Z",
     "pipeline_version": "1.3.0",
     "anchors": {
       "model_low": "Claude 3.5 Sonnet",
@@ -81,40 +81,147 @@
     "n_frontier_models": 16,
     "window_start": "2024-09-01",
     "latest_frontier_model": "Claude Fable 5.2",
-    "latest_frontier_eci": 172.35
+    "latest_frontier_eci": 172.35,
+    "latest_frontier_date": "2026-11-09",
+    "frontier_points": [
+      {
+        "model": "o1-mini",
+        "date": "2024-09-12",
+        "t_yr": 2024.6982,
+        "eci": 135.31
+      },
+      {
+        "model": "o1",
+        "date": "2024-12-17",
+        "t_yr": 2024.961,
+        "eci": 141.23
+      },
+      {
+        "model": "Gemini 2.5 Pro (Mar 2025)",
+        "date": "2025-03-31",
+        "t_yr": 2025.2437,
+        "eci": 144.03
+      },
+      {
+        "model": "o3",
+        "date": "2025-04-16",
+        "t_yr": 2025.2875,
+        "eci": 147.03
+      },
+      {
+        "model": "o3-pro",
+        "date": "2025-06-10",
+        "t_yr": 2025.4381,
+        "eci": 147.41
+      },
+      {
+        "model": "GPT-5",
+        "date": "2025-08-07",
+        "t_yr": 2025.5969,
+        "eci": 150.0
+      },
+      {
+        "model": "GPT-5 Pro",
+        "date": "2025-10-07",
+        "t_yr": 2025.7639,
+        "eci": 151.4
+      },
+      {
+        "model": "Gemini 3 Pro",
+        "date": "2025-11-18",
+        "t_yr": 2025.8789,
+        "eci": 152.99
+      },
+      {
+        "model": "GPT-5.2 Pro",
+        "date": "2025-12-11",
+        "t_yr": 2025.9418,
+        "eci": 157.34
+      },
+      {
+        "model": "GPT-5.4 Pro",
+        "date": "2026-03-05",
+        "t_yr": 2026.1725,
+        "eci": 160.17
+      },
+      {
+        "model": "GPT-5.5 Pro",
+        "date": "2026-04-23",
+        "t_yr": 2026.3066,
+        "eci": 162.65
+      },
+      {
+        "model": "Claude Fable 5",
+        "date": "2026-06-09",
+        "t_yr": 2026.4353,
+        "eci": 163.76
+      },
+      {
+        "model": "Claude Opus 5",
+        "date": "2026-07-24",
+        "t_yr": 2026.5585,
+        "eci": 164.16
+      },
+      {
+        "model": "Claude Fable 5.1",
+        "date": "2026-09-01",
+        "t_yr": 2026.6653,
+        "eci": 166.37
+      },
+      {
+        "model": "GPT-6 Astra",
+        "date": "2026-09-03",
+        "t_yr": 2026.6708,
+        "eci": 168.5
+      },
+      {
+        "model": "Claude Fable 5.2",
+        "date": "2026-11-09",
+        "t_yr": 2026.8542,
+        "eci": 172.35
+      }
+    ]
   },
   "overhang_presets": {
     "baseline": {
       "label": "Pre-RSI Baseline",
       "r0": 12.0,
       "s": 1.0,
+      "g": 0,
       "L": 1.5,
+      "lag_growth": 0.0,
       "dulling_index": 1.0,
-      "rationale": "Pre-RSI baseline: 12.0 ECI pts/yr human-driven pace (s = 1.0x), 1.5-month release buffer, and Dulling Index = 1.00 (public releases keep full parity with internal progress)."
+      "rationale": "Pre-RSI baseline: 12.0 ECI pts/yr human-driven pace (s = 1.0x, 0%/yr compounding), fixed 1.5-month release buffer, and Dulling Index = 1.00 (full public parity)."
     },
     "late2026": {
-      "label": "Late-2026 (Headline \u00b7 L=2.0m)",
+      "label": "METR 1.9x (Headline \u00b7 DI=0.58)",
       "r0": 16.2,
       "s": 1.9,
+      "g": 0,
       "L": 2.0,
+      "lag_growth": 0.0,
       "dulling_index": 0.58,
-      "rationale": "Default anchor: reasoning-era frontier pace (16.2 pts/yr), METR Nov 2026 speedup (1.9x), conservative 2.0-month internal lead (aligned with METR early-2026 findings and Claude Fable 5.2 eval->GA = 47d), and our live 2026 H2 combined Dulling Index (0.58 from Section 3)."
+      "rationale": "METR Nov 2026 anchor: reasoning-era pace (16.2 pts/yr), steady 1.9x internal speedup (0%/yr compounding), 2.0-month internal lead (aligned with METR early-2026 findings and Claude Fable 5.2 eval->GA = 47d), and our live 2026 H2 Dulling Index (0.58 from Section 3)."
     },
     "late2026_upper": {
-      "label": "Late-2026 (Pure Lag \u00b7 L=5.7m)",
+      "label": "METR 1.9x (Pure Lag \u00b7 L=5.7m)",
       "r0": 16.2,
       "s": 1.9,
+      "g": 0,
       "L": 5.7,
+      "lag_growth": 0.0,
       "dulling_index": 1.0,
-      "rationale": "Pure lag upper bound at parity (Dulling Index = 1.00): uses 2026 closed-frontier median cutoff->GA (5.65 mo). Note that cutoff->GA includes pre-training and post-training pipeline time, so it overstates pure finished-checkpoint holdback."
+      "rationale": "Pure calendar-lag upper bound at parity (Dulling Index = 1.00, 0%/yr compounding): uses 2026 closed-frontier median cutoff->GA (5.65 mo). Cutoff->GA includes training pipeline time, so it overstates pure checkpoint holdback."
     },
-    "highrsi": {
-      "label": "High-RSI Stress Test",
+    "model7_rsi": {
+      "label": "Model 7 RSI (Compounding)",
       "r0": 16.2,
-      "s": 3.0,
-      "L": 3.0,
+      "s": 2.2,
+      "g": 35,
+      "L": 2.5,
+      "lag_growth": 1.5,
       "dulling_index": 0.58,
-      "rationale": "Stress test: 3.0x internal R&D speedup, 3.0-month checkpoint lag, and sustained Dulling Index = 0.58 on public R&D and coding capabilities."
+      "rationale": "Anthropic Dec 10 Model 7 / RSI paper scenario: starts at Anthropic's measured 2.2x post-Oct-2025 pace (2.17x), compounds exponentially (+35%/yr, reaching ~4.0x and ~278 ECI by late 2028), stretches release lag (+1.5 mo/yr from 2.5m to 5.5m under heavier vetting/pauses), and applies our live Dulling Index (0.58). Slide DI to 1.00 to isolate pure compounding + growing lag."
     }
   },
   "release_lags": {
