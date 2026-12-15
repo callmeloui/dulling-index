@@ -103,7 +103,7 @@ PURE_SWE_BENCHMARKS = {"FrontierSWE", "FrontierCode", "MirrorCode", "GSO-Bench",
 GAMES_CONTROL_BENCHMARKS = {"Chess Puzzles", "Mystery Game Puzzles", "EBR-bench", "Furniture Assembly", "SpireClimb"}
 
 ALLOWED_LABS = {"OpenAI", "Anthropic", "Google DeepMind", "xAI", "DeepSeek", "Alibaba", "MiniMax", "Amazon"}
-ALLOWED_ACCESS = {"Closed weights", "Limited access", "Open weights"}
+ALLOWED_ACCESS = {"Closed weights", "Limited access", "Open weights", "Internal (Pre-release)"}
 
 
 # ---------------------------------------------------------------------------
@@ -313,6 +313,7 @@ def load_and_validate_release_lags(
                 "lab": lab,
                 "accessibility": acc,
                 "is_open_weight": acc == "Open weights",
+                "is_internal_prerelease": acc == "Internal (Pre-release)",
                 "withheld": withheld,
                 "dates": {
                     "training_cutoff": d_cut.isoformat() if d_cut else None,
@@ -349,7 +350,7 @@ def load_and_validate_release_lags(
     if errors:
         raise ValueError("release_lags.csv validation failed:\n  " + "\n  ".join(errors))
 
-    # Cohort summaries (excluding withheld models from GA lag medians)
+    # Cohort summaries (excluding withheld and internal pre-release models from GA lag medians)
     def summarize_cohort(subset: list[dict[str, Any]]) -> dict[str, Any]:
         c2g = [r["intervals_days"]["cutoff_to_ga"] for r in subset if r["intervals_days"]["cutoff_to_ga"] is not None]
         e2g = [r["intervals_days"]["eval_to_ga"] for r in subset if r["intervals_days"]["eval_to_ga"] is not None]
@@ -379,29 +380,32 @@ def load_and_validate_release_lags(
 
     closed_24_25 = [
         r for r in rows_out
-        if not r["is_open_weight"] and not r["withheld"]
+        if not r["is_open_weight"] and not r["withheld"] and not r["is_internal_prerelease"]
         and r["dates"]["ga_date"] and r["dates"]["ga_date"] < "2026-01-01"
     ]
     closed_2026 = [
         r for r in rows_out
-        if not r["is_open_weight"] and not r["withheld"]
+        if not r["is_open_weight"] and not r["withheld"] and not r["is_internal_prerelease"]
         and r["dates"]["ga_date"] and r["dates"]["ga_date"] >= "2026-01-01"
     ]
     open_controls = [r for r in rows_out if r["is_open_weight"]]
     withheld_rows = [r for r in rows_out if r["withheld"]]
+    prerelease_rows = [r for r in rows_out if r["is_internal_prerelease"]]
 
     return {
         "models": rows_out,
         "summary": {
             "total_models": len(rows_out),
             "withheld_models": len(withheld_rows),
+            "internal_prerelease_models": len(prerelease_rows),
             "closed_2024_2025": summarize_cohort(closed_24_25),
             "closed_2026": summarize_cohort(closed_2026),
             "open_weight_controls": summarize_cohort(open_controls),
             "null_audit": {
                 "missing_training_cutoff": sum(1 for r in rows_out if r["dates"]["training_cutoff"] is None),
                 "missing_pre_deploy_eval_date": sum(1 for r in rows_out if r["dates"]["pre_deploy_eval_date"] is None),
-                "missing_ga_date_withheld": sum(1 for r in rows_out if r["dates"]["ga_date"] is None),
+                "missing_ga_date_withheld": sum(1 for r in rows_out if r["withheld"] and r["dates"]["ga_date"] is None),
+                "missing_ga_date_internal_prerelease": sum(1 for r in rows_out if r["is_internal_prerelease"] and r["dates"]["ga_date"] is None),
             },
         },
     }
@@ -1197,7 +1201,7 @@ def main() -> int:
         print(f"  {label} (n={c['n_models']:2d}): "
               f"Cutoff->GA med={c['cutoff_to_ga']['median_days']}d ({c['cutoff_to_ga']['median_months']} mo, n={c['cutoff_to_ga']['n_disclosed']}/{c['n_models']}) | "
               f"Eval->GA med={e_med} (n={c['eval_to_ga']['n_disclosed']}/{c['n_models']})")
-    print(f"  Withheld from GA: {s['withheld_models']} | Explicit nulls: "
+    print(f"  Withheld from GA: {s['withheld_models']} | Internal / Pre-release: {s['internal_prerelease_models']} | Explicit nulls: "
           f"cutoff={s['null_audit']['missing_training_cutoff']}, eval={s['null_audit']['missing_pre_deploy_eval_date']}")
 
     print(f"\n[2] REAL 2024-2026 DULLING INDEX (AI R&D/SWE vs. General Control; B={args.bootstrap_draws}, 90% CI)")

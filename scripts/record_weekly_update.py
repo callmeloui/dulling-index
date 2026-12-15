@@ -164,6 +164,7 @@ def build_plain_english_entry(old: dict[str, Any], new: dict[str, Any], date_str
             "pure_swe_di": round(new_swe, 3),
             "combined_gap": round(new_gap, 2),
             "withheld_models": new["release_lags"]["summary"]["withheld_models"],
+            "internal_prerelease_models": new["release_lags"]["summary"].get("internal_prerelease_models", 0),
             "total_lag_models": new["release_lags"]["summary"]["total_models"],
             "per_lab": {k: round(v, 2) for k, v in new_pl.items() if v is not None},
         },
@@ -203,6 +204,7 @@ def main() -> None:
             "pure_swe_di": round(new_data["dulling_index"]["sub_baskets"]["pure_swe"]["trajectory"][-1]["dulling_index"], 3),
             "combined_gap": round(new_di_row["gap"], 2),
             "withheld_models": new_data["release_lags"]["summary"]["withheld_models"],
+            "internal_prerelease_models": new_data["release_lags"]["summary"].get("internal_prerelease_models", 0),
             "total_lag_models": new_data["release_lags"]["summary"]["total_models"],
             "per_lab": {
                 k: round(v["latest_gap"], 2)

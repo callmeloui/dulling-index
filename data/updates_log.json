@@ -9,7 +9,8 @@
       "pure_rd_di": 0.89,
       "pure_swe_di": 0.415,
       "combined_gap": -4.54,
-      "withheld_models": 5,
+      "withheld_models": 4,
+      "internal_prerelease_models": 1,
       "total_lag_models": 39,
       "per_lab": {
         "Anthropic": 0.97,
@@ -21,11 +22,11 @@
     },
     "what_changed": [
       "Epoch AI data refresh: Added 4 newly graded models (Amazon Ergo, Z.ai GLM-5.4, Meta Muse Ember 1.1, and Alibaba Qwen4-35B-A3B). None of these had new coding/SWE scores for November's top flagships yet, so the slight nudge from 0.60 to 0.58 comes from Epoch recalibrating its overall scale.",
-      "Anthropic disclosed an unreleased internal model ('Model 7') on Dec 10: Anthropic updated its Risk Report saying Model 7 crossed its internal Automated AI R&D threshold (~2.17x speedup against a 2x line) and moved catastrophic AI R&D risk from 'low' to 'uncertain'. Model 7 remains internal-only while Claude Fable 5.2 (Nov 9) stays the public ceiling.",
+      "Anthropic disclosed an active internal / pre-release model ('Model 7') on Dec 10: Anthropic updated its Risk Report saying Model 7 crossed its internal Automated AI R&D threshold (~2.17x trend slope against a 2x line) and moved catastrophic AI R&D risk from 'low' to 'uncertain'. Anthropic states Models 5 to 7 'have not been publicly released as of this update' and paused further internal expansion, without announcing a public launch date or canceling a future public snapshot (earlier internal Model 3 later shipped as Claude Fable/Mythos 5.2). We therefore track it as Internal / Pre-release rather than a confirmed holdback.",
       "OpenAI shipped GPT-6.3 Astra on Dec 11 (207 days after its May 18 cutoff): OpenAI tripled usage limits vs. GPT-6.2 Astra, added a 24-hour Persistent Mode in Codex, and reported strong coding numbers (67.3% on Terminal-Bench 4.1, 48.4% on FrontierCode-AA 2.0). Independent Epoch AI tests are still pending.",
-      "Open-weight vs. gated releases keep splitting: DeepSeek shipped MIT-licensed DeepSeek-V4.1-Flash-1214 (Dec 12 weights / Dec 14 API) with parallel tool calls and computer use, while MiniMax M4 weights remain withheld 12 days after API launch and OpenAI's GPT-6.2 Cyber stays restricted to vetted defenders under Daybreak/Bedrock."
+      "Confirmed holdbacks vs. open releases keep splitting: OpenAI's GPT-6.2 Cyber stays restricted to vetted defenders under Daybreak/Bedrock and MiniMax M4 open weights remain withheld 12 days after API launch (4 confirmed withheld/restricted models in 2026), while DeepSeek shipped MIT-licensed DeepSeek-V4.1-Flash-1214 (Dec 12 weights / Dec 14 API)."
     ],
-    "what_it_means": "Nothing broke or worsened this week in the public scores. The headline 0.58 still tells the same split story: pure AI research benchmarks (0.89) show no throttling yet, while coding (0.41) looks weak largely because of MirrorCode and sparse test coverage on November's flagships. The big real-world test starts over the next 2 to 4 Monday refreshes: once Epoch independently grades OpenAI's new GPT-6.3 Astra and adds a second coding benchmark for Claude Fable 5.2, we will see whether OpenAI's -7.2 coding gap snaps back toward parity or stays depressed while Anthropic's internal Model 7 pulls ahead behind closed doors."
+    "what_it_means": "Nothing broke or worsened this week in the public scores. The headline 0.58 still tells the same split story: pure AI research benchmarks (0.89) show no throttling yet, while coding (0.41) looks weak largely because of MirrorCode and sparse test coverage on November's flagships. Over the next 2 to 4 Monday refreshes, two real-world tests will play out: whether independent Epoch grading of OpenAI's new GPT-6.3 Astra and a second coding benchmark for Claude Fable 5.2 snap coding back toward parity, and whether Anthropic's internal Model 7 eventually ships publicly or stays behind closed doors."
   },
   {
     "date": "2026-12-09",

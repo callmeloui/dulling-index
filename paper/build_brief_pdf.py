@@ -913,7 +913,7 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="kpi">
         <div class="kpi-label">2026 Holdbacks</div>
         <div class="kpi-val rust">{lags_sum["withheld_models"]} Held + 3 Gated</div>
-        <div class="kpi-sub">Mythos, Model 7, GPT-6.1/6.2 Cyber, M4</div>
+        <div class="kpi-sub">Mythos, GPT-6.1/6.2 Cyber, M4 (+{lags_sum.get("internal_prerelease_models", 1)} Pre-rel)</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">2026 H2 Dulling Index</div>
@@ -930,7 +930,7 @@ def build_html(data: dict[str, Any]) -> str:
     <div class="box">
       <div class="box-title">Executive Summary</div>
       <ul class="clean">
-        <li><strong>The internal-external model gap is now front-page policy.</strong> Across late November and December 2026, METR estimated a 1.9x internal R&amp;D speedup at Anthropic, OpenAI disclosed $2,400/day researcher agent spend, Anthropic disclosed an internal-only <em>Model 7</em> crossing its 2x AI R&amp;D threshold, OpenAI restricted <em>GPT-6.2 Cyber</em>, Dwarkesh Patel proposed 90 days of public deployment before RSI, and MiniMax withheld M4 open weights.</li>
+        <li><strong>The internal-external model gap is now front-page policy.</strong> Across late November and December 2026, METR estimated a 1.9x internal R&amp;D speedup at Anthropic, OpenAI disclosed $2,400/day researcher agent spend, Anthropic disclosed an internal pre-release <em>Model 7</em> crossing its 2x AI R&amp;D threshold, OpenAI restricted <em>GPT-6.2 Cyber</em>, Dwarkesh Patel proposed 90 days of public deployment before RSI, and MiniMax withheld M4 open weights.</li>
         <li><strong>Even on-schedule releases leave outsiders blind.</strong> If public models ship with weaker coding or research abilities than internal checkpoints (quietly dulled public weights), public benchmarks can look flat right as internal capabilities surge ahead.</li>
         <li><strong>We build an open, outside-in audit on Epoch AI's public data.</strong> Combining source-linked release-lag forensics across {total_models} models with a bootstrapped <em>Dulling Index</em> (public AI R&amp;D and SWE gains divided by general capability gains) lets anyone monitor divergence without insider access.</li>
         <li><strong>What the 2024 to 2026 data shows:</strong> The combined Dulling Index held near parity ({min(hist_dis):.2f} to {max(hist_dis):.2f}) for two years before dropping to <strong>{di_last["dulling_index"]:.2f}</strong> in 2026 H2. Disaggregating reveals the key nuance: <strong>pure ML research shows no dulling yet ({rd_last["dulling_index"]:.2f})</strong>, while <strong>software engineering benchmarks ({swe_last["dulling_index"]:.2f})</strong> drive the dip, concentrated at OpenAI and Google DeepMind rather than Anthropic or open-weight controls.</li>
@@ -944,7 +944,7 @@ def build_html(data: dict[str, Any]) -> str:
         Throughout 2024 and 2025, the gap between a frontier lab's internal checkpoints and its public APIs felt secondary. Labs trained a model, ran safety checks for a few weeks, and shipped it. In late 2026, three fast-moving shifts broke that pattern.
       </p>
       <p>
-        First, <strong>internal AI research acceleration became measurable</strong>. On November 18, OpenAI reported in <em>Research acceleration: The jagged frontier</em> that its internal agents doubled zero-intervention success on two-to-four-hour research tasks from 23% in March to 46% in October 2026, while median daily agent spend per researcher jumped 62% in one month to $2,400 ($23,000 at the 90th percentile). The same month, METR's audit of Anthropic estimated an internal AI R&amp;D speedup of roughly 1.9x, explicitly higher than public system cards because unreleased internal models were left out. On December 10, Anthropic confirmed an internal-only <em>Model 7</em> crossed its 2x Automated AI R&amp;D threshold (~2.17x).
+        First, <strong>internal AI research acceleration became measurable</strong>. On November 18, OpenAI reported in <em>Research acceleration: The jagged frontier</em> that its internal agents doubled zero-intervention success on two-to-four-hour research tasks from 23% in March to 46% in October 2026, while median daily agent spend per researcher jumped 62% in one month to $2,400 ($23,000 at the 90th percentile). The same month, METR's audit of Anthropic estimated an internal AI R&amp;D speedup of roughly 1.9x, explicitly higher than public system cards because unreleased internal models were left out. On December 10, Anthropic disclosed an active internal pre-release checkpoint (<em>Model 7</em>) crossing its 2x Automated AI R&amp;D threshold (~2.17x slope), not yet released publicly.
       </p>
       <p>
         Second, <strong>labs and national security agencies began holding frontier models back</strong>. After Anthropic restricted <em>Claude Mythos Preview</em> to Project Glasswing in April, OpenAI scrapped <em>GPT-6.1 Astra</em> in September and restricted <em>GPT-6.2 Cyber</em> to vetted defenders in December. On November 30, Anthropic CEO Dario Amodei paused broad frontier launches and delayed pretraining by 6+ weeks to January 2027. Days later (December 2 to 6), the NSA urged post-quantum migration after private lab warnings and vetted unreleased models for up to 30 days.
@@ -992,7 +992,7 @@ def build_html(data: dict[str, Any]) -> str:
         Our first outside-in signal reconstructs release lags from primary sources: official knowledge cutoffs, dated pre-deployment safety audits (METR and AISI), restricted preview announcements, and public GA dates. Every non-null date links to a primary URL, and missing dates stay explicit <span class="mono">null</span> values instead of guesses.
       </p>
       <p>
-        Two findings stand out across {total_models} audited models. First, <strong>{missing_eval} of {total_models} releases omit an exact public pre-deployment evaluation date</strong>; where METR published dates for Anthropic's Claude 5.x series, the eval-to-GA window grew from 14 days (<em>Opus 5.5</em>, Sep) to 47 days (<em>Claude Fable 5.2</em>, Nov). Second, <strong>restricted previews and outright holdbacks spread across every major lab in 2026</strong> (Table 1).
+        Two findings stand out across {total_models} audited models. First, <strong>{missing_eval} of {total_models} releases omit an exact public pre-deployment evaluation date</strong>; where METR published dates for Anthropic's Claude 5.x series, the eval-to-GA window grew from 14 days (<em>Opus 5.5</em>, Sep) to 47 days (<em>Claude Fable 5.2</em>, Nov). Second, <strong>restricted previews and confirmed holdbacks spread across every major lab in 2026</strong>, tracked separately from active pre-release checkpoints (Table 1).
       </p>
     </div>
 
@@ -1011,7 +1011,7 @@ def build_html(data: dict[str, Any]) -> str:
           <tr>
             <td><strong>Claude Mythos Preview</strong></td>
             <td>Anthropic</td>
-            <td><span class="badge">GA = NULL</span></td>
+            <td><span class="badge">WITHHELD</span></td>
             <td class="num">Apr 7 (Glasswing)</td>
             <td>Restricted to vetted cyber defenders; public users received Opus 4.7 instead.</td>
           </tr>
@@ -1053,9 +1053,9 @@ def build_html(data: dict[str, Any]) -> str:
           <tr>
             <td><strong>Claude Model 7</strong></td>
             <td>Anthropic</td>
-            <td><span class="badge">INTERNAL</span></td>
+            <td><span class="badge badge-slate">PRE-RELEASE</span></td>
             <td class="num">Dec 10 (Risk Rep.)</td>
-            <td>Internal checkpoint crossed RSP 2x Automated AI R&amp;D threshold (~2.17x); no GA.</td>
+            <td>Active internal checkpoint (crossed 2x AI R&amp;D line); no GA yet (not confirmed withheld).</td>
           </tr>
         </tbody>
       </table>
