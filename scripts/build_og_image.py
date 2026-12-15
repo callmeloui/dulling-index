@@ -278,7 +278,7 @@ def main() -> None:
         </div>
         <div class="byline">
           <span>By <strong>Leonard Engmann</strong></span>
-          <span>Epoch ECI + 34 Model Timelines</span>
+          <span>Epoch ECI + {data["release_lags"]["summary"]["total_models"]} Model Timelines</span>
         </div>
       </div>
     </div>

@@ -102,7 +102,7 @@ PURE_RD_BENCHMARKS = {"PostTrainBench", "WeirdML v3", "WeirdML", "METR Time Hori
 PURE_SWE_BENCHMARKS = {"FrontierSWE", "FrontierCode", "MirrorCode", "GSO-Bench", "Terminal Bench", "Aider polyglot"}
 GAMES_CONTROL_BENCHMARKS = {"Chess Puzzles", "Mystery Game Puzzles", "EBR-bench", "Furniture Assembly", "SpireClimb"}
 
-ALLOWED_LABS = {"OpenAI", "Anthropic", "Google DeepMind", "xAI", "DeepSeek", "Alibaba", "MiniMax"}
+ALLOWED_LABS = {"OpenAI", "Anthropic", "Google DeepMind", "xAI", "DeepSeek", "Alibaba", "MiniMax", "Amazon"}
 ALLOWED_ACCESS = {"Closed weights", "Limited access", "Open weights"}
 
 
@@ -1123,7 +1123,7 @@ def main() -> int:
             ),
         },
         "late2026_upper": {
-            "label": "Late-2026 (Pure Lag · L=4.7m)",
+            "label": f"Late-2026 (Pure Lag · L={round(med_c2g_2026_mo, 1):.1f}m)",
             "r0": emp_r0,
             "s": 1.9,
             "L": round(med_c2g_2026_mo, 1),
@@ -1147,16 +1147,23 @@ def main() -> int:
         },
     }
 
+    updates_log_path = root / "data" / "updates_log.json"
+    updates_log: list[dict[str, Any]] = []
+    if updates_log_path.exists():
+        with updates_log_path.open("r", encoding="utf-8") as f:
+            updates_log = json.load(f)
+
     payload = {
         "meta": {
             "author": "Leonard Engmann",
             "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "pipeline_version": "1.2.1",
+            "pipeline_version": "1.3.0",
             "anchors": bootstraps_json.get("anchors"),
             "input_hashes_sha256_16": {
                 p.relative_to(root).as_posix(): sha256_file(p) for p in required_files
             },
         },
+        "updates_log": updates_log,
         "frontier_r0": frontier_r0,
         "overhang_presets": overhang_presets,
         "release_lags": release_lags,

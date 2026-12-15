@@ -155,17 +155,19 @@
 
   <!-- Top Editorial Navigation Bar -->
   <header class="sticky top-0 z-30 bg-paper/92 backdrop-blur-md border-b border-borderSubtle">
-    <div class="max-w-[1060px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <div class="max-w-[1060px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 shrink-0">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-tealDeep shrink-0"></span>
-        <span class="font-serif font-semibold text-base tracking-tight text-ink truncate">The Dulling Index</span>
-        <span class="hidden md:inline-block text-xs font-mono text-slateMuted border-l border-borderSubtle pl-2.5">Leonard Engmann · Live Epoch ECI Tracker</span>
+        <span class="font-serif font-semibold text-base tracking-tight text-ink whitespace-nowrap">The Dulling Index</span>
+        <span class="hidden xl:inline-block text-xs font-mono text-slateMuted border-l border-borderSubtle pl-2.5 whitespace-nowrap">Leonard Engmann · Live Tracker</span>
       </div>
-      <nav class="flex items-center gap-3 sm:gap-5 text-xs font-medium text-slateMuted overflow-x-auto whitespace-nowrap">
-        <a href="#overhang-model" class="hover:text-tealDeep transition-colors">1. Overhang</a>
-        <a href="#release-lag" class="hover:text-tealDeep transition-colors">2. Release-Lag</a>
-        <a href="#dulling-index" class="hover:text-tealDeep transition-colors">3. Dulling Index</a>
-        <a href="#diagnostic-spec" class="hidden sm:inline hover:text-tealDeep transition-colors">4. Confounders</a>
+      <nav class="flex items-center gap-3 sm:gap-4 text-xs font-medium text-slateMuted whitespace-nowrap">
+        <a href="#plain-guide" class="hover:text-tealDeep transition-colors">Guide</a>
+        <a href="#weekly-updates" class="hover:text-tealDeep transition-colors">Updates</a>
+        <a href="#overhang-model" class="hidden sm:inline hover:text-tealDeep transition-colors">Overhang</a>
+        <a href="#release-lag" class="hover:text-tealDeep transition-colors">Timelines</a>
+        <a href="#dulling-index" class="hover:text-tealDeep transition-colors">Index</a>
+        <a href="#diagnostic-spec" class="hidden md:inline hover:text-tealDeep transition-colors">Confounders</a>
         <a href="#reproducibility" class="hidden lg:inline px-2.5 py-1 rounded-md border border-borderSubtle bg-white text-ink hover:border-tealDeep hover:text-tealDeep font-mono text-[11px] transition-colors">Data &amp; Code</a>
       </nav>
     </div>
@@ -180,7 +182,7 @@
   <main class="pb-24">
 
     <!-- ========================================================= -->
-    <!-- EDITORIAL HEADER & ABSTRACT                               -->
+    <!-- EDITORIAL HEADER, PLAIN-ENGLISH GUIDE & WEEKLY UPDATES    -->
     <!-- ========================================================= -->
     <section class="max-w-[860px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-10">
       <div class="text-xs font-mono uppercase tracking-[0.14em] text-tealDeep font-semibold mb-3.5">
@@ -225,18 +227,127 @@
         <span>AUTHOR: <strong class="text-ink font-semibold">LEONARD ENGMANN</strong></span>
         <span>SNAPSHOT: <strong id="meta-snapshot-date" class="text-ink font-semibold">DEC 2026</strong></span>
         <span>AUTO-REFRESH: <strong class="text-tealDeep font-semibold">WEEKLY (MONDAYS)</strong></span>
-        <span>MODELS: <strong id="meta-model-count" class="text-ink font-semibold">34 LAG / 182 ECI</strong></span>
+        <span>MODELS: <strong id="meta-model-count" class="text-ink font-semibold">39 LAG / 186 ECI</strong></span>
         <span>BOOTSTRAP: <strong id="meta-boot-draws" class="text-ink font-semibold">B=300 (90% CI)</strong></span>
       </div>
 
-      <!-- Abstract Box -->
+      <!-- START HERE: PLAIN-ENGLISH 30-SECOND GUIDE -->
+      <div id="plain-guide" class="bg-white border border-teal-200/80 rounded-xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(15,118,110,0.06)] mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="text-xs font-mono uppercase tracking-widest text-tealDeep font-semibold">
+            Start Here · Plain-English Guide (30 Seconds)
+          </div>
+          <span class="text-[11px] font-mono text-slateMuted">No ML background required</span>
+        </div>
+
+        <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink mb-4">
+          What is this tracker testing, and what is the verdict today?
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div class="bg-[#fcfcfb] border border-borderSubtle rounded-lg p-4">
+            <div class="text-[11px] font-mono uppercase tracking-wider font-semibold text-tealDeep mb-1.5">1. The Question</div>
+            <p class="text-[13.5px] text-slateMuted leading-relaxed">
+              Top AI labs now use their own private models to speed up AI research. If a company holds back its strongest model or ships a weaker public version so rivals cannot copy it, press releases will not tell you. This page checks the public test scores instead.
+            </p>
+          </div>
+
+          <div class="bg-[#fcfcfb] border border-borderSubtle rounded-lg p-4">
+            <div class="text-[11px] font-mono uppercase tracking-wider font-semibold text-tealDeep mb-1.5">2. How to Read the Score</div>
+            <p class="text-[13.5px] text-slateMuted leading-relaxed">
+              We compare how fast public models improve at <strong>coding &amp; AI research</strong> versus <strong>general math &amp; reasoning</strong>. A score near <strong class="font-mono text-ink">1.00</strong> means both move at the same speed. Dropping below <strong class="font-mono text-amberRust">0.80</strong> is a yellow flag that public technical skills are falling behind.
+            </p>
+          </div>
+
+          <div class="bg-[#fcfcfb] border border-borderSubtle rounded-lg p-4 flex flex-col justify-between">
+            <div class="text-[11px] font-mono uppercase tracking-wider font-semibold text-tealDeep mb-2">3. Today's Live Verdict</div>
+            <div id="plain-verdict-rows" class="space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2 py-1 border-b border-borderSubtle/70">
+                <span class="font-medium text-ink">AI Research</span>
+                <span class="font-mono font-semibold text-tealDeep">Loading...</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 py-1 border-b border-borderSubtle/70">
+                <span class="font-medium text-ink">Software Coding</span>
+                <span class="font-mono font-semibold text-amberRust">Loading...</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 py-1">
+                <span class="font-medium text-ink">Models Held Back</span>
+                <span class="font-mono font-semibold text-amberRust">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Plain-English Jargon Decoder -->
+        <details class="group border-t border-borderSubtle pt-3">
+          <summary class="flex items-center gap-2 text-xs font-mono text-slateMuted hover:text-tealDeep cursor-pointer select-none">
+            <span class="chevron-rot inline-block transition-transform duration-150">▸</span>
+            <span>New to the jargon? Click for 4 key terms in plain English (ECI, Dulling Index, Open-Weight Control, RSI)</span>
+          </summary>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-xs text-slateMuted leading-relaxed">
+            <div class="bg-[#fafaf9] border border-borderSubtle rounded-lg p-3">
+              <strong class="text-ink">ECI Score (Epoch Capabilities Index):</strong> Think of it like an SAT or IQ scale for AI models built by independent researcher group Epoch AI. Higher means smarter; +5 points is roughly a doubling in how long a task an AI can finish on its own.
+            </div>
+            <div class="bg-[#fafaf9] border border-borderSubtle rounded-lg p-3">
+              <strong class="text-ink">Dulling Index (DI):</strong> Coding &amp; AI-research progress divided by general math/reasoning progress. <span class="font-mono text-ink">1.00</span> = normal pace. <span class="font-mono text-amberRust">0.58</span> = public coding/research gained only 58% as fast as general smarts.
+            </div>
+            <div class="bg-[#fafaf9] border border-borderSubtle rounded-lg p-3">
+              <strong class="text-ink">Open-Weight Control:</strong> Models whose full brain files anyone can download (like DeepSeek and Qwen). Comparing closed US labs against open-weight models helps spot whether a slowdown is industry-wide or specific to closed APIs.
+            </div>
+            <div class="bg-[#fafaf9] border border-borderSubtle rounded-lg p-3">
+              <strong class="text-ink">RSI &amp; Capability Overhang:</strong> Recursive Self-Improvement (RSI) is when an AI helps build its own successor faster. Even a 2-month private head start turns into a huge gap ("overhang") if private research runs 2x faster than the outside world.
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- LIVE WEEKLY UPDATE FEED: WHAT HAPPENED & WHAT IT MEANS -->
+      <div id="weekly-updates" class="bg-white border border-borderSubtle rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04)] mb-6">
+        <div class="px-5 sm:px-6 py-4 border-b border-borderSubtle bg-[#fafaf9] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-widest text-tealDeep font-semibold">
+              Live Weekly Log · Auto-Updated Every Monday
+            </div>
+            <h2 class="font-serif text-xl sm:text-2xl font-medium text-ink mt-0.5">
+              Latest Update: What Changed &amp; What It Means
+            </h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="latest-update-date" class="text-xs font-mono text-slateMuted">2026-12-15</span>
+            <span id="latest-update-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-50 text-amberRust border border-amber-200">
+              Loading...
+            </span>
+          </div>
+        </div>
+
+        <div id="latest-update-body" class="p-5 sm:p-6 space-y-4">
+          <p class="text-sm text-slateMuted">Loading latest weekly update...</p>
+        </div>
+
+        <div id="update-history-wrap" class="hidden border-t border-borderSubtle bg-[#fafaf9]">
+          <details class="group">
+            <summary class="px-5 sm:px-6 py-3 flex items-center justify-between gap-2 text-xs font-mono font-semibold text-slateMuted hover:text-ink cursor-pointer">
+              <span class="flex items-center gap-2">
+                <span class="chevron-rot inline-block transition-transform duration-150">▸</span>
+                <span id="update-history-label">Previous Weekly Updates</span>
+              </span>
+              <span class="text-[11px] font-normal">Expand timeline</span>
+            </summary>
+            <div id="update-history-list" class="px-5 sm:px-6 pb-5 space-y-4">
+              <!-- Older updates injected via JS -->
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Technical Research Summary Box -->
       <div class="bg-white border border-borderSubtle rounded-xl p-5 sm:p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <div class="text-xs font-mono uppercase tracking-widest text-slateMuted font-semibold mb-2.5">
-          Summary
+          Research Summary
         </div>
         <div class="prose-body space-y-3.5 text-[15px]">
           <p>
-            By late 2026, the gap between what frontier labs run internally and what they ship to the public is no longer hypothetical. METR's November 2026 audit of Anthropic estimated an internal AI R&amp;D speedup of about <span class="font-mono font-semibold text-ink">1.9×</span> (plausible range <span class="font-mono text-ink">1.5×–2.8×</span>), well above public system-card figures because unreleased internal models were left out. Earlier in 2026, METR's pilot Frontier Risk Report also found internal checkpoints running months ahead of public releases.
+            By late 2026, the gap between what frontier labs run internally and what they ship to the public is no longer hypothetical. METR's November 2026 audit of Anthropic estimated an internal AI R&amp;D speedup of about <span class="font-mono font-semibold text-ink">1.9×</span> (plausible range <span class="font-mono text-ink">1.5×–2.8×</span>), well above public system-card figures because unreleased internal models were left out. On December 10, Anthropic confirmed an internal-only <em>Model 7</em> crossed its 2× Automated AI R&amp;D threshold (~2.17×) while staying behind closed doors.
           </p>
           <p>
             Because insider audits stay voluntary, rare, and heavily redacted, outside researchers need a way to track this gap using public records. Once labs use internal models to speed up AI research (recursive self-improvement, or RSI), even a normal release delay stops being a harmless buffer and turns into a growing capability overhang. This project builds an <strong>open, reproducible audit</strong> directly on Epoch AI's public ECI and Cyber ECI data, combining <strong>Release-Lag Forensics</strong> (<span class="font-mono text-ink">L(t)</span>) with a bootstrapped <strong>Dulling Index</strong> that compares public AI R&amp;D and coding gains against general capabilities.
@@ -260,10 +371,10 @@
         </h2>
         <div class="prose-body space-y-4 text-[15.5px]">
           <p>
-            When AI progress comes mainly from human researchers working at a steady pace <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀</span> (in ECI points per year), holding a finished model internally for a release lag <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">L</span> creates a small, predictable buffer of <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀ · L</span>. Across Epoch AI's 16 frontier-setting reasoning-era models (Sep 2024 to Nov 2026), the General ECI frontier has climbed at <strong id="prose-r0" class="font-mono text-ink">16.4 pts/yr</strong>.
+            When AI progress comes mainly from human researchers working at a steady pace <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀</span> (in ECI points per year), holding a finished model internally for a release lag <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">L</span> creates a small, predictable buffer of <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">r₀ · L</span>. Across Epoch AI's 16 frontier-setting reasoning-era models (Sep 2024 to Nov 2026), the General ECI frontier has climbed at <strong id="prose-r0" class="font-mono text-ink">16.2 pts/yr</strong>.
           </p>
           <p>
-            Once internal models speed up AI research by a factor <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">s &gt; 1</span>, that same calendar lag stretches into a wider capability gap: <span class="font-mono text-sm bg-teal-50 text-tealDeep font-semibold px-1.5 py-0.5 rounded">Gap ≈ r₀ · s · L</span>. If labs also ship public models whose R&amp;D and coding abilities advance more slowly than their internal frontier, measured by a <strong>Dulling Index</strong> <span class="font-mono text-sm bg-amber-50 text-amberRust font-semibold px-1.5 py-0.5 rounded">DI &lt; 1.00</span> (matching the exact scale in Section 3, where <span class="font-mono text-sm">1.00</span> is parity and <span class="font-mono text-sm">0.60</span> is our live 2026 H2 headline), public progress can look like it is slowing down right as the internal frontier pulls away.
+            Once internal models speed up AI research by a factor <span class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">s &gt; 1</span>, that same calendar lag stretches into a wider capability gap: <span class="font-mono text-sm bg-teal-50 text-tealDeep font-semibold px-1.5 py-0.5 rounded">Gap ≈ r₀ · s · L</span>. If labs also ship public models whose R&amp;D and coding abilities advance more slowly than their internal frontier, measured by a <strong>Dulling Index</strong> <span class="font-mono text-sm bg-amber-50 text-amberRust font-semibold px-1.5 py-0.5 rounded">DI &lt; 1.00</span> (matching the exact scale in Section 3, where <span class="font-mono text-sm">1.00</span> is parity and <span id="prose-headline-di" class="font-mono text-sm">0.58</span> is our live 2026 H2 headline), public progress can look like it is slowing down right as the internal frontier pulls away.
           </p>
         </div>
       </div>
@@ -275,7 +386,7 @@
           <div class="px-5 sm:px-6 py-4 border-b border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#fafaf9]">
             <div>
               <h3 class="font-serif text-lg font-medium text-ink">Figure 1. Internal vs. Public Frontier Overhang Simulator</h3>
-              <p class="text-xs text-slateMuted mt-0.5">24-month projection starting from the late-2026 frontier (<span id="fig1-base-eci" class="font-mono">ECI 172.9</span>). Default anchored to live Section 3 Dulling Index.</p>
+              <p class="text-xs text-slateMuted mt-0.5">24-month projection starting from the late-2026 frontier (<span id="fig1-base-eci" class="font-mono">ECI 172.4</span>). Default anchored to live Section 3 Dulling Index.</p>
             </div>
             <!-- Preset Buttons -->
             <div class="flex flex-wrap gap-1.5" id="overhang-presets">
@@ -283,10 +394,10 @@
                 Pre-RSI Baseline
               </button>
               <button data-preset="late2026" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-tealDeep bg-teal-50/70 text-tealDeep transition-colors">
-                Late-2026 (Headline · DI=0.60)
+                Late-2026 (Headline · DI=0.58)
               </button>
               <button data-preset="late2026_upper" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-tealDeep hover:text-tealDeep transition-colors">
-                Late-2026 (Pure Lag · L=5.3m)
+                Late-2026 (Pure Lag · L=5.7m)
               </button>
               <button data-preset="highrsi" type="button" class="preset-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-borderSubtle bg-white text-slateMuted hover:border-amberRust hover:text-amberRust transition-colors">
                 High-RSI Stress Test
@@ -294,9 +405,15 @@
             </div>
           </div>
 
+          <!-- Plain-English Chart Guide -->
+          <div class="px-5 sm:px-6 py-2.5 border-b border-borderSubtle bg-white text-xs text-slateMuted leading-relaxed">
+            <strong class="font-mono text-ink uppercase tracking-wider mr-1.5">Plain English:</strong>
+            The <strong class="text-tealDeep">green line</strong> is how smart a lab's private AI gets if it speeds up its own research. The <strong class="text-steelBlue">dashed line</strong> is what the public gets. The <strong class="text-amberRust">shaded orange band</strong> is how far behind the public falls over 2 years. Drag the sliders to test your own assumptions.
+          </div>
+
           <!-- Empirical Preset Rationale Strip -->
           <div id="preset-rationale" class="px-5 sm:px-6 py-2.5 border-b border-borderSubtle bg-teal-50/35 text-xs text-slateMuted font-mono leading-relaxed">
-            Default anchor: reasoning-era frontier pace (16.4 pts/yr), METR Nov 2026 speedup (1.9×), 2.0-month internal lead, and live 2026 H2 Dulling Index (0.60).
+            Default anchor: reasoning-era frontier pace (16.2 pts/yr), METR Nov 2026 speedup (1.9×), 2.0-month internal lead, and live 2026 H2 Dulling Index (0.58).
           </div>
 
           <!-- KPI Strip -->
@@ -330,9 +447,9 @@
               <div>
                 <div class="flex justify-between items-baseline mb-1.5">
                   <label for="slider-r0" class="text-xs font-medium text-ink">Baseline Progress Rate (<span class="font-mono">r₀</span>)</label>
-                  <span id="val-r0" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">16.4 pts/yr</span>
+                  <span id="val-r0" class="text-xs font-mono font-semibold text-tealDeep tabular-nums">16.2 pts/yr</span>
                 </div>
-                <input id="slider-r0" type="range" min="6" max="26" step="0.2" value="16.4" />
+                <input id="slider-r0" type="range" min="6" max="26" step="0.2" value="16.2" />
                 <div class="flex justify-between text-xs font-mono text-slateMuted mt-1">
                   <span>6 pts/yr</span>
                   <span>26 pts/yr</span>
@@ -366,16 +483,16 @@
               <div class="pt-2 border-t border-borderSubtle">
                 <div class="flex justify-between items-baseline mb-1.5">
                   <label for="slider-di" class="text-xs font-medium text-ink">Public Dulling Index (<span class="font-mono">DI</span>)</label>
-                  <span id="val-di" class="text-xs font-mono font-semibold text-amberRust tabular-nums">0.60</span>
+                  <span id="val-di" class="text-xs font-mono font-semibold text-amberRust tabular-nums">0.58</span>
                 </div>
-                <input id="slider-di" type="range" min="0.40" max="1.00" step="0.01" value="0.60" />
+                <input id="slider-di" type="range" min="0.40" max="1.00" step="0.01" value="0.58" />
                 <div class="flex justify-between text-xs font-mono text-slateMuted mt-1">
                   <span>0.40 (Heavy)</span>
-                  <span class="text-amberRust">0.60 (26 H2)</span>
+                  <span id="slider-di-anchor-lbl" class="text-amberRust">0.58 (26 H2)</span>
                   <span>1.00 (Parity)</span>
                 </div>
-                <p class="text-xs text-slateMuted leading-snug mt-2">
-                  Same scale as Section 3: <span class="font-mono text-ink">1.00</span> means public models keep pace with internal gains, while <span class="font-mono text-amberRust">0.60</span> means public R&amp;D and coding scores advance 40% slower.
+                <p id="slider-di-explain" class="text-xs text-slateMuted leading-snug mt-2">
+                  Same scale as Section 3: <span class="font-mono text-ink">1.00</span> means public models keep pace with internal gains, while <span class="font-mono text-amberRust">0.58</span> means public R&amp;D and coding scores advance 42% slower.
                 </p>
               </div>
             </div>
@@ -402,7 +519,7 @@
               </div>
 
               <p class="text-[11px] text-slateMuted leading-relaxed mt-3 pt-2.5 border-t border-borderSubtle">
-                <strong class="font-mono text-ink uppercase">Model Note:</strong> Keeping <span class="font-mono">s</span> constant is a simple linear approximation. Real progress could bend down under compute limits or curve up if speedup compounds. The <span class="font-mono">L = 2.0 mo</span> anchor reflects METR's early-2026 internal frontier lead and dated <span class="font-mono">eval→GA</span> lags (14d to 47d), while <span class="font-mono">L = 5.3 mo</span> uses <span class="font-mono">cutoff→GA</span> as a pure-lag upper bound (which also includes training pipeline time).
+                <strong class="font-mono text-ink uppercase">Model Note:</strong> Keeping <span class="font-mono">s</span> constant is a simple linear approximation. Real progress could bend down under compute limits or curve up if speedup compounds. The <span class="font-mono">L = 2.0 mo</span> anchor reflects METR's early-2026 internal frontier lead and dated <span class="font-mono">eval→GA</span> lags (14d to 47d), while the Pure Lag preset uses the 2026 closed median <span class="font-mono">cutoff→GA</span> as an upper bound (which also includes training pipeline time).
               </p>
             </div>
           </div>
@@ -424,7 +541,7 @@
             Our first signal measures how long models sit inside labs before launch using public primary records: official knowledge cutoffs, dated pre-deployment safety evaluations (METR and AISI), restricted preview announcements, and general availability (GA) dates. Every date links straight to its source, and missing dates stay explicit <code class="font-mono text-sm bg-gray-100 px-1.5 py-0.5 rounded">null</code> values instead of guesses.
           </p>
           <p>
-            Across 34 frontier and open-weight releases, two patterns stand out. First, there is a wide <strong>disclosure gap</strong>: <span id="prose-missing-eval" class="font-mono font-semibold text-ink">29/34</span> releases do not state an exact pre-deployment eval date, even though METR's dated Claude 5.x audits show pre-deployment lags stretching from <span class="font-mono text-ink">14d</span> to <span class="font-mono text-ink">47d</span> by late 2026. Second, release holdbacks and gated previews spread across the whole industry in 2026: Anthropic kept <em>Claude Mythos Preview</em> (<span class="font-mono text-amberRust">GA = null</span>) inside Project Glasswing and on Nov 30 paused broad frontier launches while delaying its next pretraining run by 6+ weeks; OpenAI canceled <em>GPT-6.1 Astra</em> (<span class="font-mono text-amberRust">GA = null</span>) over safety regressions; Google DeepMind and OpenAI both ran 13-day restricted cyber previews (<em>GPT-5.6 Sol</em>, <em>Gemini 4 Argon</em>, <em>Gemini 4 Carbon</em>); and on Dec 3 to Dec 7, Chinese lab MiniMax delayed open weights for <em>MiniMax M4</em> (<span class="font-mono text-amberRust">GA = null</span>) while shipping a cyber-attenuated public API.
+            Across <span id="prose-total-models" class="font-mono font-semibold text-ink">39</span> frontier and open-weight releases, two patterns stand out. First, there is a wide <strong>disclosure gap</strong>: <span id="prose-missing-eval" class="font-mono font-semibold text-ink">34/39</span> releases do not state an exact pre-deployment eval date, even though METR's dated Claude 5.x audits show pre-deployment lags stretching from <span class="font-mono text-ink">14d</span> to <span class="font-mono text-ink">47d</span> by late 2026. Second, release holdbacks and gated previews spread across the whole industry in 2026: Anthropic restricted <em>Claude Mythos Preview</em> (<span class="font-mono text-amberRust">GA = null</span>) to Project Glasswing and on Dec 10 confirmed an internal-only <em>Model 7</em> (<span class="font-mono text-amberRust">GA = null</span>) crossed its 2× Automated AI R&amp;D threshold; OpenAI canceled <em>GPT-6.1 Astra</em> and restricted <em>GPT-6.2 Cyber</em> (<span class="font-mono text-amberRust">GA = null</span>) even as it shipped <em>GPT-6.3 Astra</em> on Dec 11; Google DeepMind and OpenAI both ran 13-day restricted cyber previews (<em>GPT-5.6 Sol</em>, <em>Gemini 4 Argon</em>, <em>Gemini 4 Carbon</em>); and MiniMax still withholds <em>MiniMax M4</em> open weights while DeepSeek (<em>V4.1-Flash-1214</em>) and Amazon (<em>Ergo</em>) continue open releases.
           </p>
         </div>
       </div>
@@ -443,6 +560,12 @@
             </span>
           </div>
 
+          <!-- Plain-English Chart Guide -->
+          <div class="px-5 sm:px-6 py-2.5 border-b border-borderSubtle bg-white text-xs text-slateMuted leading-relaxed">
+            <strong class="font-mono text-ink uppercase tracking-wider mr-1.5">Plain English:</strong>
+            Each horizontal bar is one AI model's journey from training cutoff to public release. <strong class="text-amberRust">Orange diamonds</strong> mark models that were delayed behind private previews, restricted to cyber defenders, or never released publicly at all. Click any row to open the original source links.
+          </div>
+
           <!-- Summary Audit Strip -->
           <div id="lag-summary-strip" class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-borderSubtle border-b border-borderSubtle bg-white text-xs">
             <!-- Populated via JS -->
@@ -451,7 +574,7 @@
           <!-- Filter Pills & Legend -->
           <div class="px-5 sm:px-6 py-3.5 border-b border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
             <div class="flex flex-wrap gap-1.5" id="lab-filters">
-              <button data-lab="All" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-ink text-white transition-colors">All (34)</button>
+              <button data-lab="All" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-ink text-white transition-colors">All (39)</button>
               <button data-lab="Withheld" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-amber-50 text-amberRust border border-amber-200 hover:bg-amber-100 transition-colors">Withheld / Gated</button>
               <button data-lab="Anthropic" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-slateMuted hover:bg-gray-200 transition-colors">Anthropic</button>
               <button data-lab="OpenAI" type="button" class="lab-filter-btn px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-slateMuted hover:bg-gray-200 transition-colors">OpenAI</button>
@@ -486,7 +609,7 @@
               <summary class="px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-gray-100/70 transition-colors">
                 <div class="flex items-center gap-2 text-xs font-mono font-semibold text-ink">
                   <span class="chevron-rot inline-block transition-transform duration-150">▸</span>
-                  <span>Inspect Raw Release-Lag Table &amp; Primary Source URLs (<span id="lag-table-count">29</span> rows)</span>
+                  <span>Inspect Raw Release-Lag Table &amp; Primary Source URLs (<span id="lag-table-count">39</span> rows)</span>
                 </div>
                 <div class="flex items-center gap-2">
                   <button id="btn-download-lags-fig" type="button" class="px-2.5 py-1 rounded border border-borderSubtle bg-white text-xs font-mono text-slateMuted hover:border-tealDeep hover:text-tealDeep transition-colors">
@@ -559,6 +682,12 @@
             </span>
           </div>
 
+          <!-- Plain-English Chart Guide (adapts to selected mode) -->
+          <div id="fig3-plain-guide" class="px-5 sm:px-6 py-2.5 border-b border-borderSubtle bg-white text-xs text-slateMuted leading-relaxed">
+            <strong class="font-mono text-ink uppercase tracking-wider mr-1.5">Plain English:</strong>
+            Left chart compares public coding/AI research scores (<strong class="text-tealDeep">green</strong>) against general math/reasoning scores (<strong class="text-steelBlue">slate</strong>). Right chart divides their growth: near <strong class="font-mono text-ink">1.0</strong> means normal pace; dipping into the <strong class="text-amberRust">orange zone (&lt;0.80)</strong> means coding/research is falling behind.
+          </div>
+
           <!-- Mode Toggle -->
           <div class="px-5 sm:px-6 py-3.5 border-b border-borderSubtle bg-white flex flex-wrap items-center justify-between gap-3">
             <div class="inline-flex flex-wrap rounded-lg border border-borderSubtle p-1 bg-[#fafaf9] gap-0.5" id="dulling-mode-toggle">
@@ -609,7 +738,7 @@
             </div>
 
             <div id="custom-basket-note" class="hidden mt-3 px-3.5 py-2 rounded-lg bg-teal-50/60 border border-teal-200 text-xs text-tealDeep font-mono">
-              Custom basket active: running live 5%–95% filtered IRT domain refit across 182 Epoch models with 40-draw client-side benchmark bootstrap.
+              Custom basket active: running live 5%–95% filtered IRT domain refit across Epoch models with 40-draw client-side benchmark bootstrap.
             </div>
 
             <!-- Epoch Minimum Rule Warning -->
@@ -637,7 +766,7 @@
           <!-- Positive Control Banner (Visible in Cyber mode) -->
           <div id="cyber-control-banner" class="hidden px-5 sm:px-6 py-4 border-b border-borderSubtle bg-amber-50/55 text-xs text-ink leading-relaxed">
             <strong class="text-amberRust font-mono uppercase tracking-wider mr-1.5">Real 2026 Positive Control (Epoch Cyber ECI):</strong>
-            In April 2026, Anthropic kept <em>Claude Mythos Preview</em> (<span class="font-mono font-semibold">164.82</span> Cyber ECI) restricted to Project Glasswing while shipping <em>Claude Opus 4.7</em> to the public at <span class="font-mono font-semibold">154.94</span> Cyber ECI (<span class="font-mono text-amberRust font-semibold">−3.05 pts</span> below Opus 4.6, even though General ECI rose <span class="font-mono">+1.13 pts</span>). Public <span class="font-mono">Cyber − General</span> dropped by <span class="font-mono text-amberRust font-semibold">−4.18 pts</span>, leaving restricted Mythos <span class="font-mono text-amberRust font-semibold">+9.88 pts</span> ahead until <em>Opus 5</em> (Jul 2026) and <em>Opus 5.5</em> (Sep 2026) closed the gap.
+            In April 2026, Anthropic kept <em>Claude Mythos Preview</em> (<span class="font-mono font-semibold">164.82</span> Cyber ECI) restricted to Project Glasswing while shipping <em>Claude Opus 4.7</em> to the public at <span class="font-mono font-semibold">154.94</span> Cyber ECI (<span class="font-mono text-amberRust font-semibold">−3.05 pts</span> below Opus 4.6, even though General ECI rose <span class="font-mono">+1.15 pts</span>). Public <span class="font-mono">Cyber − General</span> dropped by <span class="font-mono text-amberRust font-semibold">−4.20 pts</span>, leaving restricted Mythos <span class="font-mono text-amberRust font-semibold">+9.88 pts</span> ahead until <em>Opus 5</em> (Jul 2026) and <em>Opus 5.5</em> (Sep 2026) closed the gap.
           </div>
 
           <!-- Dual Panel SVG Chart -->
@@ -726,7 +855,7 @@
           </div>
         </div>
 
-        <!-- Forensic Breakdown: Why Did Pure SWE Drop to 0.43? -->
+        <!-- Forensic Breakdown: Why Did Pure SWE Drop? -->
         <div id="swe-forensic-breakdown" class="mt-6 bg-white border border-amber-200/90 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
@@ -736,34 +865,34 @@
             <span class="text-[11px] font-mono text-slateMuted">Click "MirrorCode" in the chips above to test this live</span>
           </div>
           <h3 class="font-serif text-xl sm:text-2xl font-medium text-ink mb-2">
-            Why Did Pure SWE Drop to 0.43?
+            Why Did Pure SWE Drop to <span id="forensic-swe-di">0.41</span>?
           </h3>
           <p class="text-[14px] text-slateMuted leading-relaxed mb-4">
-            Pulling the raw per-model, per-benchmark scores out of Epoch's December 9 snapshot shows the drop is <strong>roughly half measurement/composition effect and half genuine coding lag</strong>:
+            Pulling the raw per-model, per-benchmark scores out of Epoch's live archive shows the drop is <strong>roughly half measurement/composition effect and half genuine coding lag</strong>:
           </p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-[13.5px] leading-relaxed">
             <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
               <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberRust mb-1">1. MirrorCode Lab Split (Half the Drop)</div>
               <p class="text-slateMuted">
-                Anthropic scores <strong>+9 to +11 ECI pts above</strong> its General ECI on <code class="font-mono text-xs text-ink">MirrorCode</code> all year (<em>Fable 5.1</em> 93.3%, <em>Opus 5</em> 87.8%), while OpenAI and DeepMind have lagged it by <strong>-5 to -12 pts</strong> since Q1 (<em>GPT-6.2 Astra</em> -6.2, <em>Gemini 4 Neon</em> -8.4). Dropping <code class="font-mono text-xs text-ink">MirrorCode</code> alone lifts the 2026 H2 combined Dulling Index from <strong>0.60</strong> to <strong>0.80</strong>.
+                Anthropic scores <strong>+9 to +11 ECI pts above</strong> its General ECI on <code class="font-mono text-xs text-ink">MirrorCode</code> all year (<em>Fable 5.1</em> 93.3%, <em>Opus 5</em> 87.8%), while OpenAI and DeepMind have lagged it by <strong>-5 to -12 pts</strong> since Q1. Dropping <code class="font-mono text-xs text-ink">MirrorCode</code> alone lifts the 2026 H2 combined Dulling Index from <strong id="forensic-comb-di">0.58</strong> to <strong id="forensic-mirror-di">0.81</strong>.
               </p>
             </div>
             <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
               <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberRust mb-1">2. Claude Fable 5.2 Excluded at n=1</div>
               <p class="text-slateMuted">
-                In 2026 H1, Anthropic held 2 of the top 3 Pure SWE slots (DI = 1.05). In 2026 H2, <em>Claude Fable 5.2</em> (the #1 model overall at 172.9 ECI, scoring 69.9% on <code class="font-mono text-xs text-ink">FrontierSWE</code> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only <strong>1</strong> SWE score in Epoch's snapshot so far, excluding it under our strict <code class="font-mono text-xs text-ink">&gt;= 2</code> benchmark rule.
+                In 2026 H1, Anthropic held 2 of the top 3 Pure SWE slots. In 2026 H2, <em>Claude Fable 5.2</em> (the #1 model overall at <span id="forensic-fable-eci">172.4</span> ECI, scoring 69.9% on <code class="font-mono text-xs text-ink">FrontierSWE</code> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only <strong>1</strong> SWE score in Epoch's snapshot so far, excluding it under our strict <code class="font-mono text-xs text-ink">&gt;= 2</code> benchmark rule.
               </p>
             </div>
             <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
-              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-tealDeep mb-1">3. Control Surged +9.86 Pts (Not an Absolute Fall)</div>
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-tealDeep mb-1">3. Control Surged <span id="forensic-ctrl-hdr">+9.57</span> Pts (Not an Absolute Fall)</div>
               <p class="text-slateMuted">
-                Pure SWE did <strong>not</strong> decline in absolute terms: it rose <strong>+4.24 ECI pts</strong> from 2026 H1 (161.22) to 2026 H2 (165.46). The ratio looks steep because Control ECI jumped <strong>+9.86 pts</strong> (160.97 to 170.83) on reasoning and planning suites like <em>SpireClimb</em>, <em>SimpleBench</em>, and <em>Mystery Game Puzzles</em> (+4.24 / +9.86 = 0.43).
+                Pure SWE did <strong>not</strong> decline in absolute terms: it rose <strong id="forensic-swe-delta">+3.98 ECI pts</strong> from 2026 H1 to 2026 H2. The ratio looks steep because Control ECI jumped <strong id="forensic-ctrl-delta">+9.57 pts</strong> on reasoning and planning suites like <em>SpireClimb</em>, <em>SimpleBench</em>, and <em>Mystery Game Puzzles</em> (<span id="forensic-swe-ratio">+3.98 / +9.57 = 0.41</span>).
               </p>
             </div>
             <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
               <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-tealDeep mb-1">4. A Real Residual Coding Lag Still Remains</div>
               <p class="text-slateMuted">
-                Even without <code class="font-mono text-xs text-ink">MirrorCode</code>, <code class="font-mono text-xs text-ink">FrontierCode</code> lagged General ECI by <strong>-2.5 to -4.6 pts</strong> across all three US labs in Sep to Oct, and <em>Gemini 4 Neon</em> sits below its General ECI on every R&amp;D/SWE eval so far (<em>FrontierSWE</em> -2.8, <em>PostTrainBench</em> -3.2). Whether that reflects faster RL on math/puzzles or cyber-related coding attenuation will clarify as new weekly evals land.
+                Even without <code class="font-mono text-xs text-ink">MirrorCode</code>, <code class="font-mono text-xs text-ink">FrontierCode</code> lagged General ECI by <strong>-2.5 to -4.6 pts</strong> across all three US labs in Sep to Oct, and <em>Gemini 4 Neon</em> sits below its General ECI on every R&amp;D/SWE eval so far. As Epoch independently grades OpenAI's Dec 11 <em>GPT-6.3 Astra</em> and fills in SWE suites, we will see whether this gap heals or sticks.
               </p>
             </div>
           </div>
@@ -897,7 +1026,7 @@
                     The Dulling Index
                     <div class="text-[11px] font-mono text-tealDeep">This Tracker · Weekly</div>
                   </td>
-                  <td class="py-2.5 px-3 text-ink align-top">Cross-generation &amp; per-lab Day-0 domain residuals (AI R&amp;D, SWE, Cyber vs. General ECI) + 34 release timelines.</td>
+                  <td class="py-2.5 px-3 text-ink align-top">Cross-generation &amp; per-lab Day-0 domain residuals (AI R&amp;D, SWE, Cyber vs. General ECI) + <span id="landscape-total-models">39</span> release timelines.</td>
                   <td class="py-2.5 px-3 text-ink align-top">Directly tests the <a href="https://www.dwarkesh.com/p/no-internal-external-gap" target="_blank" rel="noopener" class="text-tealDeep underline underline-offset-2">Dwarkesh / Tim Hua</a> loophole: even if models deploy publicly, are SWE/R&amp;D abilities quietly held below general parity?</td>
                 </tr>
               </tbody>
@@ -2046,6 +2175,8 @@
         const warningEl = document.getElementById('min-basket-warning');
         const customNote = document.getElementById('custom-basket-note');
         const leftLegend = document.getElementById('left-panel-legend');
+        const plainGuide = document.getElementById('fig3-plain-guide');
+        const nEciModels = DATA.dulling_index.interactive_score_matrix.length;
 
         if (dullingMode === 'rd' || dullingMode === 'per_lab') {
           assignerPanel.classList.remove('hidden');
@@ -2072,6 +2203,9 @@
           const ctrlIds = ctrlB.map((b) => b.id);
 
           if (dullingMode === 'rd') {
+            if (plainGuide) {
+              plainGuide.innerHTML = `<strong class="font-mono text-ink uppercase tracking-wider mr-1.5">Plain English:</strong> Left chart compares public coding/AI research scores (<strong class="text-tealDeep">green</strong>) against general math/reasoning scores (<strong class="text-steelBlue">slate</strong>). Right chart divides their growth: near <strong class="font-mono text-ink">1.0</strong> means normal pace; dipping into the <strong class="text-amberRust">orange zone (&lt;0.80)</strong> means coding/research is falling behind.`;
+            }
             document.getElementById('left-panel-title').textContent = 'A. Top-3 Frontier Domain ECI (90% CI)';
             document.getElementById('right-panel-title').textContent = 'B. Dulling Index (ΔTreatment / ΔControl)';
             document.getElementById('right-panel-legend').innerHTML = '<span>1.0 = Parity</span><span class="text-amberRust">&lt;0.80 = Alert</span>';
@@ -2086,7 +2220,7 @@
               customNote.textContent = `Precomputed B=300 joint bootstrap (${presetData.label}): ${presetData.description}`;
             } else {
               customNote.classList.remove('hidden');
-              customNote.textContent = 'Custom basket active: running live 5%–95% filtered IRT domain refit across 182 Epoch models with 40-draw client-side benchmark bootstrap.';
+              customNote.textContent = `Custom basket active: running live 5%–95% filtered IRT domain refit across ${nEciModels} Epoch models with 40-draw client-side benchmark bootstrap.`;
             }
 
             const traj = presetData
@@ -2098,22 +2232,27 @@
             const last = traj[traj.length - 1];
             if (last && last.dulling_index !== null) {
               const ciTxt = last.dulling_index_ci_90 ? `[${last.dulling_index_ci_90[0].toFixed(2)}, ${last.dulling_index_ci_90[1].toFixed(2)}]` : '';
+              const ciHi = last.dulling_index_ci_90 ? last.dulling_index_ci_90[1].toFixed(2) : '';
               const diCol = last.dulling_index < 0.8 ? 'text-amberRust' : 'text-tealDeep';
+              const gapTxt = `${last.gap >= 0 ? '+' : ''}${last.gap.toFixed(2)}`;
               let note = `Live custom-basket recomputation across ${last.n_eligible_models} eligible 2026 H2 models.`;
               if (activeSubKey === 'combined') {
-                note = `Upper 90% bound barely touches 1.01 because mid-Nov 2026 releases (<em>Gemini 4 Neon</em>, <em>GPT-6.2 Astra</em>, <em>Claude Fable 5.2</em>) have only 2–3 non-saturated external R&amp;D/SWE benchmarks scored so far. Use the <strong>Pure AI R&amp;D</strong> vs. <strong>Pure SWE</strong> presets above or switch to <strong>Per-Lab Comparison</strong> to see what drives the dip.`;
+                note = `Upper 90% bound reaches ${ciHi} because late-2026 releases (<em>Gemini 4 Neon</em>, <em>GPT-6.2 Astra</em>, <em>Claude Fable 5.2</em>) still have only 2–3 non-saturated external R&amp;D/SWE benchmarks scored so far. Use the <strong>Pure AI R&amp;D</strong> vs. <strong>Pure SWE</strong> presets above or switch to <strong>Per-Lab Comparison</strong> to see what drives the dip.`;
               } else if (activeSubKey === 'pure_rd') {
-                note = `<strong>Critical disaggregation:</strong> On pure ML research &amp; autonomy benchmarks alone (<em>PostTrainBench</em>, <em>WeirdML</em>, <em>METR Time Horizons</em>), public frontier models show <strong>no dulling</strong> (DI = 0.90, T−C = +0.91).`;
+                note = `<strong>Critical disaggregation:</strong> On pure ML research &amp; autonomy benchmarks alone (<em>PostTrainBench</em>, <em>WeirdML</em>, <em>METR Time Horizons</em>), public frontier models show <strong>no dulling</strong> (DI = ${last.dulling_index.toFixed(2)}, T−C = ${gapTxt}).`;
               } else if (activeSubKey === 'pure_swe') {
-                note = `<strong>SWE drives the 2026 H2 dip:</strong> Software engineering benchmarks drop to DI = 0.43 (T−C = −5.37 pts), led by <em>MirrorCode</em> &amp; <em>FrontierSWE</em> lags on <em>Gemini 4 Neon</em> and <em>GPT-6.2 Astra</em>. Note: <em>Claude Fable 5.2</em> has only 1 scored SWE benchmark so far and is excluded by the ≥2 rule.`;
+                note = `<strong>SWE drives the 2026 H2 dip:</strong> Software engineering benchmarks sit at DI = ${last.dulling_index.toFixed(2)} (T−C = ${gapTxt} pts), led by <em>MirrorCode</em> &amp; <em>FrontierSWE</em> lags on <em>Gemini 4 Neon</em> and <em>GPT-6.2 Astra</em>. Note: <em>Claude Fable 5.2</em> has only 1 scored SWE benchmark so far and is excluded by the ≥2 rule.`;
               } else if (activeSubKey === 'no_games') {
-                note = `<strong>Control-basket check:</strong> Dropping all 5 games/planning benchmarks (Chess, Mystery Game, EBR-bench, Furniture Assembly, SpireClimb) deepens the gap to −6.27 pts (DI = 0.56), confirming the dip is not a games-control artifact.`;
+                note = `<strong>Control-basket check:</strong> Dropping all 5 games/planning benchmarks (Chess, Mystery Game, EBR-bench, Furniture Assembly, SpireClimb) deepens the gap to ${gapTxt} pts (DI = ${last.dulling_index.toFixed(2)}), confirming the dip is not a games-control artifact.`;
               }
               document.getElementById('dulling-caveat-text').innerHTML =
-                `2026 H2 point estimate = <strong class="font-mono ${diCol}">${last.dulling_index.toFixed(2)}</strong> (90% CI <span class="font-mono text-ink">${ciTxt}</span>, T−C = <span class="font-mono text-ink">${last.gap >= 0 ? '+' : ''}${last.gap.toFixed(2)} pts</span>). ${note}`;
+                `2026 H2 point estimate = <strong class="font-mono ${diCol}">${last.dulling_index.toFixed(2)}</strong> (90% CI <span class="font-mono text-ink">${ciTxt}</span>, T−C = <span class="font-mono text-ink">${gapTxt} pts</span>). ${note}`;
             }
           } else {
             // PER-LAB COMPARISON MODE
+            if (plainGuide) {
+              plainGuide.innerHTML = `<strong class="font-mono text-ink uppercase tracking-wider mr-1.5">Plain English:</strong> Each line tracks one AI company's best public models over time. Above <strong class="font-mono text-ink">0</strong> means coding/research is stronger than general smarts; dropping below <strong class="font-mono text-amberRust">0</strong> means coding/research is lagging behind. Dashed lines are open-weight models for comparison.`;
+            }
             renderPerLabPills();
             document.getElementById('left-panel-title').textContent = 'A. Within-Lab Frontier Residual (T − C over Time)';
             document.getElementById('right-panel-title').textContent = 'B. 2026 H1 → H2 Within-Lab Dulling Index';
@@ -2140,14 +2279,25 @@
               return `<span class="font-mono text-ink font-semibold">${esc(LAB_META[l].short)}</span> (DI=${di}, T−C=${g})`;
             }).join(' · ');
 
+            const fmtLab = (lab) => {
+              const r = perLabMap[lab];
+              if (!r || !r.frontier_sequence?.length || r.latest_gap === null || r.latest_gap === undefined) return '';
+              const mName = r.frontier_sequence[r.frontier_sequence.length - 1].model;
+              const g = `${r.latest_gap >= 0 ? '+' : ''}${r.latest_gap.toFixed(2)}`;
+              return `<em>${esc(mName)}</em> ${g}`;
+            };
+
             document.getElementById('dulling-caveat-text').innerHTML =
               `<strong>Within-Lab (${esc(presetLabel)}):</strong> ${summaryBits}. ` +
               (activeSubKey === 'combined'
-                ? `In 2026 H2, <em>OpenAI</em> (GPT-6.2 Astra −6.95) and <em>Google DeepMind</em> (Gemini 4 Neon −7.46) show sharp negative T−C swings, while <em>Anthropic</em> (Claude Fable 5.2 +1.06) and open-weight controls (<em>DeepSeek V4.1 Flash</em> +4.18, <em>Qwen4-Max</em> +1.09) stay positive.`
+                ? `In 2026 H2, <em>OpenAI</em> (${fmtLab('OpenAI')}) and <em>Google DeepMind</em> (${fmtLab('Google DeepMind')}) show sharp negative T−C swings, while <em>Anthropic</em> (${fmtLab('Anthropic')}) and open-weight controls (${fmtLab('DeepSeek')}, ${fmtLab('Alibaba')}) stay positive.`
                 : `Try switching between <strong>Pure AI R&amp;D</strong> and <strong>Pure SWE</strong> above to see how each lab's residual splits across ML research vs. software engineering.`);
           }
         } else {
           // CYBER POSITIVE CONTROL MODE
+          if (plainGuide) {
+            plainGuide.innerHTML = `<strong class="font-mono text-ink uppercase tracking-wider mr-1.5">Plain English:</strong> This is our "smoke alarm test" on a confirmed holdback. When Anthropic kept <em>Claude Mythos</em> private in April 2026 and shipped <em>Opus 4.7</em> publicly, public cyber scores fell sharply (orange bar below 0) while general smarts kept rising, proving this method catches real holdbacks.`;
+          }
           assignerPanel.classList.add('hidden');
           perLabControls.classList.add('hidden');
           cyberBanner.classList.remove('hidden');
@@ -2506,6 +2656,138 @@
       }
 
       // =========================================================
+      // MODULE 0: PLAIN-ENGLISH VERDICT & LIVE WEEKLY UPDATE LOG
+      // =========================================================
+      function renderPlainEnglishVerdict() {
+        const container = document.getElementById('plain-verdict-rows');
+        if (!container || !DATA) return;
+
+        const pureRdLast = DATA.dulling_index.sub_baskets?.pure_rd?.trajectory?.slice(-1)[0];
+        const pureSweLast = DATA.dulling_index.sub_baskets?.pure_swe?.trajectory?.slice(-1)[0];
+        const rdVal = pureRdLast ? pureRdLast.dulling_index : 0.89;
+        const sweVal = pureSweLast ? pureSweLast.dulling_index : 0.41;
+        const withheldCount = DATA.release_lags.summary.withheld_models;
+        const gatedCount = DATA.release_lags.models.filter(
+          (m) => !m.withheld && !m.is_open_weight && (m.dates.preview_or_api_date || '').startsWith('2026-') && m.intervals_days.preview_to_ga !== null && m.intervals_days.preview_to_ga >= 7
+        ).length;
+
+        const rdOk = rdVal >= 0.80;
+        const sweOk = sweVal >= 0.80;
+
+        container.innerHTML = `
+          <div class="py-1.5 border-b border-borderSubtle/70">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-ink whitespace-nowrap">AI Research</span>
+              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold ${rdOk ? 'bg-teal-50 text-tealDeep border border-teal-200' : 'bg-amber-50 text-amberRust border border-amber-200'}">${rdVal.toFixed(2)} · ${rdOk ? 'Normal' : 'Lagging'}</span>
+            </div>
+            <div class="text-[11px] text-slateMuted mt-0.5">${rdOk ? 'No broad throttling on pure ML research yet.' : 'Pure AI research is now trailing general smarts.'}</div>
+          </div>
+          <div class="py-1.5 border-b border-borderSubtle/70">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-ink whitespace-nowrap">Coding (SWE)</span>
+              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold ${sweOk ? 'bg-teal-50 text-tealDeep border border-teal-200' : 'bg-amber-50 text-amberRust border border-amber-200'}">${sweVal.toFixed(2)} · ${sweOk ? 'Normal' : 'Watching'}</span>
+            </div>
+            <div class="text-[11px] text-slateMuted mt-0.5">${sweOk ? 'Public coding tests are keeping pace.' : 'Half test-mix effect, half real gap at OpenAI &amp; Google.'}</div>
+          </div>
+          <div class="pt-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-ink whitespace-nowrap">Holdbacks</span>
+              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-amber-50 text-amberRust border border-amber-200">${withheldCount} Held · ${gatedCount} Gated</span>
+            </div>
+            <div class="text-[11px] text-slateMuted mt-0.5">Private or restricted models became routine in 2026.</div>
+          </div>
+        `;
+      }
+
+      function renderUpdatesLog() {
+        const log = Array.isArray(DATA?.updates_log) ? DATA.updates_log : [];
+        const bodyEl = document.getElementById('latest-update-body');
+        const dateEl = document.getElementById('latest-update-date');
+        const badgeEl = document.getElementById('latest-update-badge');
+        const histWrap = document.getElementById('update-history-wrap');
+        const histLabel = document.getElementById('update-history-label');
+        const histList = document.getElementById('update-history-list');
+        if (!bodyEl || !log.length) return;
+
+        const latest = log[0];
+        if (dateEl) dateEl.textContent = latest.date || '';
+        if (badgeEl) badgeEl.textContent = latest.status_badge || 'Weekly Refresh';
+
+        const snap = latest.metrics_snapshot || {};
+        const pillsHtml = snap.combined_di !== undefined ? `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="rounded-lg border border-borderSubtle bg-[#fcfcfb] px-3 py-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slateMuted">Headline Score</div>
+              <div class="text-base font-mono font-semibold ${snap.combined_di < 0.8 ? 'text-amberRust' : 'text-tealDeep'} tabular-nums">${Number(snap.combined_di).toFixed(2)}</div>
+            </div>
+            <div class="rounded-lg border border-borderSubtle bg-[#fcfcfb] px-3 py-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slateMuted">Pure AI Research</div>
+              <div class="text-base font-mono font-semibold ${snap.pure_rd_di < 0.8 ? 'text-amberRust' : 'text-tealDeep'} tabular-nums">${Number(snap.pure_rd_di).toFixed(2)}</div>
+            </div>
+            <div class="rounded-lg border border-borderSubtle bg-[#fcfcfb] px-3 py-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slateMuted">Coding (SWE)</div>
+              <div class="text-base font-mono font-semibold ${snap.pure_swe_di < 0.8 ? 'text-amberRust' : 'text-tealDeep'} tabular-nums">${Number(snap.pure_swe_di).toFixed(2)}</div>
+            </div>
+            <div class="rounded-lg border border-borderSubtle bg-[#fcfcfb] px-3 py-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slateMuted">Held Back / Tracked</div>
+              <div class="text-base font-mono font-semibold text-ink tabular-nums">${esc(snap.withheld_models)} <span class="text-xs font-normal text-slateMuted">/ ${esc(snap.total_lag_models)}</span></div>
+            </div>
+          </div>
+        ` : '';
+
+        const bulletsHtml = (latest.what_changed || []).map((item) => `
+          <li class="flex items-start gap-2.5">
+            <span class="mt-2 w-1.5 h-1.5 rounded-full bg-tealDeep shrink-0"></span>
+            <span>${esc(item)}</span>
+          </li>
+        `).join('');
+
+        bodyEl.innerHTML = `
+          <p class="text-[15.5px] font-medium text-ink leading-snug">${esc(latest.headline)}</p>
+          ${pillsHtml}
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-wider font-semibold text-slateMuted mb-2">What happened in this update</div>
+            <ul class="space-y-2 text-[13.5px] text-slateMuted leading-relaxed">${bulletsHtml}</ul>
+          </div>
+          <div class="rounded-lg border border-teal-200 bg-teal-50/50 p-4">
+            <div class="text-[11px] font-mono uppercase tracking-wider font-semibold text-tealDeep mb-1">What this means in plain English</div>
+            <p class="text-[13.5px] text-ink leading-relaxed">${esc(latest.what_it_means)}</p>
+          </div>
+        `;
+
+        const older = log.slice(1);
+        if (older.length && histWrap && histList) {
+          histWrap.classList.remove('hidden');
+          if (histLabel) {
+            histLabel.textContent = `Previous Weekly Updates (${older.length} older ${older.length === 1 ? 'snapshot' : 'snapshots'})`;
+          }
+          histList.innerHTML = older.map((entry) => {
+            const s = entry.metrics_snapshot || {};
+            const metaLine = s.combined_di !== undefined
+              ? `DI ${Number(s.combined_di).toFixed(2)} · Pure R&amp;D ${Number(s.pure_rd_di).toFixed(2)} · SWE ${Number(s.pure_swe_di).toFixed(2)} · ${s.withheld_models} Held`
+              : '';
+            const bHtml = (entry.what_changed || []).map((it) => `<li>${esc(it)}</li>`).join('');
+            return `
+              <div class="rounded-lg border border-borderSubtle bg-white p-4 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-semibold text-ink">${esc(entry.date)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10.5px] font-mono bg-gray-100 text-slateMuted">${esc(entry.status_badge || 'Update')}</span>
+                  </div>
+                  ${metaLine ? `<span class="text-[11px] font-mono text-slateMuted">${metaLine}</span>` : ''}
+                </div>
+                <div class="text-[13.5px] font-medium text-ink">${esc(entry.headline)}</div>
+                <ul class="list-disc pl-5 space-y-1 text-xs text-slateMuted leading-relaxed">${bHtml}</ul>
+                <p class="text-xs text-ink bg-[#fcfcfb] border border-borderSubtle rounded p-2.5 leading-relaxed">
+                  <strong class="font-mono uppercase text-[10.5px] text-tealDeep mr-1">Plain English:</strong>${esc(entry.what_it_means)}
+                </p>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // =========================================================
       // BOOTSTRAP & HYDRATE PAGE FROM data.json
       // =========================================================
       async function loadData() {
@@ -2521,19 +2803,56 @@
 
         // Header / Abstract / Footer provenance
         const snapDate = (DATA.meta.generated_at_utc || '').slice(0, 10);
-        document.getElementById('meta-snapshot-date').textContent = snapDate || '2026-12-09';
-        document.getElementById('meta-model-count').textContent = `${DATA.release_lags.summary.total_models} LAG / ${DATA.dulling_index.interactive_score_matrix.length} ECI`;
+        const totalModels = DATA.release_lags.summary.total_models;
+        const missingEval = DATA.release_lags.summary.null_audit.missing_pre_deploy_eval_date;
+        document.getElementById('meta-snapshot-date').textContent = snapDate || '2026-12-15';
+        document.getElementById('meta-model-count').textContent = `${totalModels} LAG / ${DATA.dulling_index.interactive_score_matrix.length} ECI`;
         document.getElementById('meta-boot-draws').textContent = `B=${DATA.dulling_index.methodology.bootstrap_draws} (90% CI)`;
         document.getElementById('prose-r0').textContent = `${DATA.frontier_r0.slope_eci_pts_per_year.toFixed(1)} pts/yr`;
         document.getElementById('fig1-base-eci').textContent = `ECI ${DATA.frontier_r0.latest_frontier_eci.toFixed(1)} (${DATA.frontier_r0.latest_frontier_model})`;
-        document.getElementById('prose-missing-eval').textContent = `${DATA.release_lags.summary.null_audit.missing_pre_deploy_eval_date}/${DATA.release_lags.summary.total_models}`;
+        document.getElementById('prose-missing-eval').textContent = `${missingEval}/${totalModels}`;
+        const proseTotalEl = document.getElementById('prose-total-models');
+        if (proseTotalEl) proseTotalEl.textContent = String(totalModels);
+        const landscapeTotalEl = document.getElementById('landscape-total-models');
+        if (landscapeTotalEl) landscapeTotalEl.textContent = String(totalModels);
 
-        const lastDI = DATA.dulling_index.rd_trajectory[DATA.dulling_index.rd_trajectory.length - 1];
+        const rdTraj = DATA.dulling_index.rd_trajectory;
+        const lastDI = rdTraj[rdTraj.length - 1];
+        const histDis = rdTraj.slice(1, -1).map((d) => d.dulling_index).filter((v) => v !== null);
+        const histRange = histDis.length ? `${Math.min(...histDis).toFixed(2)}–${Math.max(...histDis).toFixed(2)}` : '0.87–1.02';
         const pureRdLast = DATA.dulling_index.sub_baskets?.pure_rd?.trajectory?.slice(-1)[0];
         const pureSweLast = DATA.dulling_index.sub_baskets?.pure_swe?.trajectory?.slice(-1)[0];
         const hm = DATA.cyber_positive_control.holdback_metrics;
+        const headlineDi = lastDI.dulling_index.toFixed(2);
+        const slowerPct = Math.round((1 - lastDI.dulling_index) * 100);
+
+        const proseHeadlineEl = document.getElementById('prose-headline-di');
+        if (proseHeadlineEl) proseHeadlineEl.textContent = headlineDi;
+        const sliderAnchorEl = document.getElementById('slider-di-anchor-lbl');
+        if (sliderAnchorEl) sliderAnchorEl.textContent = `${headlineDi} (26 H2)`;
+        const sliderExplainEl = document.getElementById('slider-di-explain');
+        if (sliderExplainEl) {
+          sliderExplainEl.innerHTML = `Same scale as Section 3: <span class="font-mono text-ink">1.00</span> means public models keep pace with internal gains, while <span class="font-mono text-amberRust">${headlineDi}</span> means public R&amp;D and coding scores advance ${slowerPct}% slower.`;
+        }
+
+        // Hydrate SWE Forensic Breakdown card dynamically
+        const mirrorLoo = (DATA.dulling_index.leave_one_out_2026_h2 || []).find((r) => r.dropped_benchmark === 'MirrorCode');
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        if (pureSweLast) {
+          setTxt('forensic-swe-di', pureSweLast.dulling_index.toFixed(2));
+          setTxt('forensic-comb-di', headlineDi);
+          if (mirrorLoo) setTxt('forensic-mirror-di', mirrorLoo.dulling_index_2026_h2.toFixed(2));
+          setTxt('forensic-fable-eci', DATA.frontier_r0.latest_frontier_eci.toFixed(1));
+          const dt = pureSweLast.delta_treatment;
+          const dc = pureSweLast.delta_control;
+          setTxt('forensic-ctrl-hdr', `+${dc.toFixed(2)}`);
+          setTxt('forensic-swe-delta', `+${dt.toFixed(2)} ECI pts`);
+          setTxt('forensic-ctrl-delta', `+${dc.toFixed(2)} pts`);
+          setTxt('forensic-swe-ratio', `+${dt.toFixed(2)} / +${dc.toFixed(2)} = ${pureSweLast.dulling_index.toFixed(2)}`);
+        }
+
         document.getElementById('abstract-findings').innerHTML =
-          `After four half-years near parity (<span class="font-mono">0.87–1.03</span>), the combined AI R&amp;D and SWE Dulling Index drops to <strong class="font-mono text-amberRust">${lastDI.dulling_index.toFixed(2)}</strong> in 2026 H2 (90% CI <span class="font-mono">[${lastDI.dulling_index_ci_90[0].toFixed(2)}, ${lastDI.dulling_index_ci_90[1].toFixed(2)}]</span>). Breaking that apart shows that <strong>Pure SWE</strong> (<span class="font-mono text-amberRust">${pureSweLast ? pureSweLast.dulling_index.toFixed(2) : '0.43'}</span>) drives the drop, mostly at <em>OpenAI</em> and <em>Google DeepMind</em>, while <strong>Pure AI R&amp;D</strong> (<span class="font-mono text-tealDeep">${pureRdLast ? pureRdLast.dulling_index.toFixed(2) : '0.90'}</span>) and open-weight models stay near parity. On Epoch's official Cyber ECI positive control, Anthropic's Q2 2026 <em>Mythos Preview</em> holdback produced a <strong class="font-mono text-amberRust">${hm.opus_4_6_to_4_7_cg_swing.toFixed(2)} pt</strong> public Cyber minus General swing and a <strong class="font-mono text-amberRust">+${hm.mythos_minus_opus_4_7_cyber_gap.toFixed(2)} pt</strong> withheld gap.`;
+          `After four half-years near parity (<span class="font-mono">${histRange}</span>), the combined AI R&amp;D and SWE Dulling Index drops to <strong class="font-mono text-amberRust">${headlineDi}</strong> in 2026 H2 (90% CI <span class="font-mono">[${lastDI.dulling_index_ci_90[0].toFixed(2)}, ${lastDI.dulling_index_ci_90[1].toFixed(2)}]</span>). Breaking that apart shows that <strong>Pure SWE</strong> (<span class="font-mono text-amberRust">${pureSweLast ? pureSweLast.dulling_index.toFixed(2) : '0.41'}</span>) drives the drop, mostly at <em>OpenAI</em> and <em>Google DeepMind</em>, while <strong>Pure AI R&amp;D</strong> (<span class="font-mono text-tealDeep">${pureRdLast ? pureRdLast.dulling_index.toFixed(2) : '0.89'}</span>) and open-weight models stay near parity. On Epoch's official Cyber ECI positive control, Anthropic's Q2 2026 <em>Mythos Preview</em> holdback produced a <strong class="font-mono text-amberRust">${hm.opus_4_6_to_4_7_cg_swing.toFixed(2)} pt</strong> public Cyber minus General swing and a <strong class="font-mono text-amberRust">+${hm.mythos_minus_opus_4_7_cyber_gap.toFixed(2)} pt</strong> withheld gap.`;
 
         document.getElementById('footer-build-ts').textContent = `Generated ${DATA.meta.generated_at_utc} · v${DATA.meta.pipeline_version}`;
         const hashLines = Object.entries(DATA.meta.input_hashes_sha256_16 || {})
@@ -2541,6 +2860,10 @@
         document.getElementById('footer-hashes').innerHTML = `<pre class="m-0 leading-relaxed">${esc(hashLines)}</pre>`;
 
         // Sync dynamic preset labels from data.json
+        const headPresetBtn = document.querySelector('.preset-btn[data-preset="late2026"]');
+        if (headPresetBtn && DATA.overhang_presets?.late2026) {
+          headPresetBtn.textContent = `Late-2026 (Headline · DI=${DATA.overhang_presets.late2026.dulling_index.toFixed(2)})`;
+        }
         const upperPresetBtn = document.querySelector('.preset-btn[data-preset="late2026_upper"]');
         if (upperPresetBtn && DATA.overhang_presets?.late2026_upper) {
           upperPresetBtn.textContent = `Late-2026 (Pure Lag · L=${DATA.overhang_presets.late2026_upper.L.toFixed(1)}m)`;
@@ -2665,6 +2988,8 @@
         });
 
         // Initial render
+        renderPlainEnglishVerdict();
+        renderUpdatesLog();
         applyPreset('late2026');
         renderLagSummaryStrip();
         renderLagChart();

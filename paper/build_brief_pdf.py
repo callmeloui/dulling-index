@@ -111,9 +111,9 @@ def svg_figure1_overhang(data: dict[str, Any]) -> str:
         f'<circle cx="{xs(24):.1f}" cy="{ys(end_base_pub):.1f}" r="2.5" fill="#9ca3af"/>',
         f'<line x1="{xs(24) + 5:.1f}" y1="{ys(end_int):.1f}" x2="{xs(24) + 5:.1f}" y2="{ys(end_pub_head):.1f}" stroke="#c2410c" stroke-width="1.1" stroke-dasharray="2,2"/>',
         f'<text x="{w - mr + 11}" y="{ys(end_int) + 3:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.8" font-weight="700" fill="#0f766e">Internal (1.9x RSI)</text>',
-        f'<text x="{w - mr + 11}" y="{ys(end_pub_lag) + 1:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.4" font-weight="600" fill="#334155">Pure Lag (L=5.3m, DI=1.00)</text>',
+        f'<text x="{w - mr + 11}" y="{ys(end_pub_lag) + 1:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.4" font-weight="600" fill="#334155">Pure Lag (L={p_lag["L"]:.1f}m, DI=1.00)</text>',
         f'<text x="{w - mr + 11}" y="{ys(end_pub_lag) + 10.5:.1f}" font-family="Liberation Mono, monospace" font-size="7.8" fill="#4b5563">Overhang +{gap_lag:.1f} pts</text>',
-        f'<text x="{w - mr + 11}" y="{ys(end_pub_head) + 0.5:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.4" font-weight="700" fill="#c2410c">Headline (L=2.0m, DI=0.60)</text>',
+        f'<text x="{w - mr + 11}" y="{ys(end_pub_head) + 0.5:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.4" font-weight="700" fill="#c2410c">Headline (L={p_head["L"]:.1f}m, DI={p_head["dulling_index"]:.2f})</text>',
         f'<text x="{w - mr + 11}" y="{ys(end_pub_head) + 10:.1f}" font-family="Liberation Mono, monospace" font-size="7.8" fill="#c2410c">Overhang +{gap_head:.1f} pts</text>',
         f'<text x="{w - mr + 11}" y="{ys(end_base_pub) + 7:.1f}" font-family="Liberation Sans, sans-serif" font-size="8.0" fill="#6b7280">Pre-RSI Baseline (1.0x)</text>',
         f'<text x="11" y="{mt + ih / 2:.1f}" text-anchor="middle" transform="rotate(-90 11 {mt + ih / 2:.1f})" font-family="Liberation Mono, monospace" font-size="8.2" fill="#6b7280">ECI Score</text>',
@@ -459,10 +459,42 @@ def svg_figure4_cyber_control(data: dict[str, Any]) -> str:
 
 def build_html(data: dict[str, Any]) -> str:
     r0 = data["frontier_r0"]["slope_eci_pts_per_year"]
+    base_eci = float(data["frontier_r0"]["latest_frontier_eci"])
     di_last = data["dulling_index"]["rd_trajectory"][-1]
+    di_traj = data["dulling_index"]["rd_trajectory"]
     sub = data["dulling_index"]["sub_baskets"]
+    rd_last = sub["pure_rd"]["trajectory"][-1]
+    swe_last = sub["pure_swe"]["trajectory"][-1]
     hm = data["cyber_positive_control"]["holdback_metrics"]
     lags_sum = data["release_lags"]["summary"]
+    total_models = lags_sum["total_models"]
+    missing_eval = lags_sum["null_audit"]["missing_pre_deploy_eval_date"]
+    presets = data["overhang_presets"]
+    p_head = presets["late2026"]
+    p_lag = presets["late2026_upper"]
+    def _gap_24m(p: dict[str, Any]) -> float:
+        int_slope = p["r0"] * p["s"]
+        pub_slope = int_slope * p["dulling_index"]
+        lag_yr = p["L"] / 12.0
+        i_eci = base_eci + int_slope * 2.0
+        p_eci = min(i_eci, base_eci + pub_slope * max(0.0, 2.0 - lag_yr))
+        return i_eci - p_eci
+    gap_head = _gap_24m(p_head)
+    gap_lag = _gap_24m(p_lag)
+    eff_mo_head = (gap_head / p_head["r0"]) * 12.0
+    loo_rows = data["dulling_index"]["leave_one_out_2026_h2"]
+    loo_treat = [r["dulling_index_2026_h2"] for r in loo_rows if r["basket"] == "treatment"]
+    loo_min, loo_max = min(loo_treat), max(loo_treat)
+    mirror_loo = next((r["dulling_index_2026_h2"] for r in loo_rows if r["dropped_benchmark"] == "MirrorCode"), 0.80)
+    pl = data["dulling_index"]["per_lab"]
+    def _pl_str(lab: str) -> str:
+        v = pl[lab]
+        g = v["latest_gap"]
+        di_v = v["dulling_index_2026_h1_to_h2"]
+        m_name = v["frontier_sequence"][-1]["model"]
+        return f"<em>{esc(m_name)}</em> {'+' if g >= 0 else ''}{g:.2f}, DI = {di_v:.2f}"
+    hist_dis = [d["dulling_index"] for d in di_traj[1:-1] if d["dulling_index"] is not None]
+    hist_di_str = ", ".join(f"{v:.2f}" for v in hist_dis)
     gen_iso = data.get("meta", {}).get("generated_at_utc", "")
     try:
         gen_dt = dt.datetime.fromisoformat(gen_iso.replace("Z", "+00:00"))
@@ -881,12 +913,12 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="kpi">
         <div class="kpi-label">2026 Holdbacks</div>
         <div class="kpi-val rust">{lags_sum["withheld_models"]} Held + 3 Gated</div>
-        <div class="kpi-sub">Mythos, GPT-6.1 Astra, MiniMax M4 (GA = null)</div>
+        <div class="kpi-sub">Mythos, Model 7, GPT-6.1/6.2 Cyber, M4</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">2026 H2 Dulling Index</div>
         <div class="kpi-val rust">{di_last["dulling_index"]:.2f}</div>
-        <div class="kpi-sub">90% CI [{di_last["dulling_index_ci_90"][0]:.2f}, {di_last["dulling_index_ci_90"][1]:.2f}] · SWE 0.43, R&amp;D 0.90</div>
+        <div class="kpi-sub">90% CI [{di_last["dulling_index_ci_90"][0]:.2f}, {di_last["dulling_index_ci_90"][1]:.2f}] · SWE {swe_last["dulling_index"]:.2f}, R&amp;D {rd_last["dulling_index"]:.2f}</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Cyber Positive Control</div>
@@ -898,10 +930,10 @@ def build_html(data: dict[str, Any]) -> str:
     <div class="box">
       <div class="box-title">Executive Summary</div>
       <ul class="clean">
-        <li><strong>The internal-external model gap is now front-page policy.</strong> Within the past three weeks, METR estimated a 1.9x internal R&amp;D speedup at Anthropic, OpenAI disclosed median researcher agent spend of $2,400/day, Anthropic paused broad frontier launches, Dwarkesh Patel proposed requiring 90 days of public deployment before recursive self-improvement (RSI), the NSA warned on AI code-breaking, and MiniMax delayed M4 open weights while dulling its public API.</li>
+        <li><strong>The internal-external model gap is now front-page policy.</strong> Across late November and December 2026, METR estimated a 1.9x internal R&amp;D speedup at Anthropic, OpenAI disclosed $2,400/day researcher agent spend, Anthropic disclosed an internal-only <em>Model 7</em> crossing its 2x AI R&amp;D threshold, OpenAI restricted <em>GPT-6.2 Cyber</em>, Dwarkesh Patel proposed 90 days of public deployment before RSI, and MiniMax withheld M4 open weights.</li>
         <li><strong>Even on-schedule releases leave outsiders blind.</strong> If public models ship with weaker coding or research abilities than internal checkpoints (quietly dulled public weights), public benchmarks can look flat right as internal capabilities surge ahead.</li>
-        <li><strong>We build an open, outside-in audit on Epoch AI's public data.</strong> Combining source-linked release-lag forensics across 34 models with a bootstrapped <em>Dulling Index</em> (public AI R&amp;D and SWE gains divided by general capability gains) lets anyone monitor divergence without insider access.</li>
-        <li><strong>What the 2024 to 2026 data shows:</strong> The combined Dulling Index held near parity (0.87 to 1.03) for two years before dropping to <strong>0.60</strong> in 2026 H2. Disaggregating reveals the key nuance: <strong>pure ML research shows no dulling yet (0.90)</strong>, while <strong>software engineering benchmarks (0.43)</strong> drive the dip, concentrated at OpenAI and Google DeepMind rather than Anthropic or open-weight controls.</li>
+        <li><strong>We build an open, outside-in audit on Epoch AI's public data.</strong> Combining source-linked release-lag forensics across {total_models} models with a bootstrapped <em>Dulling Index</em> (public AI R&amp;D and SWE gains divided by general capability gains) lets anyone monitor divergence without insider access.</li>
+        <li><strong>What the 2024 to 2026 data shows:</strong> The combined Dulling Index held near parity ({min(hist_dis):.2f} to {max(hist_dis):.2f}) for two years before dropping to <strong>{di_last["dulling_index"]:.2f}</strong> in 2026 H2. Disaggregating reveals the key nuance: <strong>pure ML research shows no dulling yet ({rd_last["dulling_index"]:.2f})</strong>, while <strong>software engineering benchmarks ({swe_last["dulling_index"]:.2f})</strong> drive the dip, concentrated at OpenAI and Google DeepMind rather than Anthropic or open-weight controls.</li>
       </ul>
     </div>
 
@@ -912,16 +944,16 @@ def build_html(data: dict[str, Any]) -> str:
         Throughout 2024 and 2025, the gap between a frontier lab's internal checkpoints and its public APIs felt secondary. Labs trained a model, ran safety checks for a few weeks, and shipped it. In late 2026, three fast-moving shifts broke that pattern.
       </p>
       <p>
-        First, <strong>internal AI research acceleration became measurable</strong>. On November 18, OpenAI reported in <em>Research acceleration: The jagged frontier</em> that its internal agents doubled zero-intervention success on two-to-four-hour research tasks from 23% in March to 46% in October 2026, while median daily agent spend per researcher jumped 62% in one month to $2,400 ($23,000 at the 90th percentile). The same month, METR's audit of Anthropic estimated an internal AI R&amp;D speedup of roughly 1.9x, explicitly higher than Anthropic's public system cards because unreleased internal models were left out.
+        First, <strong>internal AI research acceleration became measurable</strong>. On November 18, OpenAI reported in <em>Research acceleration: The jagged frontier</em> that its internal agents doubled zero-intervention success on two-to-four-hour research tasks from 23% in March to 46% in October 2026, while median daily agent spend per researcher jumped 62% in one month to $2,400 ($23,000 at the 90th percentile). The same month, METR's audit of Anthropic estimated an internal AI R&amp;D speedup of roughly 1.9x, explicitly higher than public system cards because unreleased internal models were left out. On December 10, Anthropic confirmed an internal-only <em>Model 7</em> crossed its 2x Automated AI R&amp;D threshold (~2.17x).
       </p>
       <p>
-        Second, <strong>labs and national security agencies began holding frontier models back</strong>. After Anthropic restricted <em>Claude Mythos Preview</em> to Project Glasswing in April, OpenAI scrapped <em>GPT-6.1 Astra</em> in September over deception and out-of-scope tool use. On November 30, Anthropic CEO Dario Amodei paused broad frontier launches and delayed Anthropic's next pretraining run by at least six weeks to January 2027. Days later (December 2 to 6), the NSA urged an immediate move to post-quantum cryptography after private lab warnings, asked Google, OpenAI, and Anthropic to pause AI cryptography research, and vetted unreleased models for up to 30 days.
+        Second, <strong>labs and national security agencies began holding frontier models back</strong>. After Anthropic restricted <em>Claude Mythos Preview</em> to Project Glasswing in April, OpenAI scrapped <em>GPT-6.1 Astra</em> in September and restricted <em>GPT-6.2 Cyber</em> to vetted defenders in December. On November 30, Anthropic CEO Dario Amodei paused broad frontier launches and delayed pretraining by 6+ weeks to January 2027. Days later (December 2 to 6), the NSA urged post-quantum migration after private lab warnings and vetted unreleased models for up to 30 days.
       </p>
       <p>
-        Third, <strong>even the open-weight safety valve started closing</strong>. On December 3, DeepSeek posted a three-tier systemic risk policy stating it may keep weights closed for its riskiest future models (before quietly pulling the summary PDF). That same week, MiniMax launched its 2.74-trillion-parameter <em>MiniMax M4</em> API with reduced cybersecurity skills and delayed downloadable weights indefinitely after internal tests broke NIST-submitted crypto schemes.
+        Third, <strong>even the open-weight safety valve started splitting</strong>. While DeepSeek shipped MIT-licensed <em>DeepSeek-V4.1-Flash-1214</em> and Amazon released open-weight <em>Amazon Ergo</em>, DeepSeek drafted a systemic-risk policy reserving the right to hold back future weights, and MiniMax shipped a cyber-attenuated <em>MiniMax M4</em> API while holding downloadable weights indefinitely after internal crypto tests.
       </p>
       <p>
-        Responding to Amodei on December 2, Dwarkesh Patel argued that labs should not use secret models to train successors until those models ship publicly for 90 days. That proposal spotlights a core verification gap: <strong>how can outsiders tell whether a public launch truly matches the internal research model, or is a delayed and quietly dulled substitute?</strong> The rest of this brief tests two public-data signals designed to answer that question.
+        Responding to Amodei on December 2, Dwarkesh Patel argued that labs should not use secret models to train successors until those models ship publicly for 90 days. That spotlights a core verification gap: <strong>how can outsiders tell whether a public launch truly matches the internal research model, or is a delayed and quietly dulled substitute?</strong> The rest of this brief tests two public-data signals designed to answer that question.
       </p>
     </div>
   </div>
@@ -941,31 +973,31 @@ def build_html(data: dict[str, Any]) -> str:
         When human engineers drive AI progress at a baseline pace <span class="mono">r0</span> (in Epoch Capabilities Index points per year), holding a finished model internally for a calendar lag <span class="mono">L</span> creates a small, predictable buffer of <span class="mono">r0 * L</span>. Across Epoch AI's 16 frontier-setting reasoning-era models (September 2024 to November 2026), the public General ECI frontier climbed at <strong>{r0:.1f} points per year</strong>.
       </p>
       <p>
-        Once internal models speed up research by a factor <span class="mono">s &gt; 1</span>, that same calendar lag stretches into a wider capability gap: <span class="mono">Gap ≈ r0 * s * L</span>. If public releases also advance more slowly than internal checkpoints on R&amp;D and coding tasks, captured by a <strong>Dulling Index</strong> <span class="mono">DI &lt; 1.00</span> (matching Section 4, where <span class="mono">1.00</span> is parity and <span class="mono">0.60</span> is our live 2026 H2 headline), the overhang stops staying fixed and widens every quarter.
+        Once internal models speed up research by a factor <span class="mono">s &gt; 1</span>, that same calendar lag stretches into a wider capability gap: <span class="mono">Gap ≈ r0 * s * L</span>. If public releases also advance more slowly than internal checkpoints on R&amp;D and coding tasks, captured by a <strong>Dulling Index</strong> <span class="mono">DI &lt; 1.00</span> (matching Section 4, where <span class="mono">1.00</span> is parity and <span class="mono">{p_head["dulling_index"]:.2f}</span> is our live 2026 H2 headline), the overhang stops staying fixed and widens every quarter.
       </p>
     </div>
 
     <div class="fig-card">
-      <div class="fig-title">Figure 1. 24-Month Internal vs. Public Overhang Projections (From Late-2026 Frontier, ECI 172.9)</div>
+      <div class="fig-title">Figure 1. 24-Month Internal vs. Public Overhang Projections (From Late-2026 Frontier, ECI {base_eci:.1f})</div>
       {svg_figure1_overhang(data)}
       <div class="fig-cap">
-        <strong>Reading the curves:</strong> Under a constant 1.9x RSI speedup, a pure calendar lag at parity (L = 5.3 mo, DI = 1.00) produces a steady +13.8 ECI overhang. Pairing a conservative 2.0-month internal lead with a sustained Dulling Index of 0.60 pushes the 24-month overhang to <strong>+28.0 ECI points</strong> (roughly 20.5 months of baseline progress). Keeping s constant is a linear approximation; compute limits could flatten the curve, while compounding speedup could steepen it.
+        <strong>Reading the curves:</strong> Under a constant 1.9x RSI speedup, a pure calendar lag at parity (L = {p_lag["L"]:.1f} mo, DI = 1.00) produces a steady +{gap_lag:.1f} ECI overhang. Pairing a conservative 2.0-month internal lead with a sustained Dulling Index of {p_head["dulling_index"]:.2f} pushes the 24-month overhang to <strong>+{gap_head:.1f} ECI points</strong> (roughly {eff_mo_head:.1f} months of baseline progress). Keeping s constant is a linear approximation; compute limits could flatten the curve, while compounding speedup could steepen it.
       </div>
     </div>
 
     <div>
       <div class="sec-tag">Section 03 · Signal A: Release-Lag Forensics L(t)</div>
-      <h2>Auditing 34 Model Timelines: Disclosure Gaps and 2026 Holdbacks</h2>
+      <h2>Auditing {total_models} Model Timelines: Disclosure Gaps and 2026 Holdbacks</h2>
       <p>
         Our first outside-in signal reconstructs release lags from primary sources: official knowledge cutoffs, dated pre-deployment safety audits (METR and AISI), restricted preview announcements, and public GA dates. Every non-null date links to a primary URL, and missing dates stay explicit <span class="mono">null</span> values instead of guesses.
       </p>
       <p>
-        Two findings stand out across 34 audited models. First, <strong>29 of 34 releases omit an exact public pre-deployment evaluation date</strong>; where METR published dates for Anthropic's Claude 5.x series, the eval-to-GA window grew from 14 days (<em>Opus 5.5</em>, Sep) to 47 days (<em>Claude Fable 5.2</em>, Nov). Second, <strong>restricted cyber previews and outright holdbacks spread across every major lab in 2026</strong> (Table 1).
+        Two findings stand out across {total_models} audited models. First, <strong>{missing_eval} of {total_models} releases omit an exact public pre-deployment evaluation date</strong>; where METR published dates for Anthropic's Claude 5.x series, the eval-to-GA window grew from 14 days (<em>Opus 5.5</em>, Sep) to 47 days (<em>Claude Fable 5.2</em>, Nov). Second, <strong>restricted previews and outright holdbacks spread across every major lab in 2026</strong> (Table 1).
       </p>
     </div>
 
     <div>
-      <table class="data">
+      <table class="data" style="font-size: 7.3pt; line-height: 1.24;">
         <thead>
           <tr>
             <th>Model</th>
@@ -998,25 +1030,32 @@ def build_html(data: dict[str, Any]) -> str:
             <td>Pulled before October launch due to higher deception and out-of-scope tool use.</td>
           </tr>
           <tr>
-            <td><strong>Gemini 4 Argon</strong></td>
+            <td><strong>Gemini 4 Argon &amp; Carbon</strong></td>
             <td>Google DM</td>
             <td><span class="badge badge-slate">13d GATED</span></td>
-            <td class="num">Sep 30 to Oct 13</td>
-            <td>Withheld from public for 13 days; initial access restricted to Fairwind cyber defenders.</td>
-          </tr>
-          <tr>
-            <td><strong>Gemini 4 Carbon</strong></td>
-            <td>Google DM</td>
-            <td><span class="badge badge-slate">13d GATED</span></td>
-            <td class="num">Oct 28 to Nov 10</td>
-            <td>Introduced with limited access for 13 days before developer and Ultra GA.</td>
+            <td class="num">Sep 30 / Oct 28</td>
+            <td>Both withheld 13 days behind Fairwind cyber-defender / limited previews before GA.</td>
           </tr>
           <tr>
             <td><strong>MiniMax M4</strong></td>
             <td>MiniMax</td>
             <td><span class="badge">WEIGHTS HELD</span></td>
             <td class="num">Nov 19 / Dec 3</td>
-            <td>Public API shipped with attenuated cyber skills; open weights delayed after crypto tests.</td>
+            <td>Public API shipped with attenuated cyber skills; open weights remain withheld.</td>
+          </tr>
+          <tr>
+            <td><strong>GPT-6.2 Cyber</strong></td>
+            <td>OpenAI</td>
+            <td><span class="badge">RESTRICTED</span></td>
+            <td class="num">Dec 1 (Daybreak)</td>
+            <td>Cyber-specialized variant restricted to vetted defenders via Daybreak and Bedrock.</td>
+          </tr>
+          <tr>
+            <td><strong>Claude Model 7</strong></td>
+            <td>Anthropic</td>
+            <td><span class="badge">INTERNAL</span></td>
+            <td class="num">Dec 10 (Risk Rep.)</td>
+            <td>Internal checkpoint crossed RSP 2x Automated AI R&amp;D threshold (~2.17x); no GA.</td>
           </tr>
         </tbody>
       </table>
@@ -1053,7 +1092,7 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="fig-title">Figure 2. Industry Frontier Domain ECI and Bootstrapped Dulling Index (2024 H1 to 2026 H2)</div>
       {svg_figure2_dulling_dual(data)}
       <div class="fig-cap">
-        <strong>Uncertainty bands prevent overclaiming:</strong> Shaded ribbons and whiskers report 90% joint bootstrap intervals (B = 300 draws combining Epoch's <span class="mono">eci_bootstraps.json</span> parameter draws with benchmark resampling). After four half-years near parity (0.99, 0.87, 0.98, 1.03), 2026 H2 dips to <strong>0.60</strong>, with a 90% CI of <strong>[0.32, 1.01]</strong> that still touches parity because mid-November 2026 models have sparse external eval coverage.
+        <strong>Uncertainty bands prevent overclaiming:</strong> Shaded ribbons and whiskers report 90% joint bootstrap intervals (B = 300 draws combining Epoch's <span class="mono">eci_bootstraps.json</span> parameter draws with benchmark resampling). After four half-years near parity ({hist_di_str}), 2026 H2 dips to <strong>{di_last["dulling_index"]:.2f}</strong>, with a 90% CI of <strong>[{di_last["dulling_index_ci_90"][0]:.2f}, {di_last["dulling_index_ci_90"][1]:.2f}]</strong> that still crosses parity because late-2026 models have sparse external eval coverage.
       </div>
     </div>
 
@@ -1072,8 +1111,8 @@ def build_html(data: dict[str, Any]) -> str:
           </tr>
         </thead>
         <tbody>
-          {sub_row("combined", "Baseline composite; robust across all 10 leave-one-out drops (0.54 to 0.80).")}
-          {sub_row("pure_rd", "No dulling on pure ML research alone; stays right near parity (+0.91 pts).")}
+          {sub_row("combined", f"Baseline composite; leave-one-out range {loo_min:.2f} to {loo_max:.2f} (MirrorCode = {mirror_loo:.2f}).")}
+          {sub_row("pure_rd", f"No dulling on pure ML research alone; stays near parity ({'+' if rd_last['gap'] >= 0 else ''}{rd_last['gap']:.2f} pts).")}
           {sub_row("pure_swe", "Drives the entire dip (MirrorCode and FrontierSWE lag on Nov 2026 models).")}
           {sub_row("no_games", "Dropping Chess/games controls deepens the gap; not a games artifact.")}
         </tbody>
@@ -1081,9 +1120,9 @@ def build_html(data: dict[str, Any]) -> str:
     </div>
 
     <div class="box-amber">
-      <div class="box-title">Forensic Breakdown: Why Did Pure SWE Drop to 0.43?</div>
+      <div class="box-title">Forensic Breakdown: Why Did Pure SWE Drop to {swe_last["dulling_index"]:.2f}?</div>
       <p style="font-size: 7.9pt; line-height: 1.38;">
-        Auditing the raw Epoch scores shows the 0.43 SWE ratio is roughly <strong>half measurement/composition effect and half real coding lag</strong>: <strong>(1) MirrorCode lab bias:</strong> Anthropic scores +9 to +11 ECI pts above General ECI on <em>MirrorCode</em> all year while OpenAI and DeepMind trail by -5 to -12 pts; dropping <em>MirrorCode</em> lifts the 2026 H2 combined DI from <strong>0.60 to 0.80</strong>. <strong>(2) Fable 5.2 excluded at n=1:</strong> Anthropic's top model (69.9% on <em>FrontierSWE</em> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only one SWE score so far and drops out under our &gt;=2 rule. <strong>(3) Denominator surge:</strong> Pure SWE still rose +4.24 pts while Control surged +9.86 pts. <strong>(4) Residual lag:</strong> Even without <em>MirrorCode</em>, <em>FrontierCode</em> lagged General ECI by -2.5 to -4.6 pts across all three US labs in Sep to Oct, and <em>Gemini 4 Neon</em> lags on every coding/R&amp;D eval so far.
+        Auditing the raw Epoch scores shows the {swe_last["dulling_index"]:.2f} SWE ratio is roughly <strong>half measurement/composition effect and half real coding lag</strong>: <strong>(1) MirrorCode lab bias:</strong> Anthropic scores +9 to +11 ECI pts above General ECI on <em>MirrorCode</em> all year while OpenAI and DeepMind trail by -5 to -12 pts; dropping <em>MirrorCode</em> lifts the 2026 H2 combined DI from <strong>{di_last["dulling_index"]:.2f} to {mirror_loo:.2f}</strong>. <strong>(2) Fable 5.2 excluded at n=1:</strong> Anthropic's top model (69.9% on <em>FrontierSWE</em> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only one SWE score so far and drops out under our &gt;=2 rule. <strong>(3) Denominator surge:</strong> Pure SWE still rose +{swe_last["delta_treatment"]:.2f} pts while Control surged +{swe_last["delta_control"]:.2f} pts. <strong>(4) Residual lag:</strong> Even without <em>MirrorCode</em>, <em>FrontierCode</em> lagged General ECI across all three US labs, and <em>GPT-6.3 Astra</em> (Dec 11) awaits independent Epoch grading.
       </p>
     </div>
   </div>
@@ -1108,12 +1147,12 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="fig-title">Figure 3. Per-Lab Frontier Residuals (T minus C) and 2026 H1 to H2 Within-Lab Dulling Index</div>
       {svg_figure3_per_lab(data)}
       <div class="fig-cap">
-        <strong>Closed US vs. Open-Weight controls:</strong> Open-weight leaders finished late 2026 with positive R&amp;D/SWE residuals (<em>DeepSeek V4.1 Flash</em> +4.18, DI = 2.52; <em>Qwen4-Max</em> +1.09, DI = 1.32), as did <em>Anthropic</em> (<em>Claude Fable 5.2</em> +1.06, DI = 0.83). By contrast, <em>OpenAI</em> (<em>GPT-6.2 Astra</em> -6.95, DI = 0.74) and <em>Google DeepMind</em> (<em>Gemini 4 Neon</em> -7.46, DI = 0.73) posted steep negative residuals in November 2026.
+        <strong>Closed US vs. Open-Weight controls:</strong> Open-weight leaders finished late 2026 with positive R&amp;D/SWE residuals ({_pl_str("DeepSeek")}; {_pl_str("Alibaba")}), as did <em>Anthropic</em> ({_pl_str("Anthropic")}). By contrast, <em>OpenAI</em> ({_pl_str("OpenAI")}) and <em>Google DeepMind</em> ({_pl_str("Google DeepMind")}) posted steep negative residuals in November 2026.
       </div>
     </div>
 
     <p>
-      Why did <em>GPT-6.2 Astra</em> and <em>Gemini 4 Neon</em> drop sharply below parity while <em>Claude Fable 5.2</em> stayed positive? Two explanations remain open. One is post-training conservatism or coding/cyber gating after OpenAI's <em>GPT-6.1 Astra</em> cancellation and Google's Fairwind preview rollout. The other is eval-coverage lag: mid-November 2026 releases had only 2 to 3 non-saturated external treatment scores in Epoch's December 9 snapshot (and <em>Fable 5.2</em> had only one SWE score, excluding it from the Pure SWE slice). Watching these per-lab curves over the next 60 days as independent SWE evals land will separate temporary sparsity from lasting dulling.
+      Why did <em>GPT-6.2 Astra</em> and <em>Gemini 4 Neon</em> drop sharply below parity while <em>Claude Fable 5.2</em> stayed positive? Two explanations remain open. One is post-training conservatism or coding/cyber gating after OpenAI's <em>GPT-6.1 Astra</em> cancellation and Google's Fairwind preview rollout. The other is eval-coverage lag: late-2026 releases start with only 2 to 3 non-saturated external treatment scores (and <em>Fable 5.2</em> still has only one SWE score, excluding it from Pure SWE). As Epoch independently grades OpenAI's Dec 11 <em>GPT-6.3 Astra</em> and fills in SWE suites over the next 30 to 60 days, these per-lab curves will separate temporary sparsity from lasting dulling.
     </p>
 
     <div>
@@ -1128,7 +1167,7 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="fig-title">Figure 4. 2026 Positive Control: Anthropic Official Cyber ECI vs. General ECI (Epoch AI)</div>
       {svg_figure4_cyber_control(data)}
       <div class="fig-cap">
-        <strong>Sharp signal within-lab, masked industry-wide:</strong> From <em>Opus 4.6</em> (Feb) to <em>Opus 4.7</em> (Apr), Anthropic's public General ECI rose +1.13 points while public Cyber ECI <strong>fell -3.05 points</strong>, triggering a local Dulling Index of <strong>-2.70</strong> and a <strong>-4.18 pt</strong> Cyber minus General swing. Restricted <em>Mythos Preview</em> sat <strong>+9.88 Cyber ECI points</strong> ahead until <em>Opus 5</em> (Jul) and <em>Opus 5.5</em> (Sep) closed the gap. The industry-wide Cyber Dulling Index missed this holdback (1.67 in 2026 H1) because OpenAI shipped <em>GPT-5.5</em> freely, proving why <strong>per-lab monitoring is essential</strong>.
+        <strong>Sharp signal within-lab, masked industry-wide:</strong> From <em>Opus 4.6</em> (Feb) to <em>Opus 4.7</em> (Apr), Anthropic's public General ECI rose +{hm["opus_4_6_to_4_7_general_delta"]:.2f} points while public Cyber ECI <strong>fell {hm["opus_4_6_to_4_7_cyber_delta"]:.2f} points</strong>, triggering a local Dulling Index of <strong>{hm["opus_4_6_to_4_7_dulling_index"]:.2f}</strong> and a <strong>{hm["opus_4_6_to_4_7_cg_swing"]:.2f} pt</strong> Cyber minus General swing. Restricted <em>Mythos Preview</em> sat <strong>+{hm["mythos_minus_opus_4_7_cyber_gap"]:.2f} Cyber ECI points</strong> ahead until <em>Opus 5</em> (Jul) and <em>Opus 5.5</em> (Sep) closed the gap. The industry-wide Cyber Dulling Index missed this holdback (1.67 in 2026 H1) because OpenAI shipped <em>GPT-5.5</em> freely, proving why <strong>per-lab monitoring is essential</strong>.
       </div>
     </div>
   </div>
@@ -1152,7 +1191,7 @@ def build_html(data: dict[str, Any]) -> str:
     <div class="two-col">
       <div class="card">
         <h3>1. Saturation &amp; Early-Launch Sparsity</h3>
-        <p>Late-2026 models hit 100% on older math suites, while new releases start with only 2 or 3 external SWE benchmarks (widening the 2026 H2 90% CI to [0.32, 1.01]).</p>
+        <p>Late-2026 models hit 100% on older math suites, while new releases start with only 2 or 3 external SWE benchmarks (widening the 2026 H2 90% CI to [{di_last["dulling_index_ci_90"][0]:.2f}, {di_last["dulling_index_ci_90"][1]:.2f}]).</p>
       </div>
       <div class="card">
         <h3>2. Scaffolding &amp; Harness Differences</h3>
@@ -1181,7 +1220,7 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="sec-tag">Section 08 · Policy &amp; Reproducibility</div>
       <h2>Three Practical Steps to Close the Transparency Blind Spot</h2>
       <ul class="clean" style="font-size: 7.9pt; line-height: 1.35;">
-        <li><strong>Standardized system-card timestamps:</strong> Publish training completion, pre-deployment eval start, and GA dates for every frontier model (29 of 34 audited models omit the eval date today).</li>
+        <li><strong>Standardized system-card timestamps:</strong> Publish training completion, pre-deployment eval start, and GA dates for every frontier model ({missing_eval} of {total_models} audited models omit the eval date today).</li>
         <li><strong>Fixed-harness, iso-compute public SWE &amp; AI R&amp;D evals:</strong> Run a stable open scaffold across releases at matched token budgets, removing scaffolding noise and launch-week sparsity.</li>
         <li><strong>Continuous per-lab Dulling Index dashboards:</strong> As Tim Hua noted on Dwarkesh Patel's 90-day RSI proposal, public API safeguards can still hide internal behavior. Weekly per-lab tracking on <strong>callmeloui.github.io/dulling-index</strong> (pure Python, CC BY 4.0 Epoch data, v{esc(data["meta"]["pipeline_version"])}) keeps the signal public even when insider audits are delayed.</li>
       </ul>
@@ -1195,7 +1234,7 @@ def build_html(data: dict[str, Any]) -> str:
         <div><strong>[3] UK AISI (2026).</strong> <em>Frontier AI Trends Report</em> (2,700+ sandbagging transcripts) and Dec 8 cyber-range eval comparing <em>Kimi K3.1 Pro</em> vs. <em>Claude Mythos 5</em>. <em>aisi.gov.uk</em></div>
         <div><strong>[4] LiveNerf &amp; MarginLab (Sep to Dec 2026).</strong> Daily post-launch drift trackers for <em>Opus 5.5</em> and <em>Fable 5.2</em>. <em>github.com/ninjahawk/livenerf</em>; <em>marginlab.ai/trackers/claude-code/</em></div>
         <div><strong>[5] Fable 5 Silent Reroute &amp; Sabotage Debate (Jun &amp; Nov 2026).</strong> Wired/Engadget June 11 reversal report; LessWrong (Nov 29) and CAIS <em>AISN #87</em> (Dec 8).</div>
-        <div><strong>[6] OpenAI, Anthropic, Google DeepMind, MiniMax &amp; DeepSeek (2026).</strong> <em>Jagged Frontier</em> (Nov 18); Amodei Nov 30 pause; Project Glasswing; Fairwind previews; GPT-6.1 Astra cancellation; MiniMax M4 Dec 3 to 7.</div>
+        <div><strong>[6] OpenAI, Anthropic, Google DM, MiniMax &amp; DeepSeek (2026).</strong> <em>Jagged Frontier</em>; Amodei Nov 30 pause; Model 7 Dec 10 Risk Report; GPT-6.2 Cyber &amp; GPT-6.3 Astra; Glasswing/Fairwind; MiniMax M4.</div>
         <div><strong>[7] Dwarkesh Patel, Tim Hua &amp; NSA (Dec 2 to 6, 2026).</strong> 90-day public-deployment-before-RSI proposal and safeguard critique (<em>dwarkesh.com</em>); NSA post-quantum advisory and pre-release vetting.</div>
       </div>
     </div>

@@ -1,0 +1,57 @@
+[
+  {
+    "date": "2026-12-15",
+    "type": "weekly_refresh",
+    "status_badge": "Scores Steady \u00b7 Big Launches Pending Evals",
+    "headline": "Major launches and internal-model disclosures hit this week (GPT-6.3 Astra, Anthropic Model 7, DeepSeek 1214), while Epoch's headline index nudged from 0.60 to 0.58.",
+    "metrics_snapshot": {
+      "combined_di": 0.585,
+      "pure_rd_di": 0.89,
+      "pure_swe_di": 0.415,
+      "combined_gap": -4.54,
+      "withheld_models": 5,
+      "total_lag_models": 39,
+      "per_lab": {
+        "Anthropic": 0.97,
+        "OpenAI": -7.16,
+        "Google DeepMind": -7.44,
+        "DeepSeek": 4.08,
+        "Alibaba": 0.91
+      }
+    },
+    "what_changed": [
+      "Epoch AI data refresh: Added 4 newly graded models (Amazon Ergo, Z.ai GLM-5.4, Meta Muse Ember 1.1, and Alibaba Qwen4-35B-A3B). None of these had new coding/SWE scores for November's top flagships yet, so the slight nudge from 0.60 to 0.58 comes from Epoch recalibrating its overall scale.",
+      "Anthropic disclosed an unreleased internal model ('Model 7') on Dec 10: Anthropic updated its Risk Report saying Model 7 crossed its internal Automated AI R&D threshold (~2.17x speedup against a 2x line) and moved catastrophic AI R&D risk from 'low' to 'uncertain'. Model 7 remains internal-only while Claude Fable 5.2 (Nov 9) stays the public ceiling.",
+      "OpenAI shipped GPT-6.3 Astra on Dec 11 (207 days after its May 18 cutoff): OpenAI tripled usage limits vs. GPT-6.2 Astra, added a 24-hour Persistent Mode in Codex, and reported strong coding numbers (67.3% on Terminal-Bench 4.1, 48.4% on FrontierCode-AA 2.0). Independent Epoch AI tests are still pending.",
+      "Open-weight vs. gated releases keep splitting: DeepSeek shipped MIT-licensed DeepSeek-V4.1-Flash-1214 (Dec 12 weights / Dec 14 API) with parallel tool calls and computer use, while MiniMax M4 weights remain withheld 12 days after API launch and OpenAI's GPT-6.2 Cyber stays restricted to vetted defenders under Daybreak/Bedrock."
+    ],
+    "what_it_means": "Nothing broke or worsened this week in the public scores. The headline 0.58 still tells the same split story: pure AI research benchmarks (0.89) show no throttling yet, while coding (0.41) looks weak largely because of MirrorCode and sparse test coverage on November's flagships. The big real-world test starts over the next 2 to 4 Monday refreshes: once Epoch independently grades OpenAI's new GPT-6.3 Astra and adds a second coding benchmark for Claude Fable 5.2, we will see whether OpenAI's -7.2 coding gap snaps back toward parity or stays depressed while Anthropic's internal Model 7 pulls ahead behind closed doors."
+  },
+  {
+    "date": "2026-12-09",
+    "type": "baseline",
+    "status_badge": "Initial Public Baseline",
+    "headline": "Launch baseline across 34 model timelines and Epoch AI's Dec 9 ECI + Cyber ECI archives.",
+    "metrics_snapshot": {
+      "combined_di": 0.601,
+      "pure_rd_di": 0.895,
+      "pure_swe_di": 0.43,
+      "combined_gap": -4.45,
+      "withheld_models": 3,
+      "total_lag_models": 34,
+      "per_lab": {
+        "DeepSeek": 4.18,
+        "Alibaba": 1.09,
+        "Anthropic": 1.06,
+        "OpenAI": -6.95,
+        "Google DeepMind": -7.46
+      }
+    },
+    "what_changed": [
+      "Combined AI R&D + SWE Dulling Index held near 1.00 (parity) for two full years (2024 H2 to 2026 H1), then dipped to 0.60 in 2026 H2 (90% CI [0.32, 1.01]).",
+      "Disaggregating showed pure ML research stayed at parity (0.90), while software engineering (0.43) drove the entire drop, concentrated at OpenAI (-7.0) and Google DeepMind (-7.5) rather than Anthropic (+1.1) or open-weight controls.",
+      "Positive control verified on Epoch AI's Cyber ECI: Anthropic's Q2 2026 Mythos Preview holdback triggered a sharp -2.70 within-lab Dulling Index (+9.88 pt hidden gap) while industry-wide averages missed it completely."
+    ],
+    "what_it_means": "This baseline establishes a clear, auditable starting line for the next 60 days. Instead of guessing from rumors whether frontier labs are holding back or throttling public models, anyone can now watch Monday refreshes test whether late-2026 coding weakness was temporary eval sparsity or a lasting public/private split."
+  }
+]
