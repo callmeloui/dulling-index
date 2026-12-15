@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # refresh_epoch_data.sh - Pull latest Epoch AI ECI & Cyber ECI datasets,
-# rebuild site/data.json and site/paper.pdf, and print a live diff summary.
+# rebuild site/data.json, site/paper.pdf, and site/og-preview.png,
+# and print a live diff summary.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,30 +10,44 @@ CYBER_DIR="$RAW_DIR/cyber"
 
 mkdir -p "$RAW_DIR" "$CYBER_DIR"
 
+summarize_data() {
+  python3 - "$1" <<'PY'
+import json, sys
+
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+last = d["dulling_index"]["rd_trajectory"][-1]
+pl = d["dulling_index"]["per_lab"]
+di_val = last.get("dulling_index")
+gap_val = last.get("gap")
+di_str = f"{di_val:.3f}" if di_val is not None else "n/a"
+gap_str = f"{gap_val:+.2f}" if gap_val is not None else "n/a"
+labs_str = ", ".join(
+    f"{k}:{v['latest_gap']:+.2f}"
+    for k, v in pl.items()
+    if v.get("latest_gap") is not None
+)
+print(f"Combined {last['period']} DI={di_str} (gap={gap_str}) | {labs_str}")
+PY
+}
+
 # Snapshot previous metrics if data.json exists
 PREV_SUMMARY=""
 if [[ -f "$ROOT_DIR/site/data.json" ]]; then
-  PREV_SUMMARY="$(python3 -c '
-import json
-d = json.load(open("'"$ROOT_DIR"'/site/data.json"))
-last = d["dulling_index"]["rd_trajectory"][-1]
-pl = d["dulling_index"]["per_lab"]
-print(f"Combined 2026 H2 DI={last[\"dulling_index\"]:.3f} (gap={last[\"gap\"]:+.2f}) | " +
-      ", ".join(f"{k}:{v[\"latest_gap\"]:+.2f}" for k,v in pl.items() if v.get("latest_gap") is not None))
-')"
+  PREV_SUMMARY="$(summarize_data "$ROOT_DIR/site/data.json")"
 fi
 
 echo "[1/4] Downloading latest Epoch AI benchmark_data.zip..."
 curl -fsSL "https://epoch.ai/data/benchmark_data.zip" -o "$RAW_DIR/benchmark_data.zip"
-python3 -c '
-import zipfile, pathlib
-z = zipfile.ZipFile("'"$RAW_DIR"'/benchmark_data.zip")
-out = pathlib.Path("'"$RAW_DIR"'")
+python3 - "$RAW_DIR/benchmark_data.zip" "$RAW_DIR" <<'PY'
+import pathlib, sys, zipfile
+
+z = zipfile.ZipFile(sys.argv[1])
+out = pathlib.Path(sys.argv[2])
 for m in z.namelist():
     if m.startswith("epoch_capabilities_index/") or m in ("benchmark_metadata.csv",):
         z.extract(m, out)
 print("Extracted Epoch ECI archive into data/raw/")
-'
+PY
 
 echo "[2/4] Downloading latest Epoch AI Cyber ECI CSVs..."
 for fname in eci_scores.csv edi_scores.csv processed_data_for_eci.csv; do
@@ -50,14 +65,7 @@ else
   echo "[4/4] Skipping PDF and OG preview rebuild (google-chrome not found on PATH)."
 fi
 
-NEW_SUMMARY="$(python3 -c '
-import json
-d = json.load(open("'"$ROOT_DIR"'/site/data.json"))
-last = d["dulling_index"]["rd_trajectory"][-1]
-pl = d["dulling_index"]["per_lab"]
-print(f"Combined 2026 H2 DI={last[\"dulling_index\"]:.3f} (gap={last[\"gap\"]:+.2f}) | " +
-      ", ".join(f"{k}:{v[\"latest_gap\"]:+.2f}" for k,v in pl.items() if v.get("latest_gap") is not None))
-')"
+NEW_SUMMARY="$(summarize_data "$ROOT_DIR/site/data.json")"
 
 echo ""
 echo "=============================================================================="

@@ -463,6 +463,12 @@ def build_html(data: dict[str, Any]) -> str:
     sub = data["dulling_index"]["sub_baskets"]
     hm = data["cyber_positive_control"]["holdback_metrics"]
     lags_sum = data["release_lags"]["summary"]
+    gen_iso = data.get("meta", {}).get("generated_at_utc", "")
+    try:
+        gen_dt = dt.datetime.fromisoformat(gen_iso.replace("Z", "+00:00"))
+        snapshot_label = f"{gen_dt.strftime('%B')} {gen_dt.day}, {gen_dt.year}"
+    except Exception:
+        snapshot_label = "December 2026"
 
     def sub_row(key: str, note: str) -> str:
         s = sub[key]
@@ -860,7 +866,7 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="byline">
         <span>By <strong>Leonard Engmann</strong></span>
         <span>·</span>
-        <span>Snapshot: December 9, 2026</span>
+        <span>Snapshot: {esc(snapshot_label)}</span>
         <span>·</span>
         <a href="https://callmeloui.github.io/dulling-index/">Interactive Tool: callmeloui.github.io/dulling-index</a>
       </div>
