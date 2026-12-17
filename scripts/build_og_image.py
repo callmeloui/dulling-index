@@ -104,6 +104,15 @@ def main() -> None:
     di_last = data["dulling_index"]["rd_trajectory"][-1]["dulling_index"]
     pure_swe = data["dulling_index"]["sub_baskets"]["pure_swe"]["trajectory"][-1]["dulling_index"]
     pure_rd = data["dulling_index"]["sub_baskets"]["pure_rd"]["trajectory"][-1]["dulling_index"]
+    fr = data["frontier_r0"]
+    top_model = fr.get("latest_frontier_model") or "GPT-6.3 Astra"
+    top_eci = float(fr.get("latest_frontier_eci") or 175.1)
+    gen_iso = data.get("meta", {}).get("generated_at_utc", "")
+    try:
+        gen_dt = dt.datetime.fromisoformat(gen_iso.replace("Z", "+00:00"))
+        date_badge = f"{gen_dt.strftime('%b')} {gen_dt.day}, {gen_dt.year}"
+    except Exception:
+        date_badge = "Dec 2026"
     chart_svg = build_per_lab_svg(data)
 
     html_doc = f"""<!DOCTYPE html>
@@ -141,7 +150,7 @@ def main() -> None:
     font-family: 'Liberation Mono', monospace;
     font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.10em;
     text-transform: uppercase;
     color: #0f766e;
     margin-bottom: 14px;
@@ -170,13 +179,27 @@ def main() -> None:
     font-size: 24px;
     line-height: 1.35;
     color: #4b5563;
-    margin-bottom: 26px;
+    margin-bottom: 22px;
   }}
+  .frontier-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Liberation Mono', monospace;
+    font-size: 13px;
+    color: #111827;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 6px 14px;
+    margin-bottom: 14px;
+  }}
+  .frontier-pill strong {{ color: #0f766e; }}
   .stats {{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }}
   .stat {{
     background: #ffffff;
@@ -257,11 +280,15 @@ def main() -> None:
   <div class="canvas">
     <div class="left">
       <div>
-        <div class="kicker"><span class="dot"></span>Live Day-0 AI Gap Tracker · Weekly Refresh</div>
+        <div class="kicker"><span class="dot"></span>Live Day-0 AI Gap Tracker · {esc(date_badge)}</div>
         <h1>The Dulling Index</h1>
         <p class="sub">Are AI labs holding back or throttling public models, and by how much?</p>
       </div>
       <div>
+        <div class="frontier-pill">
+          <span>#1 Epoch ECI:</span>
+          <strong>{esc(top_model)} ({top_eci:.1f})</strong>
+        </div>
         <div class="stats">
           <div class="stat">
             <div class="stat-lbl">2026 H2 DI</div>
@@ -292,7 +319,7 @@ def main() -> None:
         {chart_svg}
       </div>
       <div class="chart-foot">
-        <strong>0 = Parity.</strong> Closed US labs vs. open-weight controls on non-saturated Epoch ECI scores (2024 to Dec 2026).
+        <strong>0 = Parity.</strong> Closed US labs vs. open-weight controls on Epoch ECI ({esc(top_model)} coding evals pending).
       </div>
     </div>
   </div>

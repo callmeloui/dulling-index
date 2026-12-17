@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-17",
+    "type": "weekly_refresh",
+    "status_badge": "New #1 Overall (GPT-6.3 Astra) · Coding Evals Pending",
+    "headline": "OpenAI's GPT-6.3 Astra just entered Epoch AI's index at #1 overall (175.1 ECI), overtaking Claude Fable 5.2 (172.1) while coding and AI R&D tests are still pending.",
+    "metrics_snapshot": {
+      "combined_di": 0.583,
+      "pure_rd_di": 0.89,
+      "pure_swe_di": 0.408,
+      "combined_gap": -4.53,
+      "withheld_models": 4,
+      "internal_prerelease_models": 1,
+      "total_lag_models": 39,
+      "per_lab": {
+        "Anthropic": 1.03,
+        "OpenAI": -7.28,
+        "Google DeepMind": -7.34,
+        "DeepSeek": 3.97,
+        "Alibaba": 0.67
+      }
+    },
+    "what_changed": [
+      "GPT-6.3 Astra took #1 on Epoch ECI (175.08, 95% CI [171.1, 179.6]): OpenAI's Dec 11 release beat Claude Fable 5.2 (172.06) by +3.0 pts and lifted the 2024 to 2026 reasoning-era frontier slope from 16.2 to 16.5 pts/yr. It topped out (>95%) on 6 general math, science, and puzzle suites including FrontierMath Tier 4 v2 (100%) and GPQA Diamond (99.3%).",
+      "Still zero independent Epoch coding or AI R&D scores for GPT-6.3 Astra: All 11 initial Epoch scores are general/reasoning tests, so GPT-6.3 Astra does not enter the Dulling Index or OpenAI's per-lab SWE curve yet.",
+      "Other Epoch additions: Tencent Hy4 (160.6 ECI, open weights) and Gemma 4 31B IT QAT (146.3 ECI) entered the index, plus Epoch added MazeBench scores across recent flagships.",
+      "Headline scores held steady: Combined Dulling Index stays at 0.58 [0.28, 1.03] (Pure AI R&D 0.89, Pure SWE 0.41; dropping MirrorCode lifts Combined to 0.82). Per-lab residuals: DeepSeek +4.0, Anthropic +1.0, Alibaba +0.7, OpenAI -7.3 (GPT-6.2 Astra), DeepMind -7.3 (Gemini 4 Neon)."
+    ],
+    "what_it_means": "GPT-6.3 Astra's leap to 175.1 proves general frontier progress is still accelerating (now 16.5 ECI pts/yr), and it raises the stakes for the next couple of refreshes. Right now OpenAI sits at -7.3 on coding/R&D based on GPT-6.2 Astra. Once Epoch adds independent coding and AI R&D evals for GPT-6.3 Astra (plus a second SWE test for Claude Fable 5.2), we will see directly whether OpenAI's coding dip snaps back toward parity or stays depressed."
+  },
+  {
     "date": "2026-12-15",
     "type": "weekly_refresh",
     "status_badge": "Scores Steady \u00b7 Big Launches Pending Evals",

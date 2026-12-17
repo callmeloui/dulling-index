@@ -1033,7 +1033,7 @@ def build_html(data: dict[str, Any]) -> str:
       <div class="sec-tag">Section 02 · The Overhang Mechanism</div>
       <h2>Why Release Lags Break Under Linear and Compounding RSI</h2>
       <p>
-        Across Epoch AI's 16 frontier-setting reasoning-era models (September 2024 to November 2026), the public General ECI frontier climbed steadily at <strong>{r0:.1f} points per year</strong>. When human engineers drive progress at pace <span class="mono">r0</span>, holding a checkpoint internally for a calendar lag <span class="mono">L</span> creates a small, bounded buffer of <span class="mono">r0 * L</span>.
+        Across Epoch AI's {data["frontier_r0"]["n_frontier_models"]} frontier-setting reasoning-era models (September 2024 to December 2026), the public General ECI frontier climbed steadily at <strong>{r0:.1f} points per year</strong>. When human engineers drive progress at pace <span class="mono">r0</span>, holding a checkpoint internally for a calendar lag <span class="mono">L</span> creates a small, bounded buffer of <span class="mono">r0 * L</span>.
       </p>
       <p>
         Once internal models accelerate R&amp;D by a factor <span class="mono">s(t) &gt; 1</span> (METR's 1.9x audit, or Anthropic's Dec 10 Model 7 crossing 2x and compounding at rate <span class="mono">g</span>), the internal curve bends upward. Pair that speedup with a lengthening release lag <span class="mono">L(t)</span> (heavier NSA/safety vetting or pauses) and public dulling (<span class="mono">DI &lt; 1.00</span>), and the public/private overhang compounds rapidly instead of staying fixed.
@@ -1041,10 +1041,10 @@ def build_html(data: dict[str, Any]) -> str:
     </div>
 
     <div class="fig-card">
-      <div class="fig-title">Figure 1. Observed Epoch Frontier (2024 to 2026) and 24-Month RSI Overhang Scenarios (Anchor: ECI {base_eci:.1f})</div>
+      <div class="fig-title">Figure 1. Observed Epoch Frontier (2024 to 2026) and 24-Month RSI Overhang Scenarios (Anchor: {esc(data["frontier_r0"]["latest_frontier_model"])}, ECI {base_eci:.1f})</div>
       {svg_figure1_overhang(data)}
       <div class="fig-cap">
-        <strong>Reading the curves:</strong> Left shows the 16 real Epoch frontier models through late 2026. Right compares two scenarios from today's frontier: (1) a steady <strong>METR 1.9x</strong> linear speedup with L = {p_head["L"]:.1f} mo and DI = {p_head["dulling_index"]:.2f} (<strong>+{gap_head:.1f} pts</strong> overhang, {eff_mo_head:.1f} baseline months; pure lag L={p_lag["L"]:.1f}m at DI=1.00 gives +{gap_lag:.1f} pts), and (2) an exponential <strong>Model 7 RSI</strong> path (2.2x to {s_m7_24["s"]:.1f}x at +{int(p_m7["g"])}%/yr, lag stretching {p_m7["L"]:.1f} to {s_m7_24["lag_mo"]:.1f} mo, DI={p_m7["dulling_index"]:.2f}) that opens a <strong>+{gap_m7:.1f} pt</strong> overhang ({eff_mo_m7:.1f} baseline months) near Anthropic's ~300 RSI paper zone. Compute limits could flatten this curve; stronger feedback could steepen it.
+        <strong>Reading the curves:</strong> Left shows the {data["frontier_r0"]["n_frontier_models"]} real Epoch frontier models through Dec 2026. Right compares two scenarios from today's frontier: (1) a steady <strong>METR 1.9x</strong> linear speedup with L = {p_head["L"]:.1f} mo and DI = {p_head["dulling_index"]:.2f} (<strong>+{gap_head:.1f} pts</strong> overhang, {eff_mo_head:.1f} baseline months; pure lag L={p_lag["L"]:.1f}m at DI=1.00 gives +{gap_lag:.1f} pts), and (2) an exponential <strong>Model 7 RSI</strong> path (2.2x to {s_m7_24["s"]:.1f}x at +{int(p_m7["g"])}%/yr, lag stretching {p_m7["L"]:.1f} to {s_m7_24["lag_mo"]:.1f} mo, DI={p_m7["dulling_index"]:.2f}) that opens a <strong>+{gap_m7:.1f} pt</strong> overhang ({eff_mo_m7:.1f} baseline months) near Anthropic's ~300 RSI paper zone. Compute limits could flatten this curve; stronger feedback could steepen it.
       </div>
     </div>
 
@@ -1185,7 +1185,7 @@ def build_html(data: dict[str, Any]) -> str:
     <div class="box-amber">
       <div class="box-title">Forensic Breakdown: Why Did Pure SWE Drop to {swe_last["dulling_index"]:.2f}?</div>
       <p style="font-size: 7.9pt; line-height: 1.38;">
-        Auditing the raw Epoch scores shows the {swe_last["dulling_index"]:.2f} SWE ratio is roughly <strong>half measurement/composition effect and half real coding lag</strong>: <strong>(1) MirrorCode lab bias:</strong> Anthropic scores +9 to +11 ECI pts above General ECI on <em>MirrorCode</em> all year while OpenAI and DeepMind trail by -5 to -12 pts; dropping <em>MirrorCode</em> lifts the 2026 H2 combined DI from <strong>{di_last["dulling_index"]:.2f} to {mirror_loo:.2f}</strong>. <strong>(2) Fable 5.2 excluded at n=1:</strong> Anthropic's top model (69.9% on <em>FrontierSWE</em> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only one SWE score so far and drops out under our &gt;=2 rule. <strong>(3) Denominator surge:</strong> Pure SWE still rose +{swe_last["delta_treatment"]:.2f} pts while Control surged +{swe_last["delta_control"]:.2f} pts. <strong>(4) Residual lag:</strong> Even without <em>MirrorCode</em>, <em>FrontierCode</em> lagged General ECI across all three US labs, and <em>GPT-6.3 Astra</em> (Dec 11) awaits independent Epoch grading.
+        Auditing the raw Epoch scores shows the {swe_last["dulling_index"]:.2f} SWE ratio is roughly <strong>half measurement/composition effect and half real coding lag</strong>: <strong>(1) MirrorCode lab bias:</strong> Anthropic scores +9 to +11 ECI pts above General ECI on <em>MirrorCode</em> all year while OpenAI and DeepMind trail by -5 to -12 pts; dropping <em>MirrorCode</em> lifts the 2026 H2 combined DI from <strong>{di_last["dulling_index"]:.2f} to {mirror_loo:.2f}</strong>. <strong>(2) Top-2 models missing SWE coverage:</strong> #1 overall <em>GPT-6.3 Astra</em> (175.1 ECI) has 0 Epoch coding/R&amp;D scores yet, and #2 <em>Claude Fable 5.2</em> (69.9% on <em>FrontierSWE</em> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only 1 SWE score, excluding both under our &gt;=2 rule. <strong>(3) Denominator surge:</strong> Pure SWE still rose +{swe_last["delta_treatment"]:.2f} pts while Control surged +{swe_last["delta_control"]:.2f} pts. <strong>(4) Residual lag:</strong> Even without <em>MirrorCode</em>, <em>FrontierCode</em> lagged General ECI across all three US labs.
       </p>
     </div>
   </div>
@@ -1215,7 +1215,7 @@ def build_html(data: dict[str, Any]) -> str:
     </div>
 
     <p>
-      Why did <em>GPT-6.2 Astra</em> and <em>Gemini 4 Neon</em> drop sharply below parity while <em>Claude Fable 5.2</em> stayed positive? Two explanations remain open. One is post-training conservatism or coding/cyber gating after OpenAI's <em>GPT-6.1 Astra</em> cancellation and Google's Fairwind preview rollout. The other is eval-coverage lag: late-2026 releases start with only 2 to 3 non-saturated external treatment scores (and <em>Fable 5.2</em> still has only one SWE score, excluding it from Pure SWE). As Epoch independently grades OpenAI's Dec 11 <em>GPT-6.3 Astra</em> and fills in SWE suites over the next 30 to 60 days, these per-lab curves will separate temporary sparsity from lasting dulling.
+      Why did <em>GPT-6.2 Astra</em> and <em>Gemini 4 Neon</em> drop sharply below parity while <em>Claude Fable 5.2</em> stayed positive? Two explanations remain open. One is post-training conservatism or coding/cyber gating after OpenAI's <em>GPT-6.1 Astra</em> cancellation and Google's Fairwind preview rollout. The other is eval-coverage lag: late-2026 releases start with only 2 to 3 non-saturated external treatment scores (and <em>GPT-6.3 Astra</em>, now #1 overall at 175.1 ECI, still has 0 Epoch SWE/R&amp;D scores while <em>Fable 5.2</em> has only 1 SWE score). As Epoch fills in SWE suites over the next 30 to 60 days, these per-lab curves will separate temporary sparsity from lasting dulling.
     </p>
 
     <div>

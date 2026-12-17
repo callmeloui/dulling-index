@@ -937,9 +937,9 @@
               </p>
             </div>
             <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
-              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberRust mb-1">2. Claude Fable 5.2 Excluded at n=1</div>
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberRust mb-1">2. Top-2 Frontier Models Missing SWE Coverage</div>
               <p class="text-slateMuted">
-                In 2026 H1, Anthropic held 2 of the top 3 Pure SWE slots. In 2026 H2, <em>Claude Fable 5.2</em> (the #1 model overall at <span id="forensic-fable-eci">172.4</span> ECI, scoring 69.9% on <code class="font-mono text-xs text-ink">FrontierSWE</code> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only <strong>1</strong> SWE score in Epoch's snapshot so far, excluding it under our strict <code class="font-mono text-xs text-ink">&gt;= 2</code> benchmark rule.
+                In 2026 H2, the two highest-scoring models overall on Epoch ECI are both missing from Pure SWE: <em><span id="forensic-top-model">GPT-6.3 Astra</span></em> (#1 at <span id="forensic-top-eci">175.1</span> ECI) has <strong>0</strong> coding/R&amp;D scores in Epoch so far, while <em>Claude Fable 5.2</em> (#2 at <span id="forensic-fable-eci">172.1</span> ECI, scoring 69.9% on <code class="font-mono text-xs text-ink">FrontierSWE</code> vs. <em>Gemini 4 Neon</em>'s 62.4%) has only <strong>1</strong> SWE score, excluding both under our strict <code class="font-mono text-xs text-ink">&gt;= 2</code> rule.
               </p>
             </div>
             <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
@@ -951,7 +951,7 @@
             <div class="bg-[#fcfcfb] border border-borderSubtle rounded-xl p-4">
               <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-tealDeep mb-1">4. A Real Residual Coding Lag Still Remains</div>
               <p class="text-slateMuted">
-                Even without <code class="font-mono text-xs text-ink">MirrorCode</code>, <code class="font-mono text-xs text-ink">FrontierCode</code> lagged General ECI by <strong>-2.5 to -4.6 pts</strong> across all three US labs in Sep to Oct, and <em>Gemini 4 Neon</em> sits below its General ECI on every R&amp;D/SWE eval so far. As Epoch independently grades OpenAI's Dec 11 <em>GPT-6.3 Astra</em> and fills in SWE suites, we will see whether this gap heals or sticks.
+                Even without <code class="font-mono text-xs text-ink">MirrorCode</code>, <code class="font-mono text-xs text-ink">FrontierCode</code> lagged General ECI by <strong>-2.5 to -4.6 pts</strong> across all three US labs in Sep to Oct, and <em>Gemini 4 Neon</em> sits below its General ECI on every R&amp;D/SWE eval so far. Once Epoch adds independent SWE and AI R&amp;D scores for <em>GPT-6.3 Astra</em> (175.1 General ECI), we will see directly whether OpenAI's coding dip heals or sticks.
               </p>
             </div>
           </div>
@@ -3049,12 +3049,16 @@
 
         // Hydrate SWE Forensic Breakdown card dynamically
         const mirrorLoo = (DATA.dulling_index.leave_one_out_2026_h2 || []).find((r) => r.dropped_benchmark === 'MirrorCode');
+        const fableRow = (DATA.release_lags.models || []).find((m) => m.epoch_model_name === 'Claude Fable 5.2');
+        const fableEci = fableRow?.epoch_scores?.general_eci;
         const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
         if (pureSweLast) {
           setTxt('forensic-swe-di', pureSweLast.dulling_index.toFixed(2));
           setTxt('forensic-comb-di', headlineDi);
           if (mirrorLoo) setTxt('forensic-mirror-di', mirrorLoo.dulling_index_2026_h2.toFixed(2));
-          setTxt('forensic-fable-eci', DATA.frontier_r0.latest_frontier_eci.toFixed(1));
+          setTxt('forensic-top-model', DATA.frontier_r0.latest_frontier_model || 'GPT-6.3 Astra');
+          setTxt('forensic-top-eci', DATA.frontier_r0.latest_frontier_eci.toFixed(1));
+          if (fableEci != null) setTxt('forensic-fable-eci', Number(fableEci).toFixed(1));
           const dt = pureSweLast.delta_treatment;
           const dc = pureSweLast.delta_control;
           setTxt('forensic-ctrl-hdr', `+${dc.toFixed(2)}`);
