@@ -64,6 +64,8 @@ if [[ -s "$PREV_TMP" ]]; then
   python3 "$ROOT_DIR/scripts/record_weekly_update.py" "$PREV_TMP" "$ROOT_DIR/site/data.json" "$ROOT_DIR/data/updates_log.json"
 fi
 
+python3 "$ROOT_DIR/scripts/build_rss_feed.py"
+
 if command -v google-chrome >/dev/null 2>&1; then
   echo "[4/4] Rebuilding 5-page public brief PDF and 1200x630 OpenGraph preview PNG..."
   python3 "$ROOT_DIR/paper/build_brief_pdf.py"

@@ -153,6 +153,13 @@ def svg_figure1_overhang(data: dict[str, Any]) -> str:
             f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="2.2" fill="#475569" stroke="#ffffff" stroke-width="0.6"/>'
             for cx, cy in hist_coords
         ],
+        # Scale-aligned internal disclosure marker (Claude Model 7)
+        *[
+            f'<line x1="{xyr(float(d["t_yr"])):.1f}" y1="{ys(float(d["eci_range"][1])):.1f}" x2="{xyr(float(d["t_yr"])):.1f}" y2="{ys(float(d["eci_range"][0])):.1f}" stroke="#c2410c" stroke-width="1.0" stroke-opacity="0.65"/>'
+            f'<polygon points="{xyr(float(d["t_yr"])):.1f},{ys(float(d["eci_equiv"])) - 4.0:.1f} {xyr(float(d["t_yr"])) + 4.0:.1f},{ys(float(d["eci_equiv"])):.1f} {xyr(float(d["t_yr"])):.1f},{ys(float(d["eci_equiv"])) + 4.0:.1f} {xyr(float(d["t_yr"])) - 4.0:.1f},{ys(float(d["eci_equiv"])):.1f}" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/>'
+            f'<text x="{xyr(float(d["t_yr"])) - 6.5:.1f}" y="{ys(float(d["eci_equiv"])) - 5.5:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="6.9" font-weight="700" fill="#c2410c">Model 7 (~{float(d["eci_equiv"]):.0f} eq.)</text>'
+            for d in data["frontier_r0"].get("internal_disclosures", [])
+        ],
         # Compounding RSI overhang band & curves
         f'<polygon points="{area_top} {area_bot}" fill="#c2410c" fill-opacity="0.10"/>',
         f'<path d="{path_of(s_base, "public")}" fill="none" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="2,2.5"/>',

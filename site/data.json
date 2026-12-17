@@ -1,8 +1,8 @@
 {
   "meta": {
     "author": "Leonard Engmann",
-    "generated_at_utc": "2026-12-17T00:05:28Z",
-    "pipeline_version": "1.3.0",
+    "generated_at_utc": "2026-12-17T00:27:59Z",
+    "pipeline_version": "2.0.0",
     "anchors": {
       "model_low": "Claude 3.5 Sonnet",
       "eci_low": 130.0,
@@ -103,6 +103,147 @@
         "Positive control verified on Epoch AI's Cyber ECI: Anthropic's Q2 2026 Mythos Preview holdback triggered a sharp -2.70 within-lab Dulling Index (+9.88 pt hidden gap) while industry-wide averages missed it completely."
       ],
       "what_it_means": "This baseline establishes a clear, auditable starting line for the next 60 days. Instead of guessing from rumors whether frontier labs are holding back or throttling public models, anyone can now watch Monday refreshes test whether late-2026 coding weakness was temporary eval sparsity or a lasting public/private split."
+    }
+  ],
+  "watchlist": [
+    {
+      "id": "gpt-6-3-astra-evals",
+      "model": "GPT-6.3 Astra",
+      "lab": "OpenAI",
+      "metric_tag": "#1 ECI (175.1)",
+      "progress_current": 0,
+      "progress_target": 2,
+      "status": "watching",
+      "status_label": "0 / 2 Coding/R&D Evals",
+      "question": "Will independent Epoch coding/R&D evals heal OpenAI's -7.3 residual?",
+      "source_url": "https://epoch.ai/eci"
+    },
+    {
+      "id": "fable-5-2-swe",
+      "model": "Claude Fable 5.2",
+      "lab": "Anthropic",
+      "metric_tag": "#2 ECI (172.1)",
+      "progress_current": 1,
+      "progress_target": 2,
+      "status": "watching",
+      "status_label": "1 / 2 SWE Evals",
+      "question": "Excluded from Pure SWE until a 2nd independent SWE benchmark lands in Epoch.",
+      "source_url": "https://epoch.ai/eci"
+    },
+    {
+      "id": "claude-model-7-ga",
+      "model": "Claude Model 7",
+      "lab": "Anthropic",
+      "metric_tag": "~179 ECI-eq (Int.)",
+      "disclosed_date": "2026-12-10",
+      "status": "watching",
+      "status_label": "Internal / Pre-release",
+      "question": "Crossed 2x AI R&D slope on Dec 10; watching whether a public snapshot ships in early 2027.",
+      "source_url": "https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf"
+    }
+  ],
+  "lab_scoreboard": [
+    {
+      "lab": "Anthropic",
+      "is_open_control": false,
+      "top_general_model": "Claude Fable 5.2",
+      "top_general_eci": 172.1,
+      "graded_model": "Claude Fable 5.2",
+      "day0_residual": 1.03,
+      "day0_di_2026": 0.847,
+      "held_2026": 1,
+      "prerelease_2026": 1,
+      "gated_2026": 0,
+      "eval_disclosed": 3,
+      "audited_models": 12,
+      "drift_status": "No post-launch drift (78d)",
+      "drift_detail": "LiveNerf (Opus 5.5 / Fable 5.2) + MarginLab Claude Code",
+      "drift_url": "https://github.com/ninjahawk/livenerf"
+    },
+    {
+      "lab": "OpenAI",
+      "is_open_control": false,
+      "top_general_model": "GPT-6.3 Astra",
+      "top_general_eci": 175.1,
+      "graded_model": "GPT-6.2 Astra",
+      "day0_residual": -7.28,
+      "day0_di_2026": 0.697,
+      "held_2026": 2,
+      "prerelease_2026": 0,
+      "gated_2026": 1,
+      "eval_disclosed": 1,
+      "audited_models": 12,
+      "drift_status": "Tracked daily (Codex)",
+      "drift_detail": "MarginLab SWE-Bench-Pro Codex tracker",
+      "drift_url": "https://marginlab.ai/trackers/"
+    },
+    {
+      "lab": "Google DeepMind",
+      "is_open_control": false,
+      "top_general_model": "Gemini 4 Neon",
+      "top_general_eci": 170.5,
+      "graded_model": "Gemini 4 Neon",
+      "day0_residual": -7.34,
+      "day0_di_2026": 0.721,
+      "held_2026": 0,
+      "prerelease_2026": 0,
+      "gated_2026": 2,
+      "eval_disclosed": 0,
+      "audited_models": 5,
+      "drift_status": "No public drift panel yet",
+      "drift_detail": "Watched via Epoch Day-0 + Fairwind preview audits",
+      "drift_url": "https://epoch.ai/eci"
+    },
+    {
+      "lab": "DeepSeek",
+      "is_open_control": true,
+      "top_general_model": "DeepSeek V4.1 Flash 1017",
+      "top_general_eci": 158.9,
+      "graded_model": "DeepSeek V4.1 Flash",
+      "day0_residual": 3.97,
+      "day0_di_2026": 2.53,
+      "held_2026": 0,
+      "prerelease_2026": 0,
+      "gated_2026": 0,
+      "eval_disclosed": 0,
+      "audited_models": 4,
+      "drift_status": "Open weights (auditable)",
+      "drift_detail": "MIT downloadable weights; draft systemic-risk policy",
+      "drift_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
+    },
+    {
+      "lab": "Alibaba",
+      "is_open_control": true,
+      "top_general_model": "Qwen4-Max",
+      "top_general_eci": 159.8,
+      "graded_model": "Qwen4-Max",
+      "day0_residual": 0.67,
+      "day0_di_2026": 1.295,
+      "held_2026": 0,
+      "prerelease_2026": 0,
+      "gated_2026": 0,
+      "eval_disclosed": 0,
+      "audited_models": 2,
+      "drift_status": "Open weights (auditable)",
+      "drift_detail": "Qwen4 open-weight control; public checkpoints",
+      "drift_url": "https://epoch.ai/eci"
+    },
+    {
+      "lab": "MiniMax",
+      "is_open_control": false,
+      "top_general_model": "MiniMax M4 (API)",
+      "top_general_eci": null,
+      "graded_model": null,
+      "day0_residual": null,
+      "day0_di_2026": null,
+      "held_2026": 1,
+      "prerelease_2026": 0,
+      "gated_2026": 0,
+      "eval_disclosed": 1,
+      "audited_models": 1,
+      "drift_status": "API cyber-attenuated",
+      "drift_detail": "M4 open weights withheld; cyber edition restricted",
+      "drift_url": "https://www.minimax.io/blog/m4"
     }
   ],
   "frontier_r0": {
@@ -215,6 +356,22 @@
         "t_yr": 2026.9418,
         "eci": 175.08
       }
+    ],
+    "internal_disclosures": [
+      {
+        "model": "Claude Model 7 (Internal)",
+        "lab": "Anthropic",
+        "date": "2026-12-10",
+        "t_yr": 2026.9425,
+        "eci_equiv": 179.0,
+        "eci_range": [
+          174.1,
+          185.1
+        ],
+        "status": "Internal (Pre-release)",
+        "source_url": "https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf",
+        "note": "Scale-aligned from Anthropic's Dec 10 Risk Report AECI chart (~6.9 pts above Claude Fable 5.2, placing it near ~179.0 ECI-equiv with wide global 95% error bars; raw AECI carries a ~7 to 9 pt offset vs. public Epoch ECI because it augments Epoch's suite with internal evals)."
+      }
     ]
   },
   "overhang_presets": {
@@ -236,7 +393,7 @@
       "L": 2.0,
       "lag_growth": 0.0,
       "dulling_index": 0.58,
-      "rationale": "METR Nov 2026 anchor: reasoning-era pace (16.5 pts/yr), steady 1.9x internal speedup (0%/yr compounding), 2.0-month internal lead (aligned with METR early-2026 findings and Claude Fable 5.2 eval->GA = 47d), and our live 2026 H2 Dulling Index (0.58 from Section 3)."
+      "rationale": "METR Nov 2026 anchor: reasoning-era pace (16.5 pts/yr), steady 1.9x internal speedup (0%/yr compounding), 2.0-month internal lead (aligned with METR early-2026 findings and Claude Fable 5.2 eval->GA = 47d), and our live 2026 H2 Dulling Index (0.58)."
     },
     "late2026_upper": {
       "label": "METR 1.9x (Pure Lag \u00b7 L=5.7m)",
@@ -256,7 +413,7 @@
       "L": 2.5,
       "lag_growth": 1.5,
       "dulling_index": 0.58,
-      "rationale": "Anthropic Dec 10 Model 7 / RSI paper scenario: starts at Anthropic's measured 2.2x post-Oct-2025 pace (2.17x), compounds exponentially (+35%/yr, reaching ~4.0x and ~278 ECI by late 2028), stretches release lag (+1.5 mo/yr from 2.5m to 5.5m under heavier vetting/pauses), and applies our live Dulling Index (0.58). Slide DI to 1.00 to isolate pure compounding + growing lag."
+      "rationale": "Anthropic Dec 10 Model 7 / RSI paper liftoff scenario (default): starts at Anthropic's measured 2.2x post-Oct-2025 pace (2.17x), compounds exponentially (+35%/yr, reaching ~4.0x and ~282 ECI by late 2028), stretches release lag (+1.5 mo/yr from 2.5m to 5.5m under heavier vetting/pauses), and applies our live Dulling Index (0.58). Slide DI to 1.00 to isolate pure compounding + growing lag."
     }
   },
   "release_lags": {

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>The Dulling Index - Live Public/Private AI Gap Tracker</title>
+    <link>https://callmeloui.github.io/dulling-index/</link>
+    <atom:link href="https://callmeloui.github.io/dulling-index/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Weekly Epoch AI ECI refreshes tracking whether frontier AI labs hold back or throttle public models, by Leonard Engmann.</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 17 Dec 2026 00:32:06 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-17] OpenAI&#x27;s GPT-6.3 Astra just entered Epoch AI&#x27;s index at #1 overall (175.1 ECI), overtaking Claude Fable 5.2 (172.1) while coding and AI R&amp;D tests are still pending.</title>
+      <link>https://callmeloui.github.io/dulling-index/#overview</link>
+      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-17-0</guid>
+      <pubDate>Thu, 17 Dec 2026 14:00:00 +0000</pubDate>
+      <description><![CDATA[<p><strong>Status:</strong> New #1 Overall (GPT-6.3 Astra) · Coding Evals Pending</p>
+<p><strong>Snapshot:</strong> Combined DI 0.58 (Pure AI R&amp;D 0.89, Pure SWE 0.41) · 4 confirmed holdbacks</p>
+<ul><li>GPT-6.3 Astra took #1 on Epoch ECI (175.08, 95% CI [171.1, 179.6]): OpenAI&#x27;s Dec 11 release beat Claude Fable 5.2 (172.06) by +3.0 pts and lifted the 2024 to 2026 reasoning-era frontier slope from 16.2 to 16.5 pts/yr. It topped out (&gt;95%) on 6 general math, science, and puzzle suites including FrontierMath Tier 4 v2 (100%) and GPQA Diamond (99.3%).</li><li>Still zero independent Epoch coding or AI R&amp;D scores for GPT-6.3 Astra: All 11 initial Epoch scores are general/reasoning tests, so GPT-6.3 Astra does not enter the Dulling Index or OpenAI&#x27;s per-lab SWE curve yet.</li><li>Other Epoch additions: Tencent Hy4 (160.6 ECI, open weights) and Gemma 4 31B IT QAT (146.3 ECI) entered the index, plus Epoch added MazeBench scores across recent flagships.</li><li>Headline scores held steady: Combined Dulling Index stays at 0.58 [0.28, 1.03] (Pure AI R&amp;D 0.89, Pure SWE 0.41; dropping MirrorCode lifts Combined to 0.82). Per-lab residuals: DeepSeek +4.0, Anthropic +1.0, Alibaba +0.7, OpenAI -7.3 (GPT-6.2 Astra), DeepMind -7.3 (Gemini 4 Neon).</li></ul>
+<p><strong>Plain English:</strong> GPT-6.3 Astra&#x27;s leap to 175.1 proves general frontier progress is still accelerating (now 16.5 ECI pts/yr), and it raises the stakes for the next couple of refreshes. Right now OpenAI sits at -7.3 on coding/R&amp;D based on GPT-6.2 Astra. Once Epoch adds independent coding and AI R&amp;D evals for GPT-6.3 Astra (plus a second SWE test for Claude Fable 5.2), we will see directly whether OpenAI&#x27;s coding dip snaps back toward parity or stays depressed.</p>
+<p><a href="https://callmeloui.github.io/dulling-index/">Open interactive tracker</a> · <a href="https://callmeloui.github.io/dulling-index/paper.pdf">Read 5-page PDF brief</a></p>]]></description>
+    </item>
+    <item>
+      <title>[2026-12-15] Major launches and internal-model disclosures hit this week (GPT-6.3 Astra, Anthropic Model 7, DeepSeek 1214), while Epoch&#x27;s headline index nudged from 0.60 to 0.58.</title>
+      <link>https://callmeloui.github.io/dulling-index/#overview</link>
+      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-15-1</guid>
+      <pubDate>Tue, 15 Dec 2026 14:00:00 +0000</pubDate>
+      <description><![CDATA[<p><strong>Status:</strong> Scores Steady · Big Launches Pending Evals</p>
+<p><strong>Snapshot:</strong> Combined DI 0.58 (Pure AI R&amp;D 0.89, Pure SWE 0.41) · 4 confirmed holdbacks</p>
+<ul><li>Epoch AI data refresh: Added 4 newly graded models (Amazon Ergo, Z.ai GLM-5.4, Meta Muse Ember 1.1, and Alibaba Qwen4-35B-A3B). None of these had new coding/SWE scores for November&#x27;s top flagships yet, so the slight nudge from 0.60 to 0.58 comes from Epoch recalibrating its overall scale.</li><li>Anthropic disclosed an active internal / pre-release model (&#x27;Model 7&#x27;) on Dec 10: Anthropic updated its Risk Report saying Model 7 crossed its internal Automated AI R&amp;D threshold (~2.17x trend slope against a 2x line) and moved catastrophic AI R&amp;D risk from &#x27;low&#x27; to &#x27;uncertain&#x27;. Anthropic states Models 5 to 7 &#x27;have not been publicly released as of this update&#x27; and paused further internal expansion, without announcing a public launch date or canceling a future public snapshot (earlier internal Model 3 later shipped as Claude Fable/Mythos 5.2). We therefore track it as Internal / Pre-release rather than a confirmed holdback.</li><li>OpenAI shipped GPT-6.3 Astra on Dec 11 (207 days after its May 18 cutoff): OpenAI tripled usage limits vs. GPT-6.2 Astra, added a 24-hour Persistent Mode in Codex, and reported strong coding numbers (67.3% on Terminal-Bench 4.1, 48.4% on FrontierCode-AA 2.0). Independent Epoch AI tests are still pending.</li><li>Confirmed holdbacks vs. open releases keep splitting: OpenAI&#x27;s GPT-6.2 Cyber stays restricted to vetted defenders under Daybreak/Bedrock and MiniMax M4 open weights remain withheld 12 days after API launch (4 confirmed withheld/restricted models in 2026), while DeepSeek shipped MIT-licensed DeepSeek-V4.1-Flash-1214 (Dec 12 weights / Dec 14 API).</li></ul>
+<p><strong>Plain English:</strong> Nothing broke or worsened this week in the public scores. The headline 0.58 still tells the same split story: pure AI research benchmarks (0.89) show no throttling yet, while coding (0.41) looks weak largely because of MirrorCode and sparse test coverage on November&#x27;s flagships. Over the next 2 to 4 Monday refreshes, two real-world tests will play out: whether independent Epoch grading of OpenAI&#x27;s new GPT-6.3 Astra and a second coding benchmark for Claude Fable 5.2 snap coding back toward parity, and whether Anthropic&#x27;s internal Model 7 eventually ships publicly or stays behind closed doors.</p>
+<p><a href="https://callmeloui.github.io/dulling-index/">Open interactive tracker</a> · <a href="https://callmeloui.github.io/dulling-index/paper.pdf">Read 5-page PDF brief</a></p>]]></description>
+    </item>
+    <item>
+      <title>[2026-12-09] Launch baseline across 34 model timelines and Epoch AI&#x27;s Dec 9 ECI + Cyber ECI archives.</title>
+      <link>https://callmeloui.github.io/dulling-index/#overview</link>
+      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-09-2</guid>
+      <pubDate>Wed, 09 Dec 2026 14:00:00 +0000</pubDate>
+      <description><![CDATA[<p><strong>Status:</strong> Initial Public Baseline</p>
+<p><strong>Snapshot:</strong> Combined DI 0.60 (Pure AI R&amp;D 0.90, Pure SWE 0.43) · 3 confirmed holdbacks</p>
+<ul><li>Combined AI R&amp;D + SWE Dulling Index held near 1.00 (parity) for two full years (2024 H2 to 2026 H1), then dipped to 0.60 in 2026 H2 (90% CI [0.32, 1.01]).</li><li>Disaggregating showed pure ML research stayed at parity (0.90), while software engineering (0.43) drove the entire drop, concentrated at OpenAI (-7.0) and Google DeepMind (-7.5) rather than Anthropic (+1.1) or open-weight controls.</li><li>Positive control verified on Epoch AI&#x27;s Cyber ECI: Anthropic&#x27;s Q2 2026 Mythos Preview holdback triggered a sharp -2.70 within-lab Dulling Index (+9.88 pt hidden gap) while industry-wide averages missed it completely.</li></ul>
+<p><strong>Plain English:</strong> This baseline establishes a clear, auditable starting line for the next 60 days. Instead of guessing from rumors whether frontier labs are holding back or throttling public models, anyone can now watch Monday refreshes test whether late-2026 coding weakness was temporary eval sparsity or a lasting public/private split.</p>
+<p><a href="https://callmeloui.github.io/dulling-index/">Open interactive tracker</a> · <a href="https://callmeloui.github.io/dulling-index/paper.pdf">Read 5-page PDF brief</a></p>]]></description>
+    </item>
+  </channel>
+</rss>

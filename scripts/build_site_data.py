@@ -1102,11 +1102,183 @@ def main() -> int:
     )
     cyber_ctrl = compute_cyber_positive_control(cyber_rows, gen_eci_map)
 
+    # Scale-aligned internal disclosure markers (never mixing unadjusted internal AECI directly with Epoch ECI)
+    fable_gen_eci = float(gen_eci_map.get("Claude Fable 5.2", {}).get("eci") or 172.06)
+    m7_equiv = round(fable_gen_eci + 6.9, 1)
+    frontier_r0["internal_disclosures"] = [
+        {
+            "model": "Claude Model 7 (Internal)",
+            "lab": "Anthropic",
+            "date": "2026-12-10",
+            "t_yr": 2026.9425,
+            "eci_equiv": m7_equiv,
+            "eci_range": [round(fable_gen_eci + 2.0, 1), round(fable_gen_eci + 13.0, 1)],
+            "status": "Internal (Pre-release)",
+            "source_url": "https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf",
+            "note": (
+                f"Scale-aligned from Anthropic's Dec 10 Risk Report AECI chart (~6.9 pts above Claude Fable 5.2, "
+                f"placing it near ~{m7_equiv:.1f} ECI-equiv with wide global 95% error bars; raw AECI carries a ~7 to 9 pt "
+                f"offset vs. public Epoch ECI because it augments Epoch's suite with internal evals)."
+            ),
+        }
+    ]
+
+    # Dynamic Live Watchlist (counts live non-saturated Epoch scores so status flips automatically on Monday refreshes)
+    def _count_nonsat(model_name: str, bench_set: set[str]) -> int:
+        seen = set()
+        for r in proc_rows:
+            if r.get("Model") == model_name and r.get("benchmark") in bench_set:
+                try:
+                    p = float(r.get("performance", ""))
+                except ValueError:
+                    continue
+                if MIN_PERF <= p <= MAX_PERF:
+                    seen.add(r["benchmark"])
+        return len(seen)
+
+    all_treat_set = set(TREATMENT_BENCHMARKS.keys())
+    gpt63_treat_n = _count_nonsat("GPT-6.3 Astra", all_treat_set)
+    fable52_swe_n = _count_nonsat("Claude Fable 5.2", PURE_SWE_BENCHMARKS)
+    gpt63_eci = gen_eci_map.get("GPT-6.3 Astra", {}).get("eci")
+    oa_gap = dulling["per_lab"].get("OpenAI", {}).get("latest_gap")
+    m7_lag_row = next((m for m in release_lags["models"] if m["model_id"] == "claude-model-7-2026-12"), None)
+    m7_ga = m7_lag_row["dates"]["ga_date"] if m7_lag_row else None
+
+    watchlist = [
+        {
+            "id": "gpt-6-3-astra-evals",
+            "model": "GPT-6.3 Astra",
+            "lab": "OpenAI",
+            "metric_tag": f"#1 ECI ({gpt63_eci:.1f})" if gpt63_eci else "Pending ECI",
+            "progress_current": gpt63_treat_n,
+            "progress_target": 2,
+            "status": "resolved" if gpt63_treat_n >= 2 else "watching",
+            "status_label": f"{gpt63_treat_n} / 2 Coding/R&D Evals",
+            "question": (
+                f"Will independent Epoch coding/R&D evals heal OpenAI's {oa_gap:+.1f} residual?"
+                if oa_gap is not None else "Will independent Epoch coding/R&D evals match its #1 General ECI?"
+            ),
+            "source_url": "https://epoch.ai/eci",
+        },
+        {
+            "id": "fable-5-2-swe",
+            "model": "Claude Fable 5.2",
+            "lab": "Anthropic",
+            "metric_tag": f"#2 ECI ({fable_gen_eci:.1f})",
+            "progress_current": fable52_swe_n,
+            "progress_target": 2,
+            "status": "resolved" if fable52_swe_n >= 2 else "watching",
+            "status_label": f"{fable52_swe_n} / 2 SWE Evals",
+            "question": "Excluded from Pure SWE until a 2nd independent SWE benchmark lands in Epoch.",
+            "source_url": "https://epoch.ai/eci",
+        },
+        {
+            "id": "claude-model-7-ga",
+            "model": "Claude Model 7",
+            "lab": "Anthropic",
+            "metric_tag": f"~{m7_equiv:.0f} ECI-eq (Int.)",
+            "disclosed_date": "2026-12-10",
+            "status": "resolved" if m7_ga else "watching",
+            "status_label": f"GA {m7_ga}" if m7_ga else "Internal / Pre-release",
+            "question": "Crossed 2x AI R&D slope on Dec 10; watching whether a public snapshot ships in early 2027.",
+            "source_url": "https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf",
+        },
+    ]
+
+    # Unified 6-Lab Scoreboard (Day-0 Dulling + 2026 Access Gating + Disclosure + External Post-Launch Drift)
+    ext_drift_meta = {
+        "Anthropic": {
+            "drift_status": "No post-launch drift (78d)",
+            "drift_detail": "LiveNerf (Opus 5.5 / Fable 5.2) + MarginLab Claude Code",
+            "drift_url": "https://github.com/ninjahawk/livenerf",
+        },
+        "OpenAI": {
+            "drift_status": "Tracked daily (Codex)",
+            "drift_detail": "MarginLab SWE-Bench-Pro Codex tracker",
+            "drift_url": "https://marginlab.ai/trackers/",
+        },
+        "Google DeepMind": {
+            "drift_status": "No public drift panel yet",
+            "drift_detail": "Watched via Epoch Day-0 + Fairwind preview audits",
+            "drift_url": "https://epoch.ai/eci",
+        },
+        "DeepSeek": {
+            "drift_status": "Open weights (auditable)",
+            "drift_detail": "MIT downloadable weights; draft systemic-risk policy",
+            "drift_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        },
+        "Alibaba": {
+            "drift_status": "Open weights (auditable)",
+            "drift_detail": "Qwen4 open-weight control; public checkpoints",
+            "drift_url": "https://epoch.ai/eci",
+        },
+        "MiniMax": {
+            "drift_status": "API cyber-attenuated",
+            "drift_detail": "M4 open weights withheld; cyber edition restricted",
+            "drift_url": "https://www.minimax.io/blog/m4",
+        },
+    }
+
+    lab_scoreboard = []
+    for org in ["Anthropic", "OpenAI", "Google DeepMind", "DeepSeek", "Alibaba", "MiniMax"]:
+        lab_models = [m for m in release_lags["models"] if m["lab"] == org]
+        n_total_lab = len(lab_models)
+        n_eval_dated = sum(1 for m in lab_models if m["dates"]["pre_deploy_eval_date"])
+        n_held_2026 = sum(1 for m in lab_models if m["withheld"])
+        n_prerel_2026 = sum(1 for m in lab_models if m["accessibility"] == "Internal (Pre-release)")
+        n_gated_2026 = sum(
+            1 for m in lab_models
+            if not m["withheld"]
+            and not m["is_open_weight"]
+            and not m["is_internal_prerelease"]
+            and (m["dates"].get("preview_or_api_date") or "").startswith("2026-")
+            and (m["intervals_days"]["preview_to_ga"] or 0) >= 7
+        )
+
+        # Latest Epoch General ECI model for this lab (including GPT-6.3 Astra even if SWE pending)
+        lab_eci_cands = [
+            m for m in gen_eci_map.values()
+            if m.get("Organization") == org and m.get("eci") is not None
+        ]
+        if org == "MiniMax":
+            top_gen_model, top_gen_eci = "MiniMax M4 (API)", None
+        elif lab_eci_cands:
+            best_m = max(lab_eci_cands, key=lambda x: x["eci"])
+            top_gen_model, top_gen_eci = best_m["Model"], round(best_m["eci"], 1)
+        else:
+            top_gen_model, top_gen_eci = None, None
+
+        pl_entry = dulling["per_lab"].get(org)
+        if pl_entry and pl_entry.get("frontier_sequence"):
+            graded_model = pl_entry["frontier_sequence"][-1]["model"]
+            latest_gap = pl_entry.get("latest_gap")
+            di_h1_h2 = pl_entry.get("dulling_index_2026_h1_to_h2")
+        else:
+            graded_model, latest_gap, di_h1_h2 = None, None, None
+
+        lab_scoreboard.append({
+            "lab": org,
+            "is_open_control": org in ("DeepSeek", "Alibaba"),
+            "top_general_model": top_gen_model,
+            "top_general_eci": top_gen_eci,
+            "graded_model": graded_model,
+            "day0_residual": latest_gap,
+            "day0_di_2026": di_h1_h2,
+            "held_2026": n_held_2026,
+            "prerelease_2026": n_prerel_2026,
+            "gated_2026": n_gated_2026,
+            "eval_disclosed": n_eval_dated,
+            "audited_models": n_total_lab,
+            **ext_drift_meta[org],
+        })
+
     # Anchor Overhang Simulator Presets to empirical pipeline outputs
     emp_r0 = round(frontier_r0["slope_eci_pts_per_year"], 1)
     med_c2g_2026_mo = release_lags["summary"]["closed_2026"]["cutoff_to_ga"]["median_months"] or 4.7
     last_di_raw = dulling["rd_trajectory"][-1]["dulling_index"]
-    headline_di = round(last_di_raw, 2) if last_di_raw is not None else 0.60
+    headline_di = round(last_di_raw, 2) if last_di_raw is not None else 0.58
+    base_eci_latest = float(frontier_r0["latest_frontier_eci"] or 175.08)
+    m7_end_est = base_eci_latest + emp_r0 * 2.2 * (2.5 / 12.0) + emp_r0 * 2.2 * (1.35 ** 2 - 1.0) / math.log(1.35)
     overhang_presets = {
         "baseline": {
             "label": "Pre-RSI Baseline",
@@ -1132,7 +1304,7 @@ def main() -> int:
             "rationale": (
                 f"METR Nov 2026 anchor: reasoning-era pace ({emp_r0} pts/yr), steady 1.9x internal speedup (0%/yr compounding), "
                 f"2.0-month internal lead (aligned with METR early-2026 findings and Claude Fable 5.2 eval->GA = 47d), "
-                f"and our live 2026 H2 Dulling Index ({headline_di:.2f} from Section 3)."
+                f"and our live 2026 H2 Dulling Index ({headline_di:.2f})."
             ),
         },
         "late2026_upper": {
@@ -1157,8 +1329,8 @@ def main() -> int:
             "lag_growth": 1.5,
             "dulling_index": headline_di,
             "rationale": (
-                f"Anthropic Dec 10 Model 7 / RSI paper scenario: starts at Anthropic's measured 2.2x post-Oct-2025 pace (2.17x), "
-                f"compounds exponentially (+35%/yr, reaching ~4.0x and ~278 ECI by late 2028), stretches release lag (+1.5 mo/yr "
+                f"Anthropic Dec 10 Model 7 / RSI paper liftoff scenario (default): starts at Anthropic's measured 2.2x post-Oct-2025 pace (2.17x), "
+                f"compounds exponentially (+35%/yr, reaching ~4.0x and ~{m7_end_est:.0f} ECI by late 2028), stretches release lag (+1.5 mo/yr "
                 f"from 2.5m to 5.5m under heavier vetting/pauses), and applies our live Dulling Index ({headline_di:.2f}). Slide DI to 1.00 to isolate pure compounding + growing lag."
             ),
         },
@@ -1174,13 +1346,15 @@ def main() -> int:
         "meta": {
             "author": "Leonard Engmann",
             "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "pipeline_version": "1.3.0",
+            "pipeline_version": "2.0.0",
             "anchors": bootstraps_json.get("anchors"),
             "input_hashes_sha256_16": {
                 p.relative_to(root).as_posix(): sha256_file(p) for p in required_files
             },
         },
         "updates_log": updates_log,
+        "watchlist": watchlist,
+        "lab_scoreboard": lab_scoreboard,
         "frontier_r0": frontier_r0,
         "overhang_presets": overhang_presets,
         "release_lags": release_lags,
