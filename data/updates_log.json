@@ -1,8 +1,37 @@
 [
   {
+    "date": "2026-12-21",
+    "type": "weekly_refresh",
+    "status_badge": "GPT-Ada Locked Behind Voyager (177.4 ECI) · Pure SWE Rebounds to 0.60",
+    "headline": "OpenAI unveiled GPT-Ada at #1 overall on Epoch (177.4 ECI) as an invite-only Voyager preview (no public API/GA), while public Pure SWE rebounded from 0.41 to 0.60.",
+    "metrics_snapshot": {
+      "combined_di": 0.626,
+      "pure_rd_di": 0.907,
+      "pure_swe_di": 0.6,
+      "combined_gap": -4.15,
+      "withheld_models": 5,
+      "internal_prerelease_models": 1,
+      "total_lag_models": 40,
+      "per_lab": {
+        "Anthropic": 1.31,
+        "OpenAI": -6.82,
+        "Google DeepMind": -6.93,
+        "DeepSeek": 4.18,
+        "Alibaba": 0.89
+      }
+    },
+    "what_changed": [
+      "New #1 overall model withheld from public GA (Holdback #5): OpenAI's GPT-Ada entered Epoch ECI at 177.39 (+2.6 pts above public GPT-6.3 Astra at 174.75, 91.1% on MirrorCode) but is restricted to invite-only Voyager enterprise partners despite identical Preparedness Framework risk ratings to GPT-6.3 Astra.",
+      "Public vs. restricted separation hardened: Limited-access models (like GPT-Ada) are now automatically excluded from the public frontier and plotted separately on Figure 1 alongside Anthropic's Claude Model 7 (~179 ECI-eq).",
+      "Index movement (2026 H2): Combined Dulling Index rose 0.58 to 0.63 (Pure AI R&D 0.89 to 0.91; Pure SWE jumped 0.41 to 0.60 after Claude Opus 5.5 edged past GPT-6.1 Sol into the Top-3).",
+      "GPT-6.3 Astra added 4 new reasoning/control evals (ARC-AGI 100%, ARC-AGI-2 97.3%, SimpleBench 83.9%, SpireClimb 66.2%) and still awaits its first independent Epoch coding or AI R&D scores (0/2)."
+    ],
+    "what_it_means": "In plain English: the public/private split just became directly measurable on Epoch's own leaderboard. Both leading US labs now sit above the public frontier with non-public models (OpenAI's invite-only GPT-Ada at 177.4 ECI and Anthropic's internal Model 7 near ~179 eq.), even as public coding scores rebounded slightly to 0.60."
+  },
+  {
     "date": "2026-12-17",
     "type": "weekly_refresh",
-    "status_badge": "New #1 Overall (GPT-6.3 Astra) · Coding Evals Pending",
+    "status_badge": "New #1 Overall (GPT-6.3 Astra) \u00b7 Coding Evals Pending",
     "headline": "OpenAI's GPT-6.3 Astra just entered Epoch AI's index at #1 overall (175.1 ECI), overtaking Claude Fable 5.2 (172.1) while coding and AI R&D tests are still pending.",
     "metrics_snapshot": {
       "combined_di": 0.583,

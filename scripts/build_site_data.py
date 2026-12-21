@@ -422,7 +422,7 @@ def compute_frontier_slope_r0(gen_eci_map: dict[str, dict[str, Any]]) -> dict[st
     """
     candidates = [
         m for m in gen_eci_map.values()
-        if m["date"] >= "2024-09-01" and m["eci"] is not None
+        if m["date"] >= "2024-09-01" and m["eci"] is not None and not m.get("is_restricted")
     ]
     candidates.sort(key=lambda x: x["date"])
 
@@ -497,7 +497,7 @@ def compute_dulling_index_pipeline(
         model_fits: list[dict[str, Any]] = []
         for m, scores in model_scores.items():
             meta = gen_eci_map.get(m)
-            if not meta:
+            if not meta or meta.get("is_restricted"):
                 continue
             p = date_to_period(meta["date"])
             if not p:
@@ -702,6 +702,8 @@ def compute_dulling_index_pipeline(
     selected_set = set(all_selected_benches)
     compact_models = []
     for m, meta in sorted(gen_eci_map.items(), key=lambda kv: kv[1]["date"]):
+        if meta.get("is_restricted"):
+            continue
         p = date_to_period(meta["date"])
         if not p:
             continue
@@ -1046,6 +1048,7 @@ def main() -> int:
     gen_eci_map: dict[str, dict[str, Any]] = {}
     with (eci_dir / "eci_scores.csv").open("r", newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
+            model_acc = (r.get("Model accessibility") or "").strip()
             gen_eci_map[r["Model"]] = {
                 "Model": r["Model"],
                 "display_name": r["Display name"],
@@ -1055,6 +1058,8 @@ def main() -> int:
                 "date": r["date"],
                 "Organization": r["Organization"],
                 "Accessibility group": r["Accessibility group"],
+                "model_accessibility": model_acc,
+                "is_restricted": model_acc in ("Limited access", "Unreleased"),
             }
 
     # Load Epoch EDI
@@ -1102,17 +1107,23 @@ def main() -> int:
     )
     cyber_ctrl = compute_cyber_positive_control(cyber_rows, gen_eci_map)
 
-    # Scale-aligned internal disclosure markers (never mixing unadjusted internal AECI directly with Epoch ECI)
-    fable_gen_eci = float(gen_eci_map.get("Claude Fable 5.2", {}).get("eci") or 172.06)
+    # Restricted / internal disclosure markers plotted above the public frontier on Figure 1
+    # (exact Epoch ECI for restricted models in Epoch + scale-aligned AECI for Claude Model 7)
+    fable_gen_eci = float(gen_eci_map.get("Claude Fable 5.2", {}).get("eci") or 172.11)
     m7_equiv = round(fable_gen_eci + 6.9, 1)
-    frontier_r0["internal_disclosures"] = [
+    latest_pub_eci = float(frontier_r0.get("latest_frontier_eci") or 174.75)
+
+    disclosures: list[dict[str, Any]] = [
         {
             "model": "Claude Model 7 (Internal)",
+            "short_label": f"Model 7 (~{m7_equiv:.0f} eq.)",
             "lab": "Anthropic",
             "date": "2026-12-10",
             "t_yr": 2026.9425,
             "eci_equiv": m7_equiv,
             "eci_range": [round(fable_gen_eci + 2.0, 1), round(fable_gen_eci + 13.0, 1)],
+            "is_exact_epoch": False,
+            "color": "#c2410c",
             "status": "Internal (Pre-release)",
             "source_url": "https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf",
             "note": (
@@ -1123,7 +1134,42 @@ def main() -> int:
         }
     ]
 
-    # Dynamic Live Watchlist (counts live non-saturated Epoch scores so status flips automatically on Monday refreshes)
+    # Auto-add any restricted/limited-access 2026+ frontier models scored directly by Epoch (e.g. GPT-Ada)
+    lag_by_epoch = {m["epoch_model_name"]: m for m in release_lags["models"] if m.get("epoch_model_name")}
+    for rm in sorted(gen_eci_map.values(), key=lambda x: x["date"]):
+        if rm.get("is_restricted") and rm["date"] >= "2026-01-01" and rm["eci"] >= (latest_pub_eci - 2.0):
+            d_obj = dt.date.fromisoformat(rm["date"])
+            t_yr = round(d_obj.year + (d_obj.timetuple().tm_yday - 1) / 365.25, 4)
+            lag_match = lag_by_epoch.get(rm["Model"])
+            src_url = (
+                (lag_match["sources"].get("preview_or_api_date") if lag_match else None)
+                or "https://epoch.ai/eci"
+            )
+            ci_lo = round(rm["eci_ci_low"], 1) if rm.get("eci_ci_low") is not None else round(rm["eci"] - 4.0, 1)
+            ci_hi = round(rm["eci_ci_high"], 1) if rm.get("eci_ci_high") is not None else round(rm["eci"] + 4.0, 1)
+            lead_pts = rm["eci"] - latest_pub_eci
+            disclosures.append({
+                "model": f"{rm['Model']} (Voyager)" if rm["Model"] == "GPT-Ada" else f"{rm['Model']} (Restricted)",
+                "short_label": f"{rm['Model']} ({rm['eci']:.1f} Voyager)" if rm["Model"] == "GPT-Ada" else f"{rm['Model']} ({rm['eci']:.1f})",
+                "lab": rm["Organization"],
+                "date": rm["date"],
+                "t_yr": t_yr,
+                "eci_equiv": round(rm["eci"], 1),
+                "eci_range": [ci_lo, ci_hi],
+                "is_exact_epoch": True,
+                "color": "#1d4ed8",
+                "status": "Invite-Only Preview (No GA)",
+                "source_url": src_url,
+                "note": (
+                    f"Exact Epoch ECI ({rm['eci']:.2f}, 90% CI [{ci_lo:.1f}, {ci_hi:.1f}], {lead_pts:+.1f} pts above public "
+                    f"{frontier_r0.get('latest_frontier_model')}). Excluded from the public frontier because Epoch classifies it as "
+                    f"{rm['model_accessibility']} (OpenAI Voyager invite-only partner preview; no public API or ChatGPT access)."
+                ),
+            })
+
+    frontier_r0["internal_disclosures"] = disclosures
+
+    # Dynamic Live Watchlist (counts live non-saturated Epoch scores so status flips automatically on refreshes)
     def _count_nonsat(model_name: str, bench_set: set[str]) -> int:
         seen = set()
         for r in proc_rows:
@@ -1138,38 +1184,43 @@ def main() -> int:
 
     all_treat_set = set(TREATMENT_BENCHMARKS.keys())
     gpt63_treat_n = _count_nonsat("GPT-6.3 Astra", all_treat_set)
-    fable52_swe_n = _count_nonsat("Claude Fable 5.2", PURE_SWE_BENCHMARKS)
     gpt63_eci = gen_eci_map.get("GPT-6.3 Astra", {}).get("eci")
+    gpt_ada_info = gen_eci_map.get("GPT-Ada")
     oa_gap = dulling["per_lab"].get("OpenAI", {}).get("latest_gap")
     m7_lag_row = next((m for m in release_lags["models"] if m["model_id"] == "claude-model-7-2026-12"), None)
     m7_ga = m7_lag_row["dates"]["ga_date"] if m7_lag_row else None
+    ada_lag_row = next((m for m in release_lags["models"] if m["model_id"] == "gpt-ada-2026-12"), None)
+    ada_ga = ada_lag_row["dates"]["ga_date"] if ada_lag_row else None
 
-    watchlist = [
+    watchlist = []
+    if gpt_ada_info:
+        ada_lead = gpt_ada_info["eci"] - (gpt63_eci or latest_pub_eci)
+        watchlist.append({
+            "id": "gpt-ada-voyager",
+            "model": "GPT-Ada",
+            "lab": "OpenAI",
+            "metric_tag": f"#1 Overall ({gpt_ada_info['eci']:.1f} ECI)",
+            "status": "resolved" if ada_ga else "watching",
+            "status_label": f"GA {ada_ga}" if ada_ga else "Invite-Only · No GA",
+            "question": (
+                f"Sits {ada_lead:+.1f} pts above public GPT-6.3 Astra behind Voyager despite identical risk ratings."
+            ),
+            "source_url": "https://deploymentsafety.openai.com/gpt-ada",
+        })
+    watchlist.extend([
         {
             "id": "gpt-6-3-astra-evals",
             "model": "GPT-6.3 Astra",
             "lab": "OpenAI",
-            "metric_tag": f"#1 ECI ({gpt63_eci:.1f})" if gpt63_eci else "Pending ECI",
+            "metric_tag": f"#1 Public ({gpt63_eci:.1f} ECI)" if gpt63_eci else "Pending ECI",
             "progress_current": gpt63_treat_n,
             "progress_target": 2,
             "status": "resolved" if gpt63_treat_n >= 2 else "watching",
             "status_label": f"{gpt63_treat_n} / 2 Coding/R&D Evals",
             "question": (
                 f"Will independent Epoch coding/R&D evals heal OpenAI's {oa_gap:+.1f} residual?"
-                if oa_gap is not None else "Will independent Epoch coding/R&D evals match its #1 General ECI?"
+                if oa_gap is not None else "Will independent Epoch coding/R&D evals match its #1 Public ECI?"
             ),
-            "source_url": "https://epoch.ai/eci",
-        },
-        {
-            "id": "fable-5-2-swe",
-            "model": "Claude Fable 5.2",
-            "lab": "Anthropic",
-            "metric_tag": f"#2 ECI ({fable_gen_eci:.1f})",
-            "progress_current": fable52_swe_n,
-            "progress_target": 2,
-            "status": "resolved" if fable52_swe_n >= 2 else "watching",
-            "status_label": f"{fable52_swe_n} / 2 SWE Evals",
-            "question": "Excluded from Pure SWE until a 2nd independent SWE benchmark lands in Epoch.",
             "source_url": "https://epoch.ai/eci",
         },
         {
@@ -1183,7 +1234,7 @@ def main() -> int:
             "question": "Crossed 2x AI R&D slope on Dec 10; watching whether a public snapshot ships in early 2027.",
             "source_url": "https://assets.claude.com/5138206ba4bff1f425c849a6198b806a4d962ad5.pdf",
         },
-    ]
+    ])
 
     # Unified 6-Lab Scoreboard (Day-0 Dulling + 2026 Access Gating + Disclosure + External Post-Launch Drift)
     ext_drift_meta = {
@@ -1235,10 +1286,10 @@ def main() -> int:
             and (m["intervals_days"]["preview_to_ga"] or 0) >= 7
         )
 
-        # Latest Epoch General ECI model for this lab (including GPT-6.3 Astra even if SWE pending)
+        # Latest PUBLIC Epoch General ECI model for this lab (excluding invite-only Limited access previews)
         lab_eci_cands = [
             m for m in gen_eci_map.values()
-            if m.get("Organization") == org and m.get("eci") is not None
+            if m.get("Organization") == org and m.get("eci") is not None and not m.get("is_restricted")
         ]
         if org == "MiniMax":
             top_gen_model, top_gen_eci = "MiniMax M4 (API)", None

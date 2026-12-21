@@ -2,8 +2,10 @@ name: Weekly Live Epoch ECI Refresh
 
 on:
   schedule:
-    # Runs every Monday at 14:00 UTC
-    - cron: "0 14 * * 1"
+    # Off-peak odd-minute slots (Mon/Tue/Thu 11:23 UTC) so GitHub Actions
+    # top-of-the-hour delays or dropped runs never stall weekly refreshes.
+    # Unchanged Epoch snapshots exit cleanly with zero commits.
+    - cron: "23 11 * * 1,2,4"
   workflow_dispatch:
 
 permissions:
@@ -69,9 +71,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/updates_log.json site/data.json site/feed.xml site/paper.pdf site/og-preview.png paper/lame_duck_models_brief.pdf
-          DATE_UTC="$(date -u +%Y-%m-%d)"
-          git commit -m "data: automated Epoch AI ECI refresh (${DATE_UTC})"
-          git push
+          if ! git diff --cached --quiet; then
+            DATE_UTC="$(date -u +%Y-%m-%d)"
+            git commit -m "data: automated Epoch AI ECI refresh (${DATE_UTC})"
+            git push
+          fi
 
       - name: Setup Pages
         if: steps.check.outputs.changed == 'true'

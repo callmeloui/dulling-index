@@ -153,12 +153,12 @@ def svg_figure1_overhang(data: dict[str, Any]) -> str:
             f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="2.2" fill="#475569" stroke="#ffffff" stroke-width="0.6"/>'
             for cx, cy in hist_coords
         ],
-        # Scale-aligned internal disclosure marker (Claude Model 7)
+        # Restricted / internal disclosure markers (Claude Model 7 + GPT-Ada Voyager)
         *[
-            f'<line x1="{xyr(float(d["t_yr"])):.1f}" y1="{ys(float(d["eci_range"][1])):.1f}" x2="{xyr(float(d["t_yr"])):.1f}" y2="{ys(float(d["eci_range"][0])):.1f}" stroke="#c2410c" stroke-width="1.0" stroke-opacity="0.65"/>'
-            f'<polygon points="{xyr(float(d["t_yr"])):.1f},{ys(float(d["eci_equiv"])) - 4.0:.1f} {xyr(float(d["t_yr"])) + 4.0:.1f},{ys(float(d["eci_equiv"])):.1f} {xyr(float(d["t_yr"])):.1f},{ys(float(d["eci_equiv"])) + 4.0:.1f} {xyr(float(d["t_yr"])) - 4.0:.1f},{ys(float(d["eci_equiv"])):.1f}" fill="#fff7ed" stroke="#c2410c" stroke-width="1.3"/>'
-            f'<text x="{xyr(float(d["t_yr"])) - 6.5:.1f}" y="{ys(float(d["eci_equiv"])) - 5.5:.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="6.9" font-weight="700" fill="#c2410c">Model 7 (~{float(d["eci_equiv"]):.0f} eq.)</text>'
-            for d in data["frontier_r0"].get("internal_disclosures", [])
+            f'<line x1="{xyr(float(d["t_yr"])):.1f}" y1="{ys(float(d["eci_range"][1])):.1f}" x2="{xyr(float(d["t_yr"])):.1f}" y2="{ys(float(d["eci_range"][0])):.1f}" stroke="{d.get("color", "#c2410c")}" stroke-width="1.0" stroke-opacity="0.65"/>'
+            f'<polygon points="{xyr(float(d["t_yr"])):.1f},{ys(float(d["eci_equiv"])) - 3.8:.1f} {xyr(float(d["t_yr"])) + 3.8:.1f},{ys(float(d["eci_equiv"])):.1f} {xyr(float(d["t_yr"])):.1f},{ys(float(d["eci_equiv"])) + 3.8:.1f} {xyr(float(d["t_yr"])) - 3.8:.1f},{ys(float(d["eci_equiv"])):.1f}" fill="{"#eff6ff" if d.get("is_exact_epoch") else "#fff7ed"}" stroke="{d.get("color", "#c2410c")}" stroke-width="1.3"/>'
+            f'<text x="{xyr(float(d["t_yr"])) - 7.0:.1f}" y="{ys(float(d["eci_equiv"])) - (13.5 if i == 0 and len(data["frontier_r0"].get("internal_disclosures", [])) > 1 else 2.5):.1f}" text-anchor="end" font-family="Liberation Mono, monospace" font-size="6.7" font-weight="700" fill="{d.get("color", "#c2410c")}">{esc(d.get("short_label", d["model"]))}</text>'
+            for i, d in enumerate(data["frontier_r0"].get("internal_disclosures", []))
         ],
         # Compounding RSI overhang band & curves
         f'<polygon points="{area_top} {area_bot}" fill="#c2410c" fill-opacity="0.10"/>',
@@ -1114,11 +1114,11 @@ def build_html(data: dict[str, Any]) -> str:
             <td>Public API shipped with attenuated cyber skills; open weights remain withheld.</td>
           </tr>
           <tr>
-            <td><strong>GPT-6.2 Cyber</strong></td>
+            <td><strong>GPT-6.2 Cyber &amp; GPT-Ada</strong></td>
             <td>OpenAI</td>
             <td><span class="badge">RESTRICTED</span></td>
-            <td class="num">Dec 1 (Daybreak)</td>
-            <td>Cyber-specialized variant restricted to vetted defenders via Daybreak and Bedrock.</td>
+            <td class="num">Dec 1 / Dec 21</td>
+            <td>Cyber variant limited to Daybreak defenders; GPT-Ada (#1 Epoch 177.4 ECI) locked to invite-only Voyager partners.</td>
           </tr>
           <tr>
             <td><strong>Claude Model 7</strong></td>

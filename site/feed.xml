@@ -6,11 +6,22 @@
     <atom:link href="https://callmeloui.github.io/dulling-index/feed.xml" rel="self" type="application/rss+xml" />
     <description>Weekly Epoch AI ECI refreshes tracking whether frontier AI labs hold back or throttle public models, by Leonard Engmann.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 00:32:06 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 20:32:39 +0000</lastBuildDate>
+    <item>
+      <title>[2026-12-21] OpenAI unveiled GPT-Ada at #1 overall on Epoch (177.4 ECI) as an invite-only Voyager preview (no public API/GA), while public Pure SWE rebounded from 0.41 to 0.60.</title>
+      <link>https://callmeloui.github.io/dulling-index/#overview</link>
+      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-21-0</guid>
+      <pubDate>Mon, 21 Dec 2026 14:00:00 +0000</pubDate>
+      <description><![CDATA[<p><strong>Status:</strong> GPT-Ada Locked Behind Voyager (177.4 ECI) · Pure SWE Rebounds to 0.60</p>
+<p><strong>Snapshot:</strong> Combined DI 0.63 (Pure AI R&amp;D 0.91, Pure SWE 0.60) · 5 confirmed holdbacks</p>
+<ul><li>New #1 overall model withheld from public GA (Holdback #5): OpenAI&#x27;s GPT-Ada entered Epoch ECI at 177.39 (+2.6 pts above public GPT-6.3 Astra at 174.75, 91.1% on MirrorCode) but is restricted to invite-only Voyager enterprise partners despite identical Preparedness Framework risk ratings to GPT-6.3 Astra.</li><li>Public vs. restricted separation hardened: Limited-access models (like GPT-Ada) are now automatically excluded from the public frontier and plotted separately on Figure 1 alongside Anthropic&#x27;s Claude Model 7 (~179 ECI-eq).</li><li>Index movement (2026 H2): Combined Dulling Index rose 0.58 to 0.63 (Pure AI R&amp;D 0.89 to 0.91; Pure SWE jumped 0.41 to 0.60 after Claude Opus 5.5 edged past GPT-6.1 Sol into the Top-3).</li><li>GPT-6.3 Astra added 4 new reasoning/control evals (ARC-AGI 100%, ARC-AGI-2 97.3%, SimpleBench 83.9%, SpireClimb 66.2%) and still awaits its first independent Epoch coding or AI R&amp;D scores (0/2).</li></ul>
+<p><strong>Plain English:</strong> In plain English: the public/private split just became directly measurable on Epoch&#x27;s own leaderboard. Both leading US labs now sit above the public frontier with non-public models (OpenAI&#x27;s invite-only GPT-Ada at 177.4 ECI and Anthropic&#x27;s internal Model 7 near ~179 eq.), even as public coding scores rebounded slightly to 0.60.</p>
+<p><a href="https://callmeloui.github.io/dulling-index/">Open interactive tracker</a> · <a href="https://callmeloui.github.io/dulling-index/paper.pdf">Read 5-page PDF brief</a></p>]]></description>
+    </item>
     <item>
       <title>[2026-12-17] OpenAI&#x27;s GPT-6.3 Astra just entered Epoch AI&#x27;s index at #1 overall (175.1 ECI), overtaking Claude Fable 5.2 (172.1) while coding and AI R&amp;D tests are still pending.</title>
       <link>https://callmeloui.github.io/dulling-index/#overview</link>
-      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-17-0</guid>
+      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-17-1</guid>
       <pubDate>Thu, 17 Dec 2026 14:00:00 +0000</pubDate>
       <description><![CDATA[<p><strong>Status:</strong> New #1 Overall (GPT-6.3 Astra) · Coding Evals Pending</p>
 <p><strong>Snapshot:</strong> Combined DI 0.58 (Pure AI R&amp;D 0.89, Pure SWE 0.41) · 4 confirmed holdbacks</p>
@@ -21,7 +32,7 @@
     <item>
       <title>[2026-12-15] Major launches and internal-model disclosures hit this week (GPT-6.3 Astra, Anthropic Model 7, DeepSeek 1214), while Epoch&#x27;s headline index nudged from 0.60 to 0.58.</title>
       <link>https://callmeloui.github.io/dulling-index/#overview</link>
-      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-15-1</guid>
+      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-15-2</guid>
       <pubDate>Tue, 15 Dec 2026 14:00:00 +0000</pubDate>
       <description><![CDATA[<p><strong>Status:</strong> Scores Steady · Big Launches Pending Evals</p>
 <p><strong>Snapshot:</strong> Combined DI 0.58 (Pure AI R&amp;D 0.89, Pure SWE 0.41) · 4 confirmed holdbacks</p>
@@ -32,7 +43,7 @@
     <item>
       <title>[2026-12-09] Launch baseline across 34 model timelines and Epoch AI&#x27;s Dec 9 ECI + Cyber ECI archives.</title>
       <link>https://callmeloui.github.io/dulling-index/#overview</link>
-      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-09-2</guid>
+      <guid isPermaLink="false">https://callmeloui.github.io/dulling-index/#update-2026-12-09-3</guid>
       <pubDate>Wed, 09 Dec 2026 14:00:00 +0000</pubDate>
       <description><![CDATA[<p><strong>Status:</strong> Initial Public Baseline</p>
 <p><strong>Snapshot:</strong> Combined DI 0.60 (Pure AI R&amp;D 0.90, Pure SWE 0.43) · 3 confirmed holdbacks</p>
