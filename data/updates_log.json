@@ -1,8 +1,37 @@
 [
   {
+    "date": "2026-12-24",
+    "type": "weekly_refresh",
+    "status_badge": "Scores Steady \u00b7 Waiting on New Coding Evals",
+    "headline": "Automated Epoch refresh (2026-12-24): 3 new model(s) added; headline Dulling Index held steady (0.63 to 0.63).",
+    "metrics_snapshot": {
+      "combined_di": 0.629,
+      "pure_rd_di": 0.915,
+      "pure_swe_di": 0.603,
+      "combined_gap": -4.07,
+      "withheld_models": 5,
+      "internal_prerelease_models": 1,
+      "total_lag_models": 40,
+      "per_lab": {
+        "Anthropic": 1.4,
+        "OpenAI": -6.76,
+        "Google DeepMind": -6.85,
+        "DeepSeek": 4.17,
+        "Alibaba": 0.89
+      }
+    },
+    "what_changed": [
+      "New models added to Epoch AI's index (3): Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium.",
+      "No new external coding or AI R&D test scores landed yet for late-2026 flagship models, so changes this week reflect Epoch recalibrating its overall scale.",
+      "Index movement (2026 H2): Combined 0.63 to 0.63, Pure AI R&D 0.91 to 0.92, Pure SWE 0.60 to 0.60.",
+      "Per-lab coding/R&D balance stayed steady: Anthropic +1.4, OpenAI -6.8, Google DeepMind -6.8, DeepSeek +4.2, Alibaba +0.9."
+    ],
+    "what_it_means": "In plain English: nothing major changed this week. Public AI research models are still improving at a normal pace (0.92), while coding (0.60) still looks weak largely because independent tests have not caught up to the newest releases yet. Watch future Monday updates for fresh coding evals on the latest frontier models."
+  },
+  {
     "date": "2026-12-21",
     "type": "weekly_refresh",
-    "status_badge": "GPT-Ada Locked Behind Voyager (177.4 ECI) · Pure SWE Rebounds to 0.60",
+    "status_badge": "GPT-Ada Locked Behind Voyager (177.4 ECI) \u00b7 Pure SWE Rebounds to 0.60",
     "headline": "OpenAI unveiled GPT-Ada at #1 overall on Epoch (177.4 ECI) as an invite-only Voyager preview (no public API/GA), while public Pure SWE rebounded from 0.41 to 0.60.",
     "metrics_snapshot": {
       "combined_di": 0.626,
