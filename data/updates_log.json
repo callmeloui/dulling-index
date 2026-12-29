@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-29",
+    "type": "weekly_refresh",
+    "status_badge": "Scores Steady \u00b7 Waiting on New Coding Evals",
+    "headline": "Automated Epoch refresh (2026-12-29): 0 new model(s) added; headline Dulling Index held steady (0.63 to 0.63).",
+    "metrics_snapshot": {
+      "combined_di": 0.63,
+      "pure_rd_di": 0.925,
+      "pure_swe_di": 0.602,
+      "combined_gap": -4.12,
+      "withheld_models": 5,
+      "internal_prerelease_models": 1,
+      "total_lag_models": 40,
+      "per_lab": {
+        "Anthropic": 1.49,
+        "OpenAI": -6.87,
+        "Google DeepMind": -6.97,
+        "DeepSeek": 4.23,
+        "Alibaba": 0.91
+      }
+    },
+    "what_changed": [
+      "Epoch AI updated scores and refit its capability curve across existing models.",
+      "No new external coding or AI R&D test scores landed yet for late-2026 flagship models, so changes this week reflect Epoch recalibrating its overall scale.",
+      "Index movement (2026 H2): Combined 0.63 to 0.63, Pure AI R&D 0.92 to 0.93, Pure SWE 0.60 to 0.60.",
+      "Per-lab coding/R&D balance stayed steady: Anthropic +1.5, OpenAI -6.9, Google DeepMind -7.0, DeepSeek +4.2, Alibaba +0.9."
+    ],
+    "what_it_means": "In plain English: nothing major changed this week. Public AI research models are still improving at a normal pace (0.93), while coding (0.60) still looks weak largely because independent tests have not caught up to the newest releases yet. Watch future Monday updates for fresh coding evals on the latest frontier models."
+  },
+  {
     "date": "2026-12-24",
     "type": "weekly_refresh",
     "status_badge": "Scores Steady \u00b7 Waiting on New Coding Evals",
